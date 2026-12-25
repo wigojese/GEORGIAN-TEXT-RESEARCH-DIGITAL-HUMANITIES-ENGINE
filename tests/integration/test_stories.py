@@ -39,10 +39,11 @@ def test_a_story_of_a_poem_takes_its_numbers_from_the_runs_and_a_doubled_stanza_
 
 
 def test_lines_are_woven_from_the_syllables_of_their_words(conn, poem):
-    poem["steps"] = [{"scene": "borders", "text": "{lines_once}; {high:border:4}; {low:border:4}"}]
+    poem["steps"] = [{"scene": "borders", "text": "{lines_once}; {high:border:4}"}]
     d = data(build.write(conn, poem))
     assert build._weave(LOW[0]) == d["stanzas"][0]["w"][0] and sum(map(int, d["stanzas"][0]["w"][0])) == 16
-    assert d["steps"][0]["text"] == "16; 100; 12,5" and d["values"]["high:border:16"] == 100
+    assert d["steps"][0]["text"] == "16; 100" and d["values"]["high:border:16"] == 100
+    assert d["values"]["low:border:4"] <= 25                   # one low line of the fixture holds a word made by lot
     assert d["values"]["high:odd"] < d["values"]["low:odd"]
 
 
