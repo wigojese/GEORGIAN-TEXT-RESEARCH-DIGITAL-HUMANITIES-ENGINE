@@ -1,0 +1,174 @@
+import json
+import random
+import uuid
+
+import pytest
+
+from gtrdh import preprocess, study
+from gtrdh.importer import import_file
+from gtrdh.metadata import ImportRecord
+from gtrdh.runs import Refused
+
+pytestmark = pytest.mark.db
+
+
+@pytest.fixture
+def add(conn, store, tmp_path, record):
+    def go(text, title="ტექსტი", period="modern", normalize=None, **rights):
+        p = tmp_path / f"{uuid.uuid4().hex}.txt"
+        p.write_text(text, encoding="utf-8")
+        record["metadata"]["title"]["value"] = title
+        record["rights"].update(rights)
+        d = import_file(conn, store, p, ImportRecord.model_validate(record), by="T").document_id
+        if normalize:
+            preprocess.normalize_document(conn, d, normalize, by="T")
+        preprocess.tokenize_document(conn, d, period, by="T")
+        return d
+    return go
+
+
+def nonce():
+    """A word of Georgian letters that no other test uses."""
+    return "ტ" + "".join(chr(0x10D0 + int(c, 16)) for c in uuid.uuid4().hex[:12])
+
+
+def test_word_list_with_dispersion_over_the_parts_of_one_text(conn, add):
+    text = "კაცი მოვიდა. კაცი წავიდა.\n\nქალი დარჩა. კაცი! "
+    d = add(text + nonce())
+    r = study.analyse(conn, "words", documents=[d], by="T")
+    row = r.tables["words"][0]
+    assert (row["word"], row["count"], row["first"], row["last"]) == ("კაცი", 3, 0, text.rfind("კაცი")) and row["per_10k"] == pytest.approx(10000 * 3 / 8)
+    assert row["dp"] is not None and r.facts["parts"] == "8 equal parts of the text"
+    assert conn.execute("SELECT status FROM analysis_run WHERE id=%s", (r.run_id,)).fetchone()[0] == "succeeded"
+
+
+def test_a_repeated_run_gives_the_same_numbers_and_points_to_the_first(conn, add):
+    d = add("ერთი ორი სამი ერთი. " * 30 + nonce())
+    a = study.analyse(conn, "lexis", documents=[d], by="T", params={"window": 20})
+    b = study.repeat(conn, a.run_id, by="T")
+    assert b.same and conn.execute("SELECT repeats_run_id FROM analysis_run WHERE id=%s", (b.run_id,)).fetchone()[0] == a.run_id
+
+
+def test_concordance_places_lead_to_the_original_and_rights_limit_the_context(conn, add):
+    n = nonce()
+    d = add(f"აქა ႣႠ {n} სხვა სიტყვა მოდის აქ.", period="old", normalize="historical-letters", snippet_chars=30)
+    line = study.concordance(conn, n, documents=[d], context=5)["lines"][0]
+    assert line["match"] == n and line["left"].endswith("და ") and len(line["left"] + line["match"] + line["right"]) <= 30
+    body = conn.execute("SELECT r.body FROM representation r JOIN document_version v ON v.id=r.document_version_id WHERE v.document_id=%s AND r.layer='diplomatic'", (d,)).fetchone()[0]
+    assert body[slice(*line["original_place"])] == n
+    closed = add(f"ორი {n} ხუთი", snippet_chars=0)
+    c = study.concordance(conn, n, documents=[closed])
+    assert c["lines"][0]["left"] is None and c["lines"][0]["match"] is None and c["lines"][0]["place"] and "rights" in c["note"]
+
+
+def test_all_spellings_of_a_word_are_found(conn, add):
+    d = add("სიტყჳსა მის. სიტყუისა მის. სიტყვისა. სხუაჲ " + nonce(), period="old", may_show_full=True)
+    assert len(study.concordance(conn, "სიტყვისა", documents=[d])["lines"]) == 1
+    assert [x["match"] for x in study.concordance(conn, "სიტყვისა", documents=[d], any_spelling=True)["lines"]] == ["სიტყჳსა", "სიტყუისა", "სიტყვისა"]
+
+
+def test_editorial_brackets_do_not_split_a_word_in_counts(conn, add):
+    d = add("ქ(რისტ)ე ქრისტე " + nonce(), period="old")
+    assert study.analyse(conn, "words", documents=[d], by="T").tables["words"][0]["count"] == 2
+
+
+def test_lemma_counts_need_an_analysis_and_say_when_it_is_a_draft(conn, add, tmp_path):
+    d = add("კაცი კაცისა კაცი " + nonce(), period="old")
+    with pytest.raises(Refused, match="annotate"):
+        study.analyse(conn, "words", documents=[d], by="T", params={"unit": "lemma"})
+    f = tmp_path / "t.conllu"
+    f.write_text("1\tკაცი\tკაცი\tNOUN\t_\t_\t0\troot\t_\t_\n2\tკაცისა\tკაცი\tNOUN\t_\t_\t1\tnmod\t_\t_\n\n", encoding="utf-8")
+    preprocess.annotate_attested(conn, d, [f], convention="t", by="T")
+    r = study.analyse(conn, "words", documents=[d], by="T", params={"unit": "lemma"})
+    assert r.tables["words"][0]["word"] == "კაცი" and r.tables["words"][0]["count"] >= 3 and any("draft" in w for w in r.warnings)
+
+
+@pytest.fixture
+def authors(conn, add):
+    """Three invented authors, four texts each, in a frozen corpus."""
+    rng, vocabulary = random.Random(8), [chr(0x10D0 + i) + chr(0x10D0 + j) for i in range(6) for j in range(5)]
+    name, docs = f"c-{uuid.uuid4().hex[:8]}", []
+    study.corpus_create(conn, name, purpose="test", sampling_frame="invented")
+    habits = {a: [rng.uniform(1, 5) for _ in vocabulary] for a in "XYZ"}
+
+    def text(a, n=1500):
+        w = rng.choices(vocabulary, habits[a], k=n)
+        return " ".join(x + ("." if i % 12 == 11 else "") for i, x in enumerate(w)) + " " + nonce()
+    for a in "XYZ":
+        for i in range(4):
+            docs.append((add(text(a), f"{a}{i}"), a))
+            study.corpus_add(conn, name, docs[-1][0], role="reference", labels={"author": a, "genre": "prose"})
+    return name, docs, text, add
+
+
+def test_a_corpus_is_frozen_with_its_word_division(conn, authors):
+    name, docs, *_ = authors
+    with pytest.raises(Refused, match="freeze"):
+        study.analyse(conn, "style", corpus=name, by="T")
+    study.corpus_freeze(conn, name)
+    with pytest.raises(Refused, match="frozen"):
+        study.corpus_add(conn, name, docs[0][0], role="reference", labels={})
+    before = study.analyse(conn, "words", corpus=name, by="T")
+    preprocess.tokenize_document(conn, docs[0][0], "old", by="T")
+    assert study.analyse(conn, "words", corpus=name, by="T").tables == before.tables
+
+
+def test_style_and_authorship_on_known_authors(conn, authors):
+    name, docs, text, add = authors
+    study.corpus_freeze(conn, name)
+    s = study.analyse(conn, "style", corpus=name, by="T", params={"features": "words:1:30"})
+    assert s.facts["agreement_with_author_groups"] == pytest.approx(1.0) and len(s.tables["distances"]) == 12 * 11 / 2
+    assert s.facts["tree"].endswith(";")
+    p = {"features": "words:1:30,characters:2:60", "iterations": 40, "permutations": 200}
+    a = study.analyse(conn, "authorship", corpus=name, disputed=add(text("Y")), by="T", params=p)
+    assert a.facts["outcome"] == "consistent" and a.facts["candidates"] == ["Y"]
+    for key in ("comparison_corpus", "features", "algorithms", "validation", "alternative_explanations", "limitations", "statement"):
+        assert a.facts[key]
+    assert "wrote" not in a.facts["statement"] and a.tables["evidence"]
+    kinds = dict(conn.execute("SELECT kind, origin::text FROM run_result WHERE run_id=%s", (a.run_id,)).fetchall())
+    assert kinds["facts"] == "C_inference" and kinds["scores"] == "B_measurement"
+
+
+def test_authorship_refuses_what_cannot_be_decided(conn, authors):
+    name, docs, text, add = authors
+    study.corpus_freeze(conn, name)
+    with pytest.raises(Refused, match="1000 words"):
+        study.analyse(conn, "authorship", corpus=name, disputed=add(text("Y", 300)), by="T")
+    with pytest.raises(Refused, match="part of the comparison"):
+        study.analyse(conn, "authorship", corpus=name, disputed=docs[0][0], by="T")
+
+
+def test_keywords_between_groups(conn, authors):
+    name, *_ = authors
+    study.corpus_freeze(conn, name)
+    r = study.analyse(conn, "keywords", corpus=name, by="T", params={"label": "author", "target": "X", "segment": 200})
+    assert r.tables["keywords"] and any("not tested" in w for w in r.warnings)
+    with pytest.raises(Refused, match="author"):
+        study.analyse(conn, "keywords", corpus=name, by="T", params={"label": "author", "target": "nobody"})
+
+
+def test_unknown_parameters_are_refused(conn, add):
+    with pytest.raises(Refused, match="windw"):
+        study.analyse(conn, "lexis", documents=[add("ა " + nonce())], by="T", params={"windw": 5})
+
+
+def test_long_phrases_of_a_restricted_text_are_not_shown(conn, add):
+    p = "ერთი გრძელი წინადადება რომელიც მეორდება ბევრჯერ"
+    d = add(f"{p}. {p}. {nonce()}", snippet_chars=20)
+    r = study.analyse(conn, "phrases", documents=[d], by="T")
+    assert not r.tables["phrases"] and any("rights" in w for w in r.warnings)
+    assert study.analyse(conn, "phrases", documents=[add(f"{p}. {p}. {nonce()}", may_show_full=True)], by="T").tables["phrases"][0]["phrase"] == p
+
+
+def test_a_table_leaves_only_with_permission(conn, add, tmp_path):
+    r = study.analyse(conn, "words", documents=[add("ა ბ " + nonce())], by="T")
+    with pytest.raises(Refused, match="export"):
+        study.export_csv(conn, r.run_id, tmp_path / "a.csv")
+    r = study.analyse(conn, "words", documents=[add("ა ბ " + nonce(), may_export_derived=True)], by="T")
+    study.export_csv(conn, r.run_id, tmp_path / "a.csv")
+    assert (tmp_path / "a.csv").read_text(encoding="utf-8-sig").startswith("word,count")
+
+
+def test_every_analysis_has_a_complete_method_card():
+    for code, a in study.ANALYSES.items():
+        assert all(a.method.card.values()) and a.method.code == code and json.dumps(a.defaults)
