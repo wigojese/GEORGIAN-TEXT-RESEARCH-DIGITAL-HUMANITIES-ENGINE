@@ -11,7 +11,7 @@
 
 ## Needs a module that does not exist yet
 
-Alignment of two versions of one text, comparison of plots and themes.
+Comparison of plots. Two versions of one text go to [manuscript comparison](manuscript-comparison.md), themes to `gtrdh analyse themes` with a list of words by a person.
 
 ## Steps
 

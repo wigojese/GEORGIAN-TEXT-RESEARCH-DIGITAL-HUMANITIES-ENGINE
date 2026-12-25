@@ -2,11 +2,13 @@
 
 ## Can be done now
 
-A report in Markdown from what was found, with the origin of the texts from `gtrdh show ID --json` and `gtrdh provenance ID`, and each number with its run: `gtrdh run show RUN` gives method, settings, versions, warnings and limits. `gtrdh run repeat RUN` shows that the numbers come out again. Tables: `--csv FILE`.
+`gtrdh report template > report.yaml`, fill in runs, claims and the person's own words, then `gtrdh report write report.yaml --out report.docx` (also pdf, html, md, tei.xml, json). Numbers, methods, versions, warnings and pictures come from the stored runs. The program writes no interpretation: leave `context`, `interpretation` and `alternatives` empty unless the person gave them or approved your draft, and mark a draft of yours as such. The report names what is missing and stays a draft.
+
+If the rights of a text forbid it, the report is refused. Use `--private` only when the person wants a copy for own use.
 
 ## Needs a module that does not exist yet
 
-Reports written from stored runs, charts, export to TEI, GraphML and GeoJSON.
+Formatting for a certain journal, footnotes, and references in a named citation style: a person finishes these in Word.
 
 ## Steps
 

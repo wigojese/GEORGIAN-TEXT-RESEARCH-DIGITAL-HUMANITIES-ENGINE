@@ -9,6 +9,10 @@ These scripts are not part of the program and are not run by `pytest`. They need
 | `against_stylo.py` | the same distances from our code and from the R package `stylo` |
 | `chapter_borders.py` | do proposed borders meet chapter headings, by author left out; the 47 works are private, their titles are in the results |
 | `names_in_treebanks.py` | how many names of a treebank are among the candidates |
+| `planted_quotations.py` | quotations of known length and damage are put into real texts; how many are found |
+| `collation_known_changes.py` | a text is changed in known places; how many changes our alignment and CollateX find |
+| `tei_round_trip.py` | inscriptions read, written as TEI and read again: is the text the same |
+| `tei_schema.py` | are our TEI files valid against `tei_all` |
 | `results/*.csv` | all results of both, not a selection |
 
 The texts come from <https://ka.wikisource.org> (CC BY-SA 4.0), fetched on 25 December 2026. To repeat the test, fetch the revisions named in the CSV, remove wiki markup, the repeated title and the closing date line, and save a JSON list of objects with `author`, `title`, `rev` and `text`. Then:

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 (unreleased)
+## 0.4.0 (2026-12-25)
 
 - Lists of words for themes and motifs, counted by text, chapter, period or character, and together with each other.
 - Topics (NMF, LDA) with coherence, stability and a warning when one author makes the topic.
@@ -10,6 +10,10 @@
 - Register of witnesses; comparison of two or more witnesses word by word, without a base text; judgements by persons.
 - TEI P5 export of texts and of witnesses with apparatus, read back before saving; import of one witness from an apparatus.
 - Import reports passages of a hundred words or more that stand twice in a file.
+- Interface in the browser, in Georgian, for one person on one computer: 26 sections, a reader with notes in the margin, forms, review of links and claims.
+- Pictures of every analysis except lists, with explanation and numbers; SVG, CSV, JSON, GraphML, GeoJSON.
+- Reports with 14 sections from stored runs: Word, PDF, HTML, Markdown, TEI, JSON.
+- `gtrdh delete` removes a text and everything that quotes it. Backup and restore are described and were tried.
 
 ## 0.3.0 (2026-12-25)
 

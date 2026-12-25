@@ -46,7 +46,7 @@ Outcomes: consistent with a candidate, inconsistent with all, undecided. Distanc
 Python implementation compared with `stylo` on shared data. Work does not stop where R is missing.
 
 ## 13. Interface library is provisional
-Svelte with Observable Plot, Cytoscape.js and OpenSeadragon. All are MIT, ISC or BSD licensed according to the npm registry on 24 December 2026. Final choice at Phase 12.
+Svelte with Observable Plot, Cytoscape.js and OpenSeadragon. All are MIT, ISC or BSD licensed according to the npm registry on 24 December 2026. Final choice at Phase 12: see 52.
 
 ## 14. Every division of a text belongs to a set
 Added after the second reading round. A set names scheme, guideline version and annotator or run. Alternative: one shared table of segments, rejected because a second annotator would overwrite or collide with the first.
@@ -161,3 +161,24 @@ The program reads its own file back and compares it before saving.
 
 ## 51. Files are searched for passages that stand twice
 Found in five of the uploaded files, up to a whole work. It is reported at import and never repaired silently.
+
+## 52. Plain JavaScript and pictures drawn by the program
+Replaces 13. The same picture is needed in the interface, in Word and in PDF, so the program draws it once as SVG. With that, chart and network libraries had nothing left to do, and one page without a build step is easier to keep alive for years. Given up: dragging nodes of a network and zooming. OpenSeadragon comes back when there are manuscript images.
+
+## 53. A local page with a key
+The interface listens on 127.0.0.1 only. A new key at each start, a check of host and origin, a strict content policy and a size limit keep other programs and web pages out. It is not made for several users.
+
+## 54. The owner may read own copies in full
+A rights record may allow only short passages. `--own-copies` lifts this for reading on the owner's computer. Export, reports and external services stay closed.
+
+## 55. A report writes no interpretation
+It joins stored runs, claims and the words of the person. Empty parts are named as missing. A report on closed texts exists only as a private copy that says so.
+
+## 56. PDF through LibreOffice
+Word, PDF and HTML come from the same blocks. LibreOffice shapes Georgian correctly and was already needed for `.doc` files.
+
+## 57. A map without borders
+Modern borders under an old text mislead, and no historical map with a clear licence was found. Points need a source and a statement of uncertainty.
+
+## 58. One way to delete
+Texts and results are immutable, but rights can be withdrawn. `gtrdh delete` follows the foreign keys from the text outwards and takes every analysis that read it, because results quote. Alternative: blanking the text only, rejected because quotations stay in results.

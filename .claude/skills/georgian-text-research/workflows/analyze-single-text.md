@@ -14,7 +14,7 @@ Use for one work, one chapter or one poem. If the question is about its place am
 
 ## Needs a module that does not exist yet
 
-Themes. Lemmas and grammar exist as drafts from `gtrdh annotate`; for Old and Middle Georgian correct them first with `gtrdh reading queue ID`.
+Metre of verse, syntax, scenes and point of view: read these yourself. Lemmas and grammar exist as drafts from `gtrdh annotate`; for Old and Middle Georgian correct them first with `gtrdh reading queue ID`.
 
 ## Steps
 

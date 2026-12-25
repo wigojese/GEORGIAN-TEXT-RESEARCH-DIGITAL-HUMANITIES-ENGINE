@@ -256,13 +256,19 @@ Splits are by whole text, never by random chunk, to avoid leakage. Development a
 
 Georgian first, English prepared. Reader in the centre: selecting a word opens lemma, analyses, frequency with dispersion, concordance and links. The 26 sections in the specification are grouped into five work areas: Library (texts, import, metadata, corpora), Reader, Analysis (language, style, narrative, characters, themes, reuse, semantics, poetry, geography), Research (claims, evidence, reports), Reference (bibliography, methods, models, settings).
 
-Every number shows its kind, method, corpus version and run. Every chart has a "how this was computed" panel and a table view. Colour is never the only signal. Planned libraries: Svelte, Observable Plot, Cytoscape.js, OpenSeadragon. This choice is reviewed at Phase 12.
+Every number shows its kind, method, corpus version and run. Every chart has a "how this was computed" panel and a table view. Colour is never the only signal. 
+
+Built: one page in plain JavaScript over a local HTTP API; pictures are drawn by the program as SVG and are the same in the interface and in reports (decisions 52 to 58). What was selected in the text is answered by `app/reader.py` from stored runs only. The page speaks Georgian; an English version would need the labels in `labels.py` and the sentences in `app.js` translated.
+
+Security: bound to 127.0.0.1, key per start, checks of host and origin, content policy without foreign sources, size limit for uploads, generated names for stored files, no access rights for several users.
 
 ## 13. Repository
 
 The structure in the specification is kept with two changes: Python code lives in `src/gtrdh/` as one installable package instead of `backend/`, and `data/` in the public repository contains only small open samples and manifests. Empty folders are not created.
 
 ## 14. What was checked
+
+Phase 12: all 26 sections and a run through reading, import, corpus, analysis, link review and report in Chromium at 1440 and 390 pixels, light and dark, without script errors. Reports in all formats; the TEI file is valid against `tei_all`. Backup, restore and deletion on a copy of the database with 178 texts. Not checked: other browsers, screen readers, and whether people find their way.
 
 Phases 8 and 9: speech, borders, names and speakers on uploaded Georgian literature and treebanks. Numbers, limits and the list of features that were left out are in `docs/methodology/narrative-and-characters.md`. The program notes in every run which marks, register and readings it used.
 
@@ -278,7 +284,7 @@ Phase 3, on the schema:
 - The reading showed that the earlier segment table could not hold two analyses of one text by the same scheme; this is corrected.
 - Two mistakes in the first draft were found by running it: a hash column PostgreSQL does not allow, and no place for two syntactic words inside one written word. Both are corrected.
 
-Not checked: many users at once, any interface, stylometry on Old and Middle Georgian or verse, the two TEI layers against the judgement of an epigraphist.
+Not checked: many users at once, stylometry on Old and Middle Georgian or verse, the two TEI layers against the judgement of an epigraphist.
 
 ## 15. Risks and open problems
 

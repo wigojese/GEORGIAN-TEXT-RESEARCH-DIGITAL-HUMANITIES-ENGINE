@@ -12,7 +12,7 @@ import psycopg
 import yaml
 from pydantic import TypeAdapter, ValidationError
 
-from . import __version__, claims, db, drawing, guard, importer, metadata, preprocess, provenance, readings, study
+from . import __version__, claims, db, deletion, drawing, guard, importer, metadata, preprocess, provenance, readings, study
 from .characters import cast
 from .ingestion import ImportRefused, extract
 from .narrative import units
@@ -419,6 +419,19 @@ def cmd_report(a):
     print("\n".join([f"Wrote {p}" for p in made] + ([f"This is a draft. Missing: {'; '.join(r.missing)}"] if r.draft else [])))
 
 
+def cmd_delete(a):
+    with db.connect() as c:
+        p = deletion.plan(c, a.document)
+        print(f"№{p['document']} {p['title']}: {p['words']} words, {p['files']} file(s), {len(p['runs'])} analyses, claims {p['claims'] or 'none'}, links {p['links'] or 'none'}, relations {len(p['relations'])}, corpora {', '.join(p['corpora']) or 'none'}")
+        if p["shared_files"]:
+            print("The source file stays in the store, words included, because other texts were taken from it. To remove it, delete those texts too")
+        if not a.yes:
+            print("Nothing was deleted. An analysis goes whole, also where it read other texts, because it may quote this one.\nTo delete for good: the same command with --reason TEXT --yes. Make a backup first if you are not sure")
+            return
+        r = deletion.delete(c, store(), a.document, by=a.by, reason=a.reason)
+    print(f"Deleted. Record: run {r['run']}. Backups and exported files are not reached")
+
+
 def cmd_app(a):
     if a.max_upload < 1:
         raise Refused("The size limit is at least 1 MB")
@@ -532,6 +545,7 @@ def parser():
         ("review", "a person decides about a claim", (("claim",), {"type": int}), decision, note, by)))
     group("reading", cmd_reading, "check lemmas and forms by hand", (
         ("queue", "table of readings to check, frequent and doubtful first", doc, (("--each-place",), {"action": "store_true", "help": "one row for every place"}), (("--checked",), {"action": "store_true", "help": "also those already checked"})), ("apply", "store the checked table as a new set", doc, file, by, js)))
+    add("delete", cmd_delete, "remove a text for good, with everything that quotes it", (("document",), {"type": int}), (("--reason",), {"default": ""}), (("--yes",), {"action": "store_true"}), by)
     add("app", cmd_app, "the research interface in the browser, for this computer only", (("--port",), {"type": int, "default": 8017}), (("--own-copies",), {"action": "store_true", "help": "you hold these copies lawfully and read them on your own computer: show texts in full. Nothing more may leave the program"}),
         (("--max-upload",), {"type": int, "default": 50, "help": "largest file in MB"}), by)
     m = s.add_parser("report", help="a report from stored runs and claims").add_subparsers(dest="action", required=True)

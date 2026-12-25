@@ -59,7 +59,7 @@ Your own reading of a passage is E, however sure it feels. It becomes F when a p
 
 ## What the program can do today
 
-Version 0.3.0 imports texts, divides them into words and sentences, adds readings, counts, compares, and helps a reader to mark structure and characters. Every analysis is stored as a run and can be repeated. Set the person's name once: `export GTRDH_BY="Name"`.
+Version 0.4.0 imports texts, divides them into words and sentences, adds readings, counts, compares, and helps a reader to mark structure and characters. Every analysis is stored as a run and can be repeated. Set the person's name once: `export GTRDH_BY="Name"`.
 
 | Command | Use |
 |---|---|
@@ -81,7 +81,10 @@ Version 0.3.0 imports texts, divides them into words and sentences, adds reading
 | `gtrdh witness add FILE`, `gtrdh variant show RUN`, `gtrdh variant judge RUN ENTRY SIGN` | witnesses of one work, their variants, a person's judgement |
 | `gtrdh tei ID --out FILE`, `gtrdh tei --run RUN --out FILE` | TEI P5 of a text, or of witnesses with apparatus |
 | `gtrdh claim add FILE`, `gtrdh claim show N` | an interpretation with evidence, limits, other explanations |
-| `gtrdh draw RUN --out FILE.svg` | picture of a `narrative` or `network` run |
+| `gtrdh draw RUN --out FILE.svg` | picture of a run; `--picture NAME` for another one |
+| `gtrdh report template`, `gtrdh report write FILE --out X.docx` | report with 14 sections from runs and claims; also pdf, html, md, tei.xml, json |
+| `gtrdh app` | interface in the browser on the person's own computer; they start it themselves |
+| `gtrdh delete ID` | shows what would go. Add `--yes` only when the person asked for this deletion in words |
 | `gtrdh run show RUN`, `gtrdh run repeat RUN` | all rows, settings and versions; the same numbers again |
 | `gtrdh provenance ID`, `gtrdh verify` | origin of a text, integrity of all texts |
 
