@@ -18,6 +18,7 @@ from .narrative import units
 from .preprocessing import evaluate, profiles, tokenize
 from .runs import Refused
 from .store import FileStore, StoreError
+from .themes import links, lists
 from .text import script_profile
 
 
@@ -325,6 +326,43 @@ def cmd_reading(a):
             emit(r, a.json, [f"Changed {r['words_changed']}, confirmed {r['words_confirmed']}, unchecked {r['words_unchecked']} words. The draft is kept; new set {r['annotation_set_id']}"])
 
 
+def cmd_theme(a):
+    if a.action == "template":
+        sys.stdout.write(lists.TEMPLATE)
+        return
+    with db.connect() as c:
+        if a.action == "add":
+            n = lists.add(c, units.read(a.file), by=a.by)
+            emit({"list": n}, a.json, [f"List {n} is stored. Use it: gtrdh analyse themes --documents ID --set list={n}"])
+        else:
+            r = lists.listing(c)
+            emit(r, a.json, [f"{x['list']}\t{x['name']}\t{x['entries']} entries\t{x['by']}" for x in r] or ["No lists yet"])
+
+
+def link_line(x):
+    one = lambda s: s["quote"] if s["quote"] is not None else "(not shown)"
+    return "\n".join([f"{x['id']}\t{x['class']}\t{x['status']}\t{x['direction']}\tby {x['by']}{', proposed by a model' if x['origin'].startswith('E') else ''}{': ' + x['note'] if x['note'] else ''}", *(f"    {s['document']}:{s['place'][0]} {s['title']}: {' '.join(one(s).split())}" for s in (x["a"], x["b"]))])
+
+
+def cmd_link(a):
+    with db.connect() as c:
+        if a.action == "show":
+            r = links.passages(c, a.run, document=a.document, limit=a.limit)
+            emit(r, a.json, [f"#{x['row']}\t{x['class']}\t{x['shared_words']} words, score {x['score']:.0f}, in {x['texts_with_it']} texts{', same author' if x['same_author'] else ''}\n    {x['document']}:{x['start']} {x['title']}: {x['quote'] or '(not shown)'}\n    {x['other_document']}:{x['other_start']} {x['other_title']}: {x['other_quote'] or '(not shown)'}" for x in r])
+        elif a.action == "keep":
+            for row in a.rows:
+                print(f"Passage {row} is link {links.keep(c, a.run, row, by=a.by)}, proposed")
+        elif a.action == "add":
+            n = links.add(c, units.read(a.file), by=a.by)
+            emit({"link": n}, a.json, [f"Link {n} is stored as proposed"])
+        elif a.action == "list":
+            r = links.listing(c, a.document)
+            emit(r, a.json, [link_line(x) for x in r] or ["No links yet"])
+        else:
+            links.review(c, a.link, a.decision, by=a.by, kind=a.kind, direction=a.direction, note=a.note)
+            print(f"Link {a.link}: {a.decision}")
+
+
 def cmd_draw(a):
     with db.connect() as c:
         drawing.write(c, a.run, a.out)
@@ -418,6 +456,11 @@ def parser():
     group("cast", cmd_cast, "register of characters and their relations", (
         ("template", "a register to fill in, from the newest candidates", doc, (("--run",), {"type": int})), ("add", "store a register and find the mentions", doc, file, by, js), ("relations", "relations with their passages", doc, js),
         ("review", "a person decides about a relation", (("relation",), {"type": int}), decision, note, by)))
+    group("theme", cmd_theme, "lists of words for themes and motifs", (("template", "an empty list to fill in"), ("add", "store a list", file, by, js), ("list", "stored lists", js)))
+    group("link", cmd_link, "passages that belong together in two texts", (
+        ("show", "passages of a 'reuse' run, side by side", (("run",), {"type": int}), (("--document",), {"type": int}), (("--limit",), {"type": int, "default": 30}), js), ("keep", "take passages of a run into the collection", (("run",), {"type": int}), (("rows",), {"type": int, "nargs": "+"}), by),
+        ("add", "store a link that you found", file, by, js), ("list", "collected links", (("--document",), {"type": int}), js),
+        ("review", "a person decides about a link", (("link",), {"type": int}), decision, (("--class",), {"dest": "kind", "choices": links.CLASSES}), (("--direction",), {"choices": links.DIRECTIONS}), note, by)))
     group("claim", cmd_claim, "interpretations with evidence, limits and other explanations", (
         ("add", "store a claim", file, (("--bib",), {"type": Path, "help": "bibliography, by default the one of the project"}), by, js), ("list", "claims", (("--document",), {"type": int}), js), ("show", "a claim with its evidence", (("claim",), {"type": int}), js),
         ("review", "a person decides about a claim", (("claim",), {"type": int}), decision, note, by)))

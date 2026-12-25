@@ -20,11 +20,13 @@ from .narrative import units
 from .preprocess import find_tokenization
 from .preprocessing import normalize, profiles
 from .runs import Refused, recorded
+from .themes import analyses as themes
+from .themes import lists
 from .texts import Analysis, Output, Text, Word
 from .texts import method as _m
 
 BRACKETS = str.maketrans("", "", "()[]{}<>⟨⟩")
-PACKAGES = ("numpy", "scipy", "networkx", "psycopg")
+PACKAGES = ("numpy", "scipy", "networkx", "scikit-learn", "psycopg")
 SHORTEST_TEXT = 1000                   # words; shorter texts were dropped in a study of medieval hagiography (Camps, Clérice and Pinche 2020)
 
 
@@ -130,7 +132,14 @@ def _prepare(conn, texts, needs, p):
     if "body" in needs:
         for t in texts:
             t.body = conn.execute("SELECT body FROM representation WHERE id=%s", (t.representation,)).fetchone()[0]
-    if "cast" in needs:
+    if "list" in needs:
+        sheet = lists.get(conn, p["list"])
+        p["list"] = sheet["number"]
+        for t in texts:
+            t.wordlist = sheet["entries"]
+    if "cast" in needs or p.get("characters"):
+        if len(texts) != 1:
+            raise Refused("A register of characters belongs to one text: name one document")
         row = conn.execute("SELECT r.id FROM analysis_run r JOIN method m ON m.id=r.method_id JOIN run_input i ON i.run_id=r.id WHERE m.code='mentions' AND r.status='succeeded' AND i.representation_id=%s AND (%s=0 OR r.id=%s) ORDER BY r.id DESC LIMIT 1", (texts[0].representation, p["cast"], p["cast"])).fetchone()
         if row is None:
             raise Refused(f"There is no such register of characters for document {texts[0].document}. Begin with: gtrdh cast template {texts[0].document}")
@@ -648,5 +657,5 @@ ANALYSES = {a.method.code: a for a in (
              {"features": "words:1:200,words:1:500", "distance": "cosine-delta", "culling": 0.0, "iterations": 100, "permutations": 999}, "C_inference"),
     Analysis(_m("rolling", "Nearest author window by window", "experimental", "Does the nearest author change inside the text?", "distances of each window", "a change of hand is longer than a window", "change of topic, scene or speaker",
                 "neighbouring windows overlap and are not independent"), _rolling, {"features": FEATURES, "distance": "cosine-delta", "culling": 0.0, "window": 3000, "step": 500}),
-    *narrative.ANALYSES, *characters.ANALYSES,
+    *narrative.ANALYSES, *characters.ANALYSES, *themes.ANALYSES,
 )}

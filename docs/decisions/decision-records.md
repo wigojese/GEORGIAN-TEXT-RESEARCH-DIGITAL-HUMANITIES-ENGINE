@@ -131,3 +131,15 @@ The order of characters may turn round with the unit. The program prints both an
 
 ## 41. Chance for pairs by shifting along the text
 A test that treats paragraphs as independent makes one long scene look like many meetings. Sliding one person's places keeps the clusters. Alternative: hypergeometric test, rejected for that reason.
+
+## 42. Themes are lists by a person, topics are nameless
+The program counts the words of a list or shows words that keep company. It never prints the name of a theme that nobody gave. Alternative: names from a language model, rejected: they look like findings.
+
+## 43. Shared passages by rare pairs of words, with a limit from shuffled texts
+An own short implementation, because the tools that were read expect lemmas or English. The limit accepts one chance hit in a hundred instead of the single best one, since that one moved the limit from 28 to 40 between runs.
+
+## 44. Classes of links describe wording; borrowing is a person's decision
+The database refuses a direction or `demonstrable_borrowing` without a named person and a reason.
+
+## 45. No semantic search
+A multilingual sentence model was measured and found the right place far less often than shared words. It is documented and left out.

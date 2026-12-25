@@ -2,14 +2,15 @@
 
 ## Can be done now
 
-- compare two passages placed side by side, with positions
-- search a phrase word by word with `gtrdh concordance WORD --corpus NAME --any-spelling`
-- `gtrdh analyse phrases --corpus NAME` finds exact phrases that return in the corpus, also between texts; open them with the concordance to see where
+- `gtrdh analyse reuse --corpus NAME` compares every text with every other and keeps passages that share wording in the same order beyond chance: quotations, retellings, set phrases
+- `gtrdh link show RUN --document ID` puts them side by side; `gtrdh link keep RUN ROW` takes one into the collection, `gtrdh link add FILE` stores one that a person found
+- `gtrdh analyse themes --corpus NAME` follows a motif by a list of words from `gtrdh theme template`
+- `gtrdh concordance WORD --corpus NAME --any-spelling` follows one word
 - check a suspected Bible quotation against a named Georgian edition or version that you opened
 
 ## Needs a module that does not exist yet
 
-Search for near matches and for similar meaning, with a baseline for common wording.
+Search for the same meaning in other words. A multilingual model was tested and found too few of the known places. A free retelling must be found by reading.
 
 ## Steps
 

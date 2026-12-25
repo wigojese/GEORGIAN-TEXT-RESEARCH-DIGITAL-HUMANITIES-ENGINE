@@ -76,6 +76,8 @@ Version 0.3.0 imports texts, divides them into words and sentences, adds reading
 | `gtrdh reading queue ID`, `gtrdh reading apply ID FILE` | lemmas and forms checked by a person in a table |
 | `gtrdh units template ID --scheme S`, `gtrdh units add ID FILE`, `gtrdh units compare SET SET` | divisions and marks made by a reader |
 | `gtrdh cast template ID`, `gtrdh cast add ID FILE`, `gtrdh cast relations ID` | register of characters; relations with passages |
+| `gtrdh theme template`, `gtrdh theme add FILE` | a person's list of words for themes and motifs |
+| `gtrdh link show RUN`, `gtrdh link keep RUN ROW`, `gtrdh link list` | shared passages side by side, and the collection of them |
 | `gtrdh claim add FILE`, `gtrdh claim show N` | an interpretation with evidence, limits, other explanations |
 | `gtrdh draw RUN --out FILE.svg` | picture of a `narrative` or `network` run |
 | `gtrdh run show RUN`, `gtrdh run repeat RUN` | all rows, settings and versions; the same numbers again |
@@ -95,12 +97,18 @@ Version 0.3.0 imports texts, divides them into words and sentences, adds reading
 | `names`, `kinship` | words and passages to choose from for the register | experimental |
 | `characters` | places, acts and turns of each person of the register | experimental |
 | `network` | who stands together, for two definitions, against chance | experimental |
+| `themes` | where the words of a list stand, with what, by period or character | tested |
+| `topics` | which words keep company; the result has no name | experimental |
+| `reuse` | passages that share wording beyond chance, in any two texts | tested with planted quotations |
+| `likeness` | stretches with similar vocabulary | experimental |
 
 `gtrdh methods` prints the settings and limits of each. Add `--json` to read results yourself. Report the run number with every figure, and pass on the notes that a result prints. Exit code 2 means refused; the message says why. Do not work around a refusal, above all one of rights.
 
 A mark, relation or claim that you propose is kind E. Put `ai: {model: ..., provider: ..., external: ..., prompt: ...}` into the file, never enter it as the person's own. `review` commands are for the person's decision: run one only when the person has told you that decision. A relation needs a passage; standing in one paragraph is not friendship.
 
-Not there yet: theme, text reuse, collation and verse modules, pronoun resolution, and recognition of narrators, levels or time order. Do not name or imitate commands for them. For a small count outside the program you may write a short script; show it, and label the result "ad hoc, not a validated module". A close reading with exact places is often the better offer.
+A topic is not a theme and a shared passage is not a borrowing: name the first and give the second a direction only with a person's reason.
+
+Not there yet: collation and verse modules, search by meaning (tested, too weak), pronoun resolution, and recognition of narrators, levels or time order. Do not name or imitate commands for them. For a small count outside the program you may write a short script; show it, and label the result "ad hoc, not a validated module". A close reading with exact places is often the better offer.
 
 ## References
 

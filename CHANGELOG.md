@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- Lists of words for themes and motifs, counted by text, chapter, period or character, and together with each other.
+- Topics (NMF, LDA) with coherence, stability and a warning when one author makes the topic.
+- Shared passages between all texts of a corpus, with a limit set on shuffled texts; tested with planted quotations.
+- Collection of links between passages, with class, direction and a person's decision.
+- Stretches with similar vocabulary. Semantic search was tested and left out.
+
 ## 0.3.0 (2026-12-25)
 
 - Direct speech by quotation marks, dashes and the particle -ო, with reporting verbs and, where named, the speaker.

@@ -38,6 +38,7 @@ class Text:
     annotation: int | None = None
     body: str = ""
     mentions: list = field(default_factory=list)            # of the chosen register, see characters/cast.py
+    wordlist: list = field(default_factory=list)            # entries of the chosen list of themes, see themes/lists.py
     sets: dict = field(default_factory=dict)                # marks made by people: id -> set, see narrative/units.py
 
     def series(self, unit="form") -> list[str]:
@@ -66,7 +67,7 @@ class Analysis:
     run: Callable
     defaults: dict
     facts_origin: str = "B_measurement"
-    needs: tuple = ()                  # body, one (text), cast (a register of characters), lemmas
+    needs: tuple = ()                  # body, one (text), cast (a register of characters), list (of themes), lemmas
 
 
 def method(code, name, maturity, question, variables, assumptions, confounders, limits) -> Method:
