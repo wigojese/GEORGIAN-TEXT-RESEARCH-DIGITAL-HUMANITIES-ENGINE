@@ -80,10 +80,11 @@ def find_tokenization(conn, document_id: int, layer=None, variant=None, tokeniza
 
 
 def _profile_row(conn, p) -> int:
+    conn.execute("INSERT INTO normalization_profile (name, version, rules) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING", (p.name, p.version, Jsonb(p.as_dict())))      # two people may use a profile for the first time together
     row = conn.execute("SELECT id, rules FROM normalization_profile WHERE name=%s AND version=%s", (p.name, p.version)).fetchone()
-    if row and row[1] != p.as_dict():
+    if row[1] != p.as_dict():
         raise Refused(f"Profile {p.variant} was already used with other rules. Give the changed profile a new version")
-    return row[0] if row else conn.execute("INSERT INTO normalization_profile (name, version, rules) VALUES (%s,%s,%s) RETURNING id", (p.name, p.version, Jsonb(p.as_dict()))).fetchone()[0]
+    return row[0]
 
 
 def normalize_document(conn, document_id: int, profile: str, *, by: str, layer=None, variant=None) -> NormalizedLayer:

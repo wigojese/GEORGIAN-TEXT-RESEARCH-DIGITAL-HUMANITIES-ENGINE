@@ -61,7 +61,7 @@ def _start_run(conn, who, path, sha, options) -> int:
 
 
 def import_file(conn, store: FileStore, path, record: ImportRecord | None, *, by: str, document_id: int | None = None, change_note: str | None = None,
-                retrieved_from: str | None = None, encoding=None, text_field=None, legacy=False, max_bytes=DEFAULT_MAX_BYTES) -> Imported:
+                retrieved_from: str | None = None, encoding=None, text_field=None, legacy=False, section=None, max_bytes=DEFAULT_MAX_BYTES) -> Imported:
     """Import a file as a new document, or as the next version of `document_id` (then the rights of that document apply)."""
     path = Path(path)
     if (record is None) == (document_id is None):
@@ -81,13 +81,15 @@ def import_file(conn, store: FileStore, path, record: ImportRecord | None, *, by
         raise ImportRefused(f"The file is larger than the limit of {max_bytes} bytes")
     data = path.read_bytes()
     sha = hashlib.sha256(data).hexdigest()
-    seen = conn.execute("SELECT v.document_id FROM document_version v JOIN source_file f ON f.id=v.source_file_id WHERE f.sha256=%s ORDER BY 1 LIMIT 1", (sha,)).fetchone()
+    if section is not None:                            # a number and a name may mean the same part
+        section = extract(path, encoding=encoding, section=section, max_bytes=max_bytes).parameters["section_place"], section
+    seen = conn.execute("SELECT v.document_id FROM document_version v JOIN source_file f ON f.id=v.source_file_id WHERE f.sha256=%s AND v.section_start IS NOT DISTINCT FROM %s ORDER BY 1 LIMIT 1", (sha, section and section[0][0])).fetchone()
     if seen:
         raise ImportRefused(f"This file was already imported as document {seen[0]}")
-    options = {k: v for k, v in {"encoding": encoding, "text_field": text_field, "legacy": legacy}.items() if v}
+    options = {k: v for k, v in {"encoding": encoding, "text_field": text_field, "legacy": legacy, "section": section and section[1]}.items() if v}
     run = _start_run(conn, by, path, sha, options)
     try:
-        x = extract(path, encoding=encoding, text_field=text_field, legacy=legacy, max_bytes=max_bytes)
+        x = extract(path, encoding=encoding, text_field=text_field, legacy=legacy, section=section and section[1], max_bytes=max_bytes)
         stored = store.put(data)
         if stored.sha256 != sha:
             raise ImportRefused("The file changed while it was being imported")
@@ -148,9 +150,11 @@ def _write(conn, stored, path, record, x, run, by, document_id, change_note, ret
         no = _one(conn, "SELECT max(version_no)+1 FROM document_version WHERE document_id=%s", doc)
     rights = _one(conn, "SELECT rights_id FROM document WHERE id=%s", doc)
     mtime = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
-    file_id = _one(conn, "INSERT INTO source_file (sha256, bytes, media_type, storage_path, original_name, retrieved_from, retrieved_at, rights_id) VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+    known = conn.execute("SELECT id FROM source_file WHERE sha256=%s", (stored.sha256,)).fetchone()      # another part of the same file
+    file_id = known[0] if known else _one(conn, "INSERT INTO source_file (sha256, bytes, media_type, storage_path, original_name, retrieved_from, retrieved_at, rights_id) VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
                    stored.sha256, stored.bytes, x.media_type, stored.relative_path, path.name, retrieved_from, mtime if retrieved_from else None, rights)
-    ver = _one(conn, "INSERT INTO document_version (document_id, version_no, source_file_id, change_note, run_id) VALUES (%s,%s,%s,%s,%s) RETURNING id", doc, no, file_id, change_note, run)
+    ver = _one(conn, "INSERT INTO document_version (document_id, version_no, source_file_id, change_note, run_id, section, section_start) VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+               doc, no, file_id, change_note, run, x.parameters.get("section"), x.parameters.get("section_place", [None])[0])
     ids, main = {}, None
     for l in x.layers:
         rid = _one(conn, "INSERT INTO representation (document_version_id, layer, variant, body, body_sha256, derived_from_id, run_id) VALUES (%s,%s,%s,%s,'',%s,%s) RETURNING id",
@@ -158,10 +162,11 @@ def _write(conn, stored, path, record, x, run, by, document_id, change_note, ret
         ids[l.variant] = rid
         if l is x.main:
             main = rid
-        with conn.cursor() as c:
+        with conn.cursor() as c:                       # COPY, because the database checks positions once per statement
             if l.alignment:
-                c.executemany("INSERT INTO representation_alignment (representation_id, ord, start_pos, end_pos, parent_start, parent_end, rule) VALUES (%s,%s,%s,%s,%s,%s,%s)",
-                              [(rid, i, a.start, a.end, a.parent_start, a.parent_end, a.rule) for i, a in enumerate(l.alignment, 1)])
+                with c.copy("COPY representation_alignment (representation_id, ord, start_pos, end_pos, parent_start, parent_end, rule) FROM STDIN") as copy:
+                    for i, a in enumerate(l.alignment, 1):
+                        copy.write_row((rid, i, a.start, a.end, a.parent_start, a.parent_end, a.rule))
             groups: dict[str, list] = {}
             for m in l.marks:
                 scheme = "gtrdh-structure" if x.kind != "tei" or m.kind in TEI_STRUCTURE else "tei-editorial"
@@ -173,7 +178,9 @@ def _write(conn, stored, path, record, x, run, by, document_id, change_note, ret
                 for m in sorted(marks, key=lambda m: (m.start, -m.end)):
                     count[m.kind] = count.get(m.kind, 0) + 1
                     rows.append((sid, rid, m.kind, count[m.kind], m.label, Jsonb(m.value) if m.value else None, m.start, m.end))
-                c.executemany("INSERT INTO segment (segment_set_id, representation_id, kind, ord, label, value, start_pos, end_pos) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)", rows)
+                with c.copy("COPY segment (segment_set_id, representation_id, kind, ord, label, value, start_pos, end_pos) FROM STDIN") as copy:
+                    for r in rows:
+                        copy.write_row(r)
     if x.kind == "image":
         conn.execute("INSERT INTO page_image (witness_id, source_file_id) SELECT witness_id, %s FROM document WHERE id=%s", (file_id, doc))
     for p in x.problems:

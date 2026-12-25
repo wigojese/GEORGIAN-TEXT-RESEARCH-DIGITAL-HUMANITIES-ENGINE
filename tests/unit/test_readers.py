@@ -85,6 +85,38 @@ def test_markdown_headings(tmp_path):
     assert h == [("1", "თავი"), ("2", "ქვეთავი")]
 
 
+def test_markdown_escapes_are_removed_from_the_read_text_and_kept_beside_it(tmp_path):
+    s = "ორ\\-შაბათსა მოვიდა\\!\n\nმეორე"
+    x = extract(write(tmp_path, "a.md", s))
+    assert x.main.text == "ორ-შაბათსა მოვიდა!\n\nმეორე" and spans(x.main, "paragraph") == ["ორ-შაბათსა მოვიდა!", "მეორე"]
+    assert x.layers[0].variant == "as_encoded" and x.layers[0].text == s
+    assert "".join(s[a.parent_start:a.parent_end] if a.rule == "copy" else "" for a in x.main.alignment) == x.main.text
+    assert [p.count for p in x.problems if p.code == "markdown-escapes"] == [2]
+
+
+COLLECTION = "ყდის ნარჩენი\n\n# ავტორი\n\n## კრებული\n\n# ელისო\n\nპირველი ამბავი.\n\n## თავი\n\nგაგრძელება.\n\n# გოჩა\n\nმეორე \\- ამბავი.\n"
+
+
+def test_one_work_of_a_collection(tmp_path):
+    p = write(tmp_path, "a.md", COLLECTION)
+    x = extract(p, section="ელისო")
+    assert x.main.text == "# ელისო\n\nპირველი ამბავი.\n\n## თავი\n\nგაგრძელება.\n\n"
+    assert spans(x.main, "heading") == ["ელისო", "თავი"]
+    at = x.parameters["section_place"]
+    assert COLLECTION[at[0]:at[1]] == x.main.text and x.parameters["section"] == "ელისო"
+    assert extract(p, section="#4").parameters["section"] == "თავი"
+    assert extract(p, section="გოჩა").main.text == "# გოჩა\n\nმეორე - ამბავი.\n"
+
+
+def test_a_section_must_exist_once(tmp_path):
+    with pytest.raises(ImportRefused, match="გოჩა"):
+        extract(write(tmp_path, "a.md", COLLECTION), section="ელგუჯა")
+    with pytest.raises(ImportRefused, match="#1, #2"):
+        extract(write(tmp_path, "b.md", "# ლექსი\n\nა\n\n# ლექსი\n\nბ\n"), section="ლექსი")
+    with pytest.raises(ImportRefused, match="Markdown"):
+        extract(write(tmp_path, "c.txt", "ა"), section="ა")
+
+
 def test_html_blocks_and_skipped_parts(tmp_path):
     x = extract(write(tmp_path, "a.html", "<html><head><title>სათაური</title><meta charset='utf-8'><script>var a=1</script></head>"
                 "<body><h1>თავი  პირველი</h1><p>ერთი<br>ორი <i>სა</i>მი</p><style>p{}</style></body></html>"))

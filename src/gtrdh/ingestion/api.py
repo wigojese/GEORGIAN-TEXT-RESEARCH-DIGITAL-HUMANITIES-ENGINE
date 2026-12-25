@@ -26,12 +26,13 @@ def _content_kind(data: bytes) -> str | None:
     return None
 
 
-def extract(path, *, encoding: str | None = None, text_field: str | None = None, legacy: bool = False, max_bytes: int = DEFAULT_MAX_BYTES) -> Extraction:
+def extract(path, *, encoding: str | None = None, text_field: str | None = None, legacy: bool = False, section: str | None = None, max_bytes: int = DEFAULT_MAX_BYTES) -> Extraction:
     """Read a file into text layers, marks, problems and metadata hints.
 
     encoding    for text files that are not UTF-8; it is never guessed
     text_field  the column (CSV) or key (JSON) that holds the text
     legacy      the user confirms that a text file is Georgian in the AcadNusx encoding
+    section     the heading, or its number as #3, of the one part to read from a Markdown collection
     """
     path = Path(path)
     if path.stat().st_size > max_bytes:
@@ -46,10 +47,12 @@ def extract(path, *, encoding: str | None = None, text_field: str | None = None,
     if (found or kind in ("pdf", "doc", "docx", "epub", "image")) and found != ("zip" if kind in ("docx", "epub") else kind):
         raise ImportRefused(f"The name says {path.suffix}, the content is {found or 'something else'}. Rename the file if the content is right")
 
+    if section is not None and kind != "markdown":
+        raise ImportRefused("Only Markdown files have sections to choose from")
     if kind == "text":
         x = plain.read_text(data, encoding, legacy)
     elif kind == "markdown":
-        x = plain.read_markdown(data, encoding)
+        x = plain.read_markdown(data, encoding, section)
     elif kind == "csv":
         x = plain.read_csv(data, encoding, text_field, "\t" if path.suffix.lower() == ".tsv" else ",")
     elif kind == "json":

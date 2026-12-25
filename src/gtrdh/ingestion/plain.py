@@ -5,7 +5,7 @@ import json
 import re
 
 from ..problems import Problem
-from .model import Extraction, ImportRefused, Mark, TextBuilder
+from .model import Alignment, Extraction, ImportRefused, Layer, Mark, TextBuilder
 
 BOMS = ((b"\xef\xbb\xbf", "utf-8"), (b"\xff\xfe\x00\x00", "utf-32"), (b"\x00\x00\xfe\xff", "utf-32"), (b"\xff\xfe", "utf-16"), (b"\xfe\xff", "utf-16"))
 
@@ -58,13 +58,57 @@ def read_text(data, encoding, legacy) -> Extraction:
     return Extraction("text", "text/plain", b.layers(problems), problems, parameters={"encoding": enc, "legacy": legacy})
 
 
-def read_markdown(data, encoding) -> Extraction:
+ESCAPE = re.compile(r"\\([!-/:-@\[-`{-~])")               # a backslash before punctuation is Markdown code, not text
+
+
+def headings(text: str) -> list[tuple[int, int, int, int]]:
+    """(level, start of the line, start of the title, end of the title)"""
+    return [(len(m[1]), m.start(), m.start(2), m.end(2)) for m in re.finditer(r"(?m)^(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*\r?$", text) if m[2]]
+
+
+def _section(text: str, wanted: str) -> tuple[int, int, str]:
+    """Where one part of a collection stands: from its heading to the next heading of the same or a higher level."""
+    found = headings(text)
+    titles = [ESCAPE.sub(r"\1", text[s:e]) for _, _, s, e in found]
+    if re.fullmatch(r"#\d+", wanted):
+        hits = [int(wanted[1:]) - 1] if 0 < int(wanted[1:]) <= len(found) else []
+    else:
+        hits = [i for i, t in enumerate(titles) if t == wanted]
+    if not hits:
+        raise ImportRefused(f"There is no heading '{wanted}'. Found: " + "; ".join(f"#{i} {t}" for i, t in enumerate(titles, 1)))
+    if len(hits) > 1:
+        raise ImportRefused(f"The heading '{wanted}' occurs {len(hits)} times. Give its number: " + ", ".join(f"#{i + 1}" for i in hits))
+    i = hits[0]
+    return found[i][1], next((h[1] for h in found[i + 1:] if h[0] <= found[i][0]), len(text)), titles[i]
+
+
+def read_markdown(data, encoding, section=None) -> Extraction:
     problems: list[Problem] = []
     text, enc = decode_bytes(data, encoding, problems)
-    b = TextBuilder()
-    b.add(text)
-    b.marks = line_marks(text) + [Mark("heading", m.start(2), m.end(2), str(len(m[1]))) for m in re.finditer(r"(?m)^(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*\r?$", text) if m[2]]
-    return Extraction("markdown", "text/markdown", b.layers(problems), problems, parameters={"encoding": enc})
+    parameters = {"encoding": enc}
+    if section is not None:
+        start, end, title = _section(text, section)
+        text, parameters = text[start:end], {**parameters, "section": title, "section_place": [start, end]}
+    raw, out, align, at = text, [], [], 0
+    for m in [*ESCAPE.finditer(raw), None]:
+        stop = m.start() if m else len(raw)
+        done = align[-1].end if align else 0
+        if stop > at:
+            out.append(raw[at:stop])
+            align.append(Alignment(done, done + stop - at, at, stop, "copy"))
+            done += stop - at
+        if m:
+            align.append(Alignment(done, done, stop, stop + 1, "markdown:escape"))
+            at = stop + 1
+    text = "".join(out)
+    marks = line_marks(text) + [Mark("heading", s, e, str(level)) for level, _, s, e in headings(text)]
+    if raw == text:
+        layers = [Layer("diplomatic", "default", raw, marks)]
+    else:
+        n = sum(a.rule != "copy" for a in align)
+        problems.append(Problem("markdown-escapes", "Backslashes that only Markdown needs were left out of the text. The codes of the file are kept as a separate layer", "info", count=n))
+        layers = [Layer("diplomatic", "as_encoded", raw), Layer("diplomatic", "default", text, marks, "as_encoded", align)]
+    return Extraction("markdown", "text/markdown", layers, problems, parameters=parameters)
 
 
 def _records(rows, problems) -> TextBuilder:

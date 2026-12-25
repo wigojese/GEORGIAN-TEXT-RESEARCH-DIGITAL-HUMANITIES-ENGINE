@@ -57,6 +57,27 @@ def test_same_file_is_not_imported_twice(conn, store, txt, rec):
         import_file(conn, store, p, rec, by="T")
 
 
+def test_works_of_one_file_become_separate_documents(conn, store, txt, rec):
+    p = txt("ყდა\n\n# პირველი\n\nერთი.\n\n# მეორე\n\nორი.\n", "c.md")
+    a = import_file(conn, store, p, rec, by="T", section="პირველი")
+    b = import_file(conn, store, p, rec, by="T", section="მეორე")
+    assert a.document_id != b.document_id and a.sha256 == b.sha256
+    assert one(conn, "SELECT count(*) FROM source_file WHERE sha256=%s", a.sha256)[0] == 1
+    assert conn.execute("SELECT section FROM document_version WHERE document_id = ANY(%s) ORDER BY id", ([a.document_id, b.document_id],)).fetchall() == [("პირველი",), ("მეორე",)]
+    assert store.read(b.sha256) == p.read_bytes()
+    with pytest.raises(ImportRefused, match=f"document {b.document_id}"):
+        import_file(conn, store, p, rec, by="T", section="#2")
+
+
+def test_a_long_collection_is_stored_in_reasonable_time(conn, store, txt, rec):
+    import time
+    p = txt("".join(f"\\- აბზაცი {i} " + "სიტყვა და სხვა სიტყვა " * 12 + "\n\n" for i in range(3000)), "long.md")
+    t = time.time()
+    r = import_file(conn, store, p, rec, by="T")
+    assert time.time() - t < 15                    # row by row it took minutes: every row made the database read the whole text again
+    assert one(conn, "SELECT count(*) FROM segment WHERE representation_id=%s AND kind='paragraph'", r.main_representation_id)[0] == 3000
+
+
 def test_a_correction_is_a_new_version(conn, store, txt, rec):
     a = import_file(conn, store, txt("ვერსია ერთი"), rec, by="T")
     b = import_file(conn, store, txt("ვერსია ორი", "b.txt"), None, by="T", document_id=a.document_id, change_note="typing error")

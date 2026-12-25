@@ -29,7 +29,7 @@ def emit(data, as_json, lines):
 
 
 def options(a):
-    return {"encoding": a.encoding, "text_field": a.text_field, "legacy": a.legacy_acadnusx}
+    return {"encoding": a.encoding, "text_field": a.text_field, "legacy": a.legacy_acadnusx, "section": a.section}
 
 
 def problem_line(p):
@@ -41,9 +41,10 @@ def cmd_inspect(a):
     x = extract(a.file, **options(a))
     d = {"file": str(a.file), "reader": x.kind, "layers": [{"layer": l.layer, "variant": l.variant, "characters": len(l.text)} for l in x.layers],
          "scripts": dict(script_profile(x.main.text)) if x.layers else {}, "marks": dict(Counter(m.kind for m in x.main.marks)) if x.layers else {},
+         "headings": [{"number": i, "level": int(m.label), "title": x.main.text[m.start:m.end]} for i, m in enumerate([m for m in x.main.marks if m.kind == "heading"], 1)] if x.layers else [],
          "metadata_hints": x.hints, "problems": [asdict(p) for p in x.problems]}
     lines = [f"{a.file}: read as {x.kind}"] + [f"  layer {l['layer']}/{l['variant']}: {l['characters']} characters" for l in d["layers"]]
-    lines += [f"  letters by script: {d['scripts']}", f"  structure: {d['marks']}", f"  metadata in the file (not accepted yet): {d['metadata_hints']}"] + [problem_line(p) for p in d["problems"]]
+    lines += [f"  letters by script: {d['scripts']}", f"  structure: {d['marks']}", f"  metadata in the file (not accepted yet): {d['metadata_hints']}"] + [f"  #{h['number']} {'  ' * (h['level'] - 1)}{h['title']}" for h in d["headings"]] + [problem_line(p) for p in d["problems"]]
     emit(d, a.json, lines)
 
 
@@ -277,7 +278,8 @@ def parser():
     file = (("file",), {"type": Path})
     by = (("--by",), {"required": not os.environ.get("GTRDH_BY"), "default": os.environ.get("GTRDH_BY"), "help": "who does this. Default: the variable GTRDH_BY"})
     reading = [(("--encoding",), {"help": "for text files that are not UTF-8"}), (("--text-field",), {"help": "column or key that holds the text"}),
-               (("--legacy-acadnusx",), {"action": "store_true", "help": "you confirm that this text file is Georgian in the AcadNusx encoding"})]
+               (("--legacy-acadnusx",), {"action": "store_true", "help": "you confirm that this text file is Georgian in the AcadNusx encoding"}),
+               (("--section",), {"help": "one work of a Markdown collection: its heading, or its number as #3"})]
     add("inspect", cmd_inspect, "read a file and report, without a database and without saving", file, js, *reading)
     add("import", cmd_import, "import a file with its metadata and rights", file, (("--record",), {"type": Path, "help": "YAML record, see: gtrdh metadata template"}), (("--document",), {"type": int, "help": "add a new version to this document"}),
         (("--note",), {"help": "what changed in this version"}), (("--source-url",), {"help": "where the file was downloaded"}), by, js, *reading)
