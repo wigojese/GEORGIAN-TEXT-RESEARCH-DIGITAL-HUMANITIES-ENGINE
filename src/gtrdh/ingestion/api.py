@@ -32,7 +32,7 @@ def extract(path, *, encoding: str | None = None, text_field: str | None = None,
     encoding    for text files that are not UTF-8; it is never guessed
     text_field  the column (CSV) or key (JSON) that holds the text
     legacy      the user confirms that a text file is Georgian in the AcadNusx encoding
-    section     the heading, or its number as #3, of the one part to read from a Markdown collection
+    section     the heading, or its number as #3, of the one part to read from a Markdown collection; or the sign of one witness in the apparatus of a TEI file
     """
     path = Path(path)
     if path.stat().st_size > max_bytes:
@@ -47,8 +47,8 @@ def extract(path, *, encoding: str | None = None, text_field: str | None = None,
     if (found or kind in ("pdf", "doc", "docx", "epub", "image")) and found != ("zip" if kind in ("docx", "epub") else kind):
         raise ImportRefused(f"The name says {path.suffix}, the content is {found or 'something else'}. Rename the file if the content is right")
 
-    if section is not None and kind != "markdown":
-        raise ImportRefused("Only Markdown files have sections to choose from")
+    if section is not None and kind not in ("markdown", "xml"):
+        raise ImportRefused("Only Markdown and TEI files have parts to choose from")
     if kind == "text":
         x = plain.read_text(data, encoding, legacy)
     elif kind == "markdown":
@@ -60,7 +60,7 @@ def extract(path, *, encoding: str | None = None, text_field: str | None = None,
     elif kind == "html":
         x = markup.read_html(data, encoding)
     elif kind == "xml":
-        x = tei.read_xml(data)
+        x = tei.read_xml(data, section)
     elif kind == "conllu":
         x = conllu.read_conllu(data)
     elif kind == "docx":

@@ -12,6 +12,7 @@ The TEI file is kept unchanged. Up to two text layers are written from it. The d
 - Every mark keeps its attributes and its position, so `unclear` letters can be found again.
 - `lb` starts a new line, also with `break="no"`; the attribute is kept with the mark.
 - In EpiDoc only the part with `type="edition"` is text. Translation, commentary and bibliography stay in the source file and the import says so.
+- In a file with an apparatus, `--section SIGN` reads one witness. Without it the lemma is read, and places without a lemma are reported.
 - Unknown elements are read as text and listed as a problem.
 - Header information is shown as a hint. It becomes metadata only when a person enters it with a source.
 - Each stretch of the corrected layer is tied to the diplomatic one as copied, added, left out or replaced by the editor. The database checks that copied stretches are identical.

@@ -24,11 +24,16 @@ MARKED = {"unclear", "supplied", "ex", "del", "add", "sic", "corr", "orig", "reg
 PLAIN = {"body", "text", "TEI", "w", "pc", "expan", "choice", "app", "lem", "roleName", "subst", "s", "phr", "cl", "c", "rs", "geogName", "orgName", "title", "ref", "q", "emph", "term", "group", "cell", "table",
          "forename", "surname", "addName", "genName", "measure", "handShift", "g", "bibl"}
 POINTS = {"gap", "note", "rdg", "space", "pb", "cb", "lb", "milestone", "figure"}
+BORDERS = {"witStart": False, "lacunaEnd": False, "witEnd": True, "lacunaStart": True}
 NOT_TEXT = {"translation", "commentary", "bibliography", "apparatus", "textpart_commentary"}
 
 
 def _attrs(el):
     return {re.sub(r"^\{[^}]*\}", "", k): v for k, v in el.attrib.items()} or None
+
+
+def _signs(wit) -> set[str]:
+    return {w.lstrip("#") for w in (wit or "").split()}
 
 
 def _flat(el):
@@ -38,7 +43,9 @@ def _flat(el):
 class _Walk:
     """One pass that writes both layers, so that their alignment is known and not guessed."""
 
-    def __init__(self):
+    def __init__(self, witness=None, absent=False):
+        self.witness, self.absent = witness, absent             # the one witness to read out of an apparatus; absent: its text has not begun or has a gap
+        self.unnamed = self.empty = 0                          # places where the apparatus does not name the witness, or has no lemma to read
         self.d, self.c = TextBuilder(), TextBuilder()
         self.pending = {id(self.d): False, id(self.c): False}
         self.space: dict[int, int | None] = dict.fromkeys(self.pending)      # where a space was written in one layer only
@@ -46,6 +53,8 @@ class _Walk:
         self.unknown: Counter = Counter()
 
     def put(self, s, targets):
+        if self.absent:
+            return
         for part in re.findall(r"\s+|\S+", s or ""):
             if part.isspace():
                 for b in targets:
@@ -91,7 +100,22 @@ class _Walk:
             targets = [b for b in targets if b is self.d]
         elif tag in ONLY_CORRECTED:
             targets = [b for b in targets if b is self.c]
+        if tag in BORDERS:
+            if self.witness in _signs(el.get("wit") or el.getparent().get("wit")):
+                self.absent = BORDERS[tag]
+            return
+        if tag == "app":
+            readings = [x for x in el.iter() if local(x) in ("lem", "rdg")]
+            if self.witness:
+                self.apparatus(readings, targets)
+                return
+            self.empty += not any(local(x) == "lem" for x in readings) and not any(local(y) in BORDERS for y in el.iter())
         rest = {k: v for k, v in (_attrs(el) or {}).items() if k != "n"}
+        if self.absent and (tag in POINTS or tag not in BLOCK):
+            for child in el if tag not in POINTS else ():
+                self.go(child, targets)                        # the text of the witness may begin again inside
+                self.put(child.tail, targets)
+            return
         if tag in POINTS:
             if tag in ("note", "rdg"):
                 rest["text"] = _flat(el)
@@ -121,6 +145,17 @@ class _Walk:
                 b.mark(kind, start, label=el.get("n"), value=dict(rest) or None)
         if block:
             self.line(targets)
+
+    def apparatus(self, readings, targets):
+        """Only the reading of the chosen witness. If it is not named, it goes with the lemma, as printed editions have it."""
+        mine = [x for x in readings if self.witness in _signs(x.get("wit"))]
+        if not mine and not self.absent and (mine := [x for x in readings if local(x) == "lem" and not x.get("wit")]):
+            self.unnamed += 1
+        for x in mine:
+            self.put(x.text, targets)
+            for child in x:
+                self.go(child, targets)
+                self.put(child.tail, targets)
 
     def finish(self) -> tuple[str, str]:
         texts = []
@@ -178,8 +213,17 @@ def _hints(root) -> dict[str, str]:
     return {k: v for k, v in out.items() if v}
 
 
-def read_tei(root) -> Extraction:
+def witnesses(root) -> list[str]:
+    """Signs of the witnesses, as listed in the header or used in the apparatus."""
+    listed = [i for e in root.iter(f"{{{TEI}}}witness") if (i := e.get("{http://www.w3.org/XML/1998/namespace}id") or e.get("n"))]
+    return listed or sorted({w for e in root.iter(f"{{{TEI}}}lem", f"{{{TEI}}}rdg") for w in _signs(e.get("wit"))})
+
+
+def read_tei(root, witness=None) -> Extraction:
     ns = {"t": TEI}
+    signs = witnesses(root)
+    if witness is not None and witness not in signs:
+        raise ImportRefused(f"There is no witness '{witness}'. " + (f"Witnesses in this file: {', '.join(signs)}" if signs else "This file has no apparatus"))
     problems = entity_problems(root)
     bodies = root.findall(".//t:text/t:body", ns)
     if not bodies:
@@ -188,16 +232,22 @@ def read_tei(root) -> Extraction:
     left_out = sorted({d.get("type") for b in bodies for d in b.iterfind("t:div", ns) if d.get("type") in NOT_TEXT}) if editions else []
     if left_out:
         problems.append(Problem("tei-part-not-imported", f"Parts that are not the text were left in the source file: {', '.join(left_out)}", "info"))
-    w = _Walk()
+    starts = [_signs(e.get("wit") or e.getparent().get("wit")) for e in root.iter(f"{{{TEI}}}witStart")]
+    w = _Walk(witness, any(witness in s for s in starts))
     for el in editions or bodies:
         w.go(el, [w.d, w.c])
     dtext, ctext = w.finish()
     if w.unknown:
         problems.append(Problem("tei-element-not-interpreted", "Elements read as plain text: " + ", ".join(f"{k} ({n})" for k, n in sorted(w.unknown.items())), count=sum(w.unknown.values())))
+    if w.unnamed:
+        problems.append(Problem("tei-witness-silent", f"The apparatus does not name {witness} at these places. It was read as agreeing with the lemma", count=w.unnamed))
+    if w.empty:
+        problems.append(Problem("tei-apparatus-without-text", f"Places of variation without a lemma are missing in this text. Import one witness: {', '.join(signs)}", count=w.empty))
     layers = [Layer("diplomatic", "default", dtext, w.d.marks)]
     if ctext != dtext:
         layers.append(Layer("corrected", "editor", ctext, w.c.marks, "default", w.alignment(dtext, ctext)))
-    return Extraction("tei", "application/tei+xml", layers, problems, _hints(root), {"rules": "tei-1"})
+    return Extraction("tei", "application/tei+xml", layers, problems, {**_hints(root), **({"witnesses": ", ".join(signs)} if signs else {})},
+                      {"rules": "tei-2", **({"section": f"witness {witness}", "section_place": [signs.index(witness), signs.index(witness)]} if witness else {})})
 
 
 def read_alto(root) -> Extraction:
@@ -222,10 +272,12 @@ def read_alto(root) -> Extraction:
     return Extraction("alto", "application/alto+xml", b.layers(problems), problems)
 
 
-def read_xml(data) -> Extraction:
+def read_xml(data, witness=None) -> Extraction:
     root = parse_xml(data)
     if root.tag in (f"{{{TEI}}}TEI", f"{{{TEI}}}teiCorpus"):
-        return read_tei(root)
+        return read_tei(root, witness)
+    if witness is not None:
+        raise ImportRefused("Only a TEI file has witnesses to choose from")
     if local(root) == "alto":
         return read_alto(root)
     b, tree = TextBuilder(), root.getroottree()

@@ -15,6 +15,8 @@ from .analysis import lexical as lx
 from .analysis import stats
 from .analysis import stylometry as st
 from .characters import analyses as characters
+from .editing import analyses as editing
+from .editing import witnesses
 from .narrative import analyses as narrative
 from .narrative import units
 from .preprocess import find_tokenization
@@ -132,6 +134,16 @@ def _prepare(conn, texts, needs, p):
     if "body" in needs:
         for t in texts:
             t.body = conn.execute("SELECT body FROM representation WHERE id=%s", (t.representation,)).fetchone()[0]
+    if "witnesses" in needs:
+        if len({t.document for t in texts}) < max(2, len(texts)):
+            raise Refused("Name two or more different texts that are witnesses of one work")
+        sign = witnesses.signs(conn, [t.document for t in texts])
+        for t in texts:                                # a repeated run keeps the signs of its first time
+            t.labels.setdefault("siglum", sign.get(t.document) or f"D{t.document}")
+            if t.document not in sign:
+                t.labels["unregistered"] = True
+        if len({t.labels["siglum"] for t in texts}) < len(texts):
+            raise Refused("Two of these texts have the same sign: they belong to different works")
     if "list" in needs:
         sheet = lists.get(conn, p["list"])
         p["list"] = sheet["number"]
@@ -657,5 +669,5 @@ ANALYSES = {a.method.code: a for a in (
              {"features": "words:1:200,words:1:500", "distance": "cosine-delta", "culling": 0.0, "iterations": 100, "permutations": 999}, "C_inference"),
     Analysis(_m("rolling", "Nearest author window by window", "experimental", "Does the nearest author change inside the text?", "distances of each window", "a change of hand is longer than a window", "change of topic, scene or speaker",
                 "neighbouring windows overlap and are not independent"), _rolling, {"features": FEATURES, "distance": "cosine-delta", "culling": 0.0, "window": 3000, "step": 500}),
-    *narrative.ANALYSES, *characters.ANALYSES, *themes.ANALYSES,
+    *narrative.ANALYSES, *characters.ANALYSES, *themes.ANALYSES, *editing.ANALYSES,
 )}

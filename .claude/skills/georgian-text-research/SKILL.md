@@ -78,6 +78,8 @@ Version 0.3.0 imports texts, divides them into words and sentences, adds reading
 | `gtrdh cast template ID`, `gtrdh cast add ID FILE`, `gtrdh cast relations ID` | register of characters; relations with passages |
 | `gtrdh theme template`, `gtrdh theme add FILE` | a person's list of words for themes and motifs |
 | `gtrdh link show RUN`, `gtrdh link keep RUN ROW`, `gtrdh link list` | shared passages side by side, and the collection of them |
+| `gtrdh witness add FILE`, `gtrdh variant show RUN`, `gtrdh variant judge RUN ENTRY SIGN` | witnesses of one work, their variants, a person's judgement |
+| `gtrdh tei ID --out FILE`, `gtrdh tei --run RUN --out FILE` | TEI P5 of a text, or of witnesses with apparatus |
 | `gtrdh claim add FILE`, `gtrdh claim show N` | an interpretation with evidence, limits, other explanations |
 | `gtrdh draw RUN --out FILE.svg` | picture of a `narrative` or `network` run |
 | `gtrdh run show RUN`, `gtrdh run repeat RUN` | all rows, settings and versions; the same numbers again |
@@ -101,6 +103,7 @@ Version 0.3.0 imports texts, divides them into words and sentences, adds reading
 | `topics` | which words keep company; the result has no name | experimental |
 | `reuse` | passages that share wording beyond chance, in any two texts | tested with planted quotations |
 | `likeness` | stretches with similar vocabulary | experimental |
+| `collation` | where witnesses of one text differ, and how | tested; classes go by letters |
 
 `gtrdh methods` prints the settings and limits of each. Add `--json` to read results yourself. Report the run number with every figure, and pass on the notes that a result prints. Exit code 2 means refused; the message says why. Do not work around a refusal, above all one of rights.
 
@@ -108,7 +111,7 @@ A mark, relation or claim that you propose is kind E. Put `ai: {model: ..., prov
 
 A topic is not a theme and a shared passage is not a borrowing: name the first and give the second a direction only with a person's reason.
 
-Not there yet: collation and verse modules, search by meaning (tested, too weak), pronoun resolution, and recognition of narrators, levels or time order. Do not name or imitate commands for them. For a small count outside the program you may write a short script; show it, and label the result "ad hoc, not a validated module". A close reading with exact places is often the better offer.
+Not there yet: verse module, search by meaning (tested, too weak), pronoun resolution, and recognition of narrators, levels or time order. Do not name or imitate commands for them. For a small count outside the program you may write a short script; show it, and label the result "ad hoc, not a validated module". A close reading with exact places is often the better offer.
 
 ## References
 

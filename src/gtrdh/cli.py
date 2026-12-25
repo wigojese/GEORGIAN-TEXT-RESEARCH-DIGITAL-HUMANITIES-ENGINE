@@ -18,6 +18,7 @@ from .narrative import units
 from .preprocessing import evaluate, profiles, tokenize
 from .runs import Refused
 from .store import FileStore, StoreError
+from .editing import apparatus, export, witnesses
 from .themes import links, lists
 from .text import script_profile
 
@@ -363,6 +364,43 @@ def cmd_link(a):
             print(f"Link {a.link}: {a.decision}")
 
 
+def cmd_witness(a):
+    if a.action == "template":
+        sys.stdout.write(witnesses.TEMPLATE)
+        return
+    with db.connect() as c:
+        if a.action == "add":
+            n = witnesses.add(c, units.read(a.file), by=a.by)
+            emit({"register": n}, a.json, [f"Register {n} is stored. Compare: gtrdh analyse collation --documents ID ID"])
+        else:
+            r = witnesses.listing(c)
+            emit(r, a.json, [l for w in r for l in (f"{w['title']}", *(f"  {x['siglum']}\tdocument {x['document']}\t{x['kind']}\t{x['title']}{', from ' + x['based_on'] if x['based_on'] else ''}" for x in w["witnesses"]))] or ["No work has two witnesses yet"])
+
+
+def cmd_variant(a):
+    with db.connect() as c:
+        if a.action == "show":
+            r = apparatus.show(c, a.run, kinds=a.kind, limit=a.limit)
+            lines = [f"{r['total']} places. Witnesses: " + ", ".join(f"{w['siglum']} = document {w['document']}" for w in r["witnesses"])]
+            for e in r["entries"]:
+                lines.append(f"{e['entry']}\t{e['before'] or ''} [ ] {e['after'] or ''}" + (f"\tmoved, see {e['moved_to']}" if e["moved_to"] else ""))
+                lines += [f"    {' '.join(x['witnesses'])}: {x['text'] or '-'}\t{x['class']}" for x in e["readings"]] + [f"    judged by {j['by']}: '{j['reading']}' {j['direction']}. {j['reason']}" for j in e["judgements"]]
+            emit(r, a.json, lines)
+        else:
+            n = apparatus.judge(c, a.run, a.entry, a.witness, a.judgement, by=a.by, reason=a.reason, against=a.against, cause=a.cause, kinship=a.kinship)
+            print(f"Judgement {n} is stored under the name {a.by}")
+
+
+def cmd_tei(a):
+    with db.connect() as c:
+        if (a.document is None) == (a.run is None):
+            raise ImportRefused("Name a document, or a comparison with --run")
+        data = export.comparison(c, a.run, lead=a.lead) if a.run else export.document(c, a.document, layer=a.layer, variant=a.variant, characters=a.characters)
+    with open(a.out, "xb") as f:
+        f.write(data)
+    print(f"Wrote {a.out}")
+
+
 def cmd_draw(a):
     with db.connect() as c:
         drawing.write(c, a.run, a.out)
@@ -390,7 +428,7 @@ def parser():
     by = (("--by",), {"required": not os.environ.get("GTRDH_BY"), "default": os.environ.get("GTRDH_BY"), "help": "who does this. Default: the variable GTRDH_BY"})
     reading = [(("--encoding",), {"help": "for text files that are not UTF-8"}), (("--text-field",), {"help": "column or key that holds the text"}),
                (("--legacy-acadnusx",), {"action": "store_true", "help": "you confirm that this text file is Georgian in the AcadNusx encoding"}),
-               (("--section",), {"help": "one work of a Markdown collection: its heading, or its number as #3"})]
+               (("--section",), {"help": "one work of a Markdown collection (its heading, or its number as #3), or one witness of a TEI apparatus (its sign)"})]
     add("inspect", cmd_inspect, "read a file and report, without a database and without saving", file, js, *reading)
     add("import", cmd_import, "import a file with its metadata and rights", file, (("--record",), {"type": Path, "help": "YAML record, see: gtrdh metadata template"}), (("--document",), {"type": int, "help": "add a new version to this document"}),
         (("--note",), {"help": "what changed in this version"}), (("--source-url",), {"help": "where the file was downloaded"}), by, js, *reading)
@@ -461,6 +499,13 @@ def parser():
         ("show", "passages of a 'reuse' run, side by side", (("run",), {"type": int}), (("--document",), {"type": int}), (("--limit",), {"type": int, "default": 30}), js), ("keep", "take passages of a run into the collection", (("run",), {"type": int}), (("rows",), {"type": int, "nargs": "+"}), by),
         ("add", "store a link that you found", file, by, js), ("list", "collected links", (("--document",), {"type": int}), js),
         ("review", "a person decides about a link", (("link",), {"type": int}), decision, (("--class",), {"dest": "kind", "choices": links.CLASSES}), (("--direction",), {"choices": links.DIRECTIONS}), note, by)))
+    group("witness", cmd_witness, "texts that are witnesses of one work", (("template", "a register to fill in"), ("add", "store the register", file, by, js), ("list", "works with several witnesses", js)))
+    group("variant", cmd_variant, "places where witnesses differ", (
+        ("show", "readings of a 'collation' run with some context", (("run",), {"type": int}), (("--kind",), {"action": "append", "choices": ["orthographic", "abbreviation", "morphological", "lexical", "word_order", "absent_here", "present_here", "unclassified"]}), (("--limit",), {"type": int, "default": 30}), js),
+        ("judge", "a person says which reading is primary", (("run",), {"type": int}), (("entry",), {"type": int}), (("witness",), {}), (("judgement",), {"choices": apparatus.DIRECTIONS}), (("--reason",), {"required": True}), (("--against",), {"help": "sign of the witness with the other reading"}),
+         (("--cause",), {"help": "for example: eye-skip, gloss, modern spelling"}), (("--kinship",), {"choices": apparatus.KINSHIP}), by)))
+    add("tei", cmd_tei, "write a text, or a comparison of witnesses, as TEI P5", (("document",), {"type": int, "nargs": "?"}), (("--run",), {"type": int, "help": "a 'collation' run"}), (("--lead",), {"help": "witness that gives punctuation and paragraphs"}), (("--layer",), {"default": "corrected", "choices": ["corrected", "normalized"]}), variant,
+        (("--characters",), {"action": "store_true", "help": "also names of the register of characters"}), (("--out",), {"required": True, "type": Path}))
     group("claim", cmd_claim, "interpretations with evidence, limits and other explanations", (
         ("add", "store a claim", file, (("--bib",), {"type": Path, "help": "bibliography, by default the one of the project"}), by, js), ("list", "claims", (("--document",), {"type": int}), js), ("show", "a claim with its evidence", (("claim",), {"type": int}), js),
         ("review", "a person decides about a claim", (("claim",), {"type": int}), decision, note, by)))

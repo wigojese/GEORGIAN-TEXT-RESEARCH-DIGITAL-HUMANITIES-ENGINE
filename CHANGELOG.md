@@ -7,6 +7,9 @@
 - Shared passages between all texts of a corpus, with a limit set on shuffled texts; tested with planted quotations.
 - Collection of links between passages, with class, direction and a person's decision.
 - Stretches with similar vocabulary. Semantic search was tested and left out.
+- Register of witnesses; comparison of two or more witnesses word by word, without a base text; judgements by persons.
+- TEI P5 export of texts and of witnesses with apparatus, read back before saving; import of one witness from an apparatus.
+- Import reports passages of a hundred words or more that stand twice in a file.
 
 ## 0.3.0 (2026-12-25)
 

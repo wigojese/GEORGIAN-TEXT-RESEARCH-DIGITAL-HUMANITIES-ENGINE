@@ -44,6 +44,31 @@ def _located(text, pattern, code, message):
         yield Problem(code, message, start=hits[0].start(), end=hits[0].end(), count=len(hits))
 
 
+TWICE = 100                            # words; a refrain or a formula is shorter
+
+
+def repeated(text: str) -> tuple[int, int, int] | None:
+    """Long stretches that occur a second time word for word: (start and end of the first repetition, words in all of them)."""
+    words = [(m[0], m.start(), m.end()) for m in re.finditer(r"\w+", text)]
+    seen: dict[tuple, int] = {}
+    total, first, i = 0, None, 0
+    while i + 8 <= len(words):
+        gram = tuple(w[0] for w in words[i:i + 8])
+        j = seen.get(gram)
+        if j is None:
+            seen[gram] = i
+            i += 1
+            continue
+        n = 8
+        while i + n < len(words) and j + n < i and words[i + n][0] == words[j + n][0]:
+            n += 1
+        if n >= TWICE:
+            total += n
+            first = first or (words[i][1], words[i + n - 1][2])
+        i += n
+    return (*first, total) if first else None
+
+
 def check(text: str) -> list[Problem]:
     """Problems with the position of the first case and the number of cases."""
     out = [
@@ -62,6 +87,8 @@ def check(text: str) -> list[Problem]:
                            start=mixed[0].start(), end=mixed[0].end(), count=len(mixed)))
     if not unicodedata.is_normalized("NFC", text):
         out.append(Problem("not-nfc", "The text is not in Unicode form NFC. It was left as it is", "info"))
+    if r := repeated(text):
+        out.append(Problem("repeated-passage", f"{r[2]} words stand twice or more in this file, in stretches of at least {TWICE} words. A copying fault? It doubles every count", start=r[0], end=r[1], count=r[2]))
     if len(text) >= 100 and (score := legacy_score(text)) > SUSPICION_THRESHOLD:
         out.append(Problem("legacy-georgian-suspected",
                            f"This looks like Georgian typed in an old font encoding (score {score:.2f}). Confirm to have it decoded"))

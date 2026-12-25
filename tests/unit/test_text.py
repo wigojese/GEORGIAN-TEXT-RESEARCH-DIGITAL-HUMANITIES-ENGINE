@@ -80,3 +80,14 @@ def test_legacy_score_separates_encoded_georgian_from_english():
     assert legacy_score(geo) > 0.5 > legacy_score(eng)
     assert "legacy-georgian-suspected" in codes(text.check(geo * 3))
     assert "legacy-georgian-suspected" not in codes(text.check(eng * 3))
+
+
+def test_a_passage_that_stands_twice_is_reported():
+    import random
+
+    from tests.unit.test_reuse import invented
+    words = invented(random.Random(8), 1000)()
+    once, twice = " ".join(words), " ".join(words + words[200:400])
+    assert not [p for p in text.check(once) if p.code == "repeated-passage"]
+    p, = [p for p in text.check(twice) if p.code == "repeated-passage"]
+    assert p.count == 200 and twice[p.start:p.end].split() == words[200:400]

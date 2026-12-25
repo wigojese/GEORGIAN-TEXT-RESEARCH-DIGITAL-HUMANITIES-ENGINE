@@ -143,3 +143,21 @@ The database refuses a direction or `demonstrable_borrowing` without a named per
 
 ## 45. No semantic search
 A multilingual sentence model was measured and found the right place far less often than shared words. It is documented and left out.
+
+## 46. Collation without a base text
+All witnesses are aligned as equals. The reading of the majority is only the point of comparison. Alternative: a base manuscript, rejected because it makes the others look like deviations.
+
+## 47. Own alignment, checked against CollateX
+Equally good in the test. Georgian spelling, gaps and fragments are part of the alignment. CollateX stays in the validation script.
+
+## 48. Description and judgement are apart
+Classes say what the letters show. Primary, secondary, omission and error are entered by a person with a reason.
+
+## 49. Holder, shelfmark and date stand in one place
+They are metadata with a source. The register of witnesses refuses them, so that they cannot contradict each other.
+
+## 50. No TEI file leaves unread
+The program reads its own file back and compares it before saving.
+
+## 51. Files are searched for passages that stand twice
+Found in five of the uploaded files, up to a whole work. It is reported at import and never repaired silently.

@@ -2,7 +2,7 @@
 
 A research tool for Old, Middle, New and Modern Georgian texts. Every number and every statement in it leads back to a passage, a recorded run or a publication that was read.
 
-**State: 0.3.0, early.** Texts can be imported, described, searched, counted and compared. Direct speech, narrative units, characters and their networks can be studied together with a reader. Themes, motifs and shared passages can be followed through a corpus. Manuscripts cannot be compared yet.
+**State: 0.3.0, early.** Texts can be imported, described, searched, counted and compared. Direct speech, narrative units, characters and their networks can be studied together with a reader. Themes, motifs and shared passages can be followed through a corpus. Witnesses of a text can be compared word by word and written as TEI.
 
 | Phase | Part | State |
 |---|---|---|
@@ -14,7 +14,7 @@ A research tool for Old, Middle, New and Modern Georgian texts. Every number and
 | 8 | Narrative and grammar: speech, borders, narrative map, reader marks, corrected readings, claims with evidence | done; what is recognised and what is not is [measured](docs/methodology/narrative-and-characters.md) |
 | 9 | Characters: names, register, relations with passages, networks, change over the text | done; pronouns are not resolved |
 | 10 | Themes and motifs by word lists, topics, shared passages between texts, links with review | done; [measured](docs/methodology/themes-and-shared-passages.md), search by meaning tested and left out |
-| 11 | Manuscripts, TEI export, variants | not started |
+| 11 | Witnesses, variants, TEI import and export | done; [measured](docs/methodology/witnesses-and-tei.md) |
 | 12-14 | Interface, validation, release | not started |
 
 ## Start
@@ -33,7 +33,7 @@ gtrdh tokenize 1 --period modern --by "Your name"
 gtrdh analyse words --documents 1 --by "Your name"
 ```
 
-Guides: [import](docs/user-guides/import.md), [analysis](docs/user-guides/analysis.md), [narrative and characters](docs/user-guides/narrative-and-characters.md), [themes and shared passages](docs/user-guides/themes-and-links.md).
+Guides: [import](docs/user-guides/import.md), [analysis](docs/user-guides/analysis.md), [narrative and characters](docs/user-guides/narrative-and-characters.md), [themes and shared passages](docs/user-guides/themes-and-links.md), [witnesses and TEI](docs/user-guides/witnesses-and-tei.md).
 
 ## What it will not do
 
