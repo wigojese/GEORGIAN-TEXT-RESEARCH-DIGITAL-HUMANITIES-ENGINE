@@ -7,7 +7,7 @@ A research tool for Old, Middle, New and Modern Georgian texts. Every number and
 | Phase | Part | State |
 |---|---|---|
 | 0-3 | Environment, literature, resources, architecture | done |
-| 4 | Claude skill `georgian-text-research` | written; structure tested, automatic activation in a separate session not tested |
+| 4 | Claude skill `georgian-text-research` | written; Claude Code loads it, structure tested. Whether Claude picks it by itself for the right questions is not tested |
 | 5 | Import, metadata, provenance, storage | done |
 | 6 | Unicode handling, normalization, tokens, morphology | not started |
 | 7-11 | Word statistics, stylometry, narrative, characters, themes, text reuse, manuscripts | not started |
