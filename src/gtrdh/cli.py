@@ -11,8 +11,10 @@ import psycopg
 import yaml
 from pydantic import TypeAdapter, ValidationError
 
-from . import __version__, db, guard, importer, metadata, preprocess, provenance, study
+from . import __version__, claims, db, drawing, guard, importer, metadata, preprocess, provenance, readings, study
+from .characters import cast
 from .ingestion import ImportRefused, extract
+from .narrative import units
 from .preprocessing import evaluate, profiles, tokenize
 from .runs import Refused
 from .store import FileStore, StoreError
@@ -258,6 +260,77 @@ def cmd_run(a):
             return 0 if r.same else 1
 
 
+def cmd_units(a):
+    with db.connect() as c:
+        if a.action == "template":
+            print(units.template(c, a.document, a.scheme), end="")
+        elif a.action == "add":
+            n = units.add(c, a.document, units.read(a.file), by=a.by)
+            emit({"set": n}, a.json, [f"Set {n} is stored. Nothing was overwritten. See: gtrdh units show {n}"])
+        elif a.action == "list":
+            r = units.sets(c, a.document)
+            emit(r, a.json, [f"{x['set']}\t{x['scheme']}\t{x['marks']} marks\t{x['by']}" for x in r] or ["No marks by people yet"])
+        elif a.action == "show":
+            r = units.show(c, a.set)
+            emit(r, a.json, [f"Set {r['set']}, document {r['document']}, {r['scheme']}, by {r['by']}. Guideline: {r['guideline']}"] + [f"  {m['start']}-{m['end']}\t{m['kind']}\t{m['title'] or ''}\t{m['begins']}\t{'; '.join(f'{k}: {v}' for k, v in m['value'].items() if k != 'title')}" for m in r["marks"]])
+        else:
+            r = units.compare(c, a.set, a.other, tolerance=a.within)
+            emit(r, a.json, [f"{k}: {cell(v)}" for k, v in r.items()] + (["Note: both sets are by the same person: this is not agreement between readers"] if r["same_person"] else []))
+
+
+def relation_line(r):
+    line = f"{r['id']}\t{r['from']} > {r['to']}\t{r['type']}{' (' + r['detail'] + ')' if r['detail'] else ''}\t{r['certainty']}, {r['status']}{', proposed by a model' if r['origin'].startswith('E') else ''}{', ' + r['during'] if r['during'] else ''}"
+    return "\n".join([line, *(f"    {p['place'][0]}: {' '.join((p['quote'] or '(not shown)').split())}" for p in r["passages"])])
+
+
+def cmd_cast(a):
+    with db.connect() as c:
+        if a.action == "template":
+            print(cast.template(c, a.document, a.run), end="")
+        elif a.action == "add":
+            r = cast.add(c, a.document, units.read(a.file), by=a.by)
+            emit(r, a.json, [f"Register {r['run_id']} is stored. New relations: {r['new_relations']}"] + [f"  {k}: {n}" for k, n in sorted(r["mentions"].items(), key=lambda x: -x[1])] + [f"  {k}: {n}, open: may mean several persons" for k, n in r["open_mentions"].items()]
+                 + ([f"Never found: {', '.join(r['never_found'])}. Check the forms"] if r["never_found"] else []))
+        elif a.action == "relations":
+            r = cast.relations(c, a.document)
+            emit(r, a.json, [relation_line(x) for x in r] or ["No relations yet"])
+        else:
+            cast.review(c, a.relation, a.decision, by=a.by, note=a.note)
+            print(f"Relation {a.relation}: {a.decision}")
+
+
+def cmd_claim(a):
+    with db.connect() as c:
+        if a.action == "add":
+            n = claims.add(c, claims.read(a.file), by=a.by, bib=a.bib)
+            emit({"claim": n}, a.json, [f"Claim {n} is stored as proposed. A person confirms it: gtrdh claim review {n} confirmed"])
+        elif a.action == "list":
+            r = claims.listing(c, a.document)
+            emit(r, a.json, [f"{x['id']}\t{x['status']}\t{x['origin']}\t{x['evidence']} grounds\t{x['statement']}" for x in r] or ["No claims yet"])
+        elif a.action == "show":
+            r = claims.show(c, a.claim)
+            emit(r, a.json, [f"{k}: {v}" for k, v in r.items() if k not in ("evidence", "reviews") and v not in (None, False)] + ["evidence:"] + [f"  {e.pop('stance')}: {', '.join(f'{k} {v}' for k, v in e.items() if v is not None and k != 'kind')}" for e in r["evidence"]]
+                 + ["reviews:"] + ([f"  {x['decision']} by {x['by']}, {x['at']:%Y-%m-%d}: {x['note'] or ''}" for x in r["reviews"]] or ["  none"]))
+        else:
+            claims.review(c, a.claim, a.decision, by=a.by, note=a.note)
+            print(f"Claim {a.claim}: {a.decision}")
+
+
+def cmd_reading(a):
+    with db.connect() as c:
+        if a.action == "queue":
+            sys.stdout.write(readings.queue(c, a.document, checked=a.checked, each_place=a.each_place))
+        else:
+            r = readings.apply(c, a.document, a.file, by=a.by)
+            emit(r, a.json, [f"Changed {r['words_changed']}, confirmed {r['words_confirmed']}, unchecked {r['words_unchecked']} words. The draft is kept; new set {r['annotation_set_id']}"])
+
+
+def cmd_draw(a):
+    with db.connect() as c:
+        drawing.write(c, a.run, a.out)
+    print(f"Wrote {a.out}")
+
+
 def cmd_guard(a):
     return guard.main(["--staged"] if a.staged else [])
 
@@ -330,6 +403,27 @@ def parser():
         q.set_defaults(fn=cmd_run)
         for names, kw in extra:
             q.add_argument(*names, **kw)
+    note, decision = (("--note",), {}), (("decision",), {"choices": ["confirmed", "rejected", "revised"]})
+
+    def group(name, fn, help, actions):
+        g = s.add_parser(name, help=help).add_subparsers(dest="action", required=True)
+        for action, help_, *args in actions:
+            q = g.add_parser(action, help=help_)
+            q.set_defaults(fn=fn)
+            for names, kw in args:
+                q.add_argument(*names, **kw)
+    group("units", cmd_units, "divisions and marks made by a reader", (
+        ("template", "a file to fill in, with headings or proposed borders", doc, (("--scheme",), {"default": "parts", "choices": list(units.SCHEMES)})), ("add", "store a reading as a new set", doc, file, by, js), ("list", "sets of a document", doc, js),
+        ("show", "marks of a set", (("set",), {"type": int}), js), ("compare", "agreement of two readings", (("set",), {"type": int}), (("other",), {"type": int}), (("--within",), {"type": int, "default": 20, "help": "words by which a border may differ"}), js)))
+    group("cast", cmd_cast, "register of characters and their relations", (
+        ("template", "a register to fill in, from the newest candidates", doc, (("--run",), {"type": int})), ("add", "store a register and find the mentions", doc, file, by, js), ("relations", "relations with their passages", doc, js),
+        ("review", "a person decides about a relation", (("relation",), {"type": int}), decision, note, by)))
+    group("claim", cmd_claim, "interpretations with evidence, limits and other explanations", (
+        ("add", "store a claim", file, (("--bib",), {"type": Path, "help": "bibliography, by default the one of the project"}), by, js), ("list", "claims", (("--document",), {"type": int}), js), ("show", "a claim with its evidence", (("claim",), {"type": int}), js),
+        ("review", "a person decides about a claim", (("claim",), {"type": int}), decision, note, by)))
+    group("reading", cmd_reading, "check lemmas and forms by hand", (
+        ("queue", "table of readings to check, frequent and doubtful first", doc, (("--each-place",), {"action": "store_true", "help": "one row for every place"}), (("--checked",), {"action": "store_true", "help": "also those already checked"})), ("apply", "store the checked table as a new set", doc, file, by, js)))
+    add("draw", cmd_draw, "picture (SVG) of a 'narrative' or 'network' run", (("run",), {"type": int}), (("--out",), {"required": True, "type": Path}))
     add("provenance", cmd_provenance, "W3C PROV-JSON of a document", doc)
     add("verify", cmd_verify, "compare all files and texts with their fingerprints")
     add("guard", cmd_guard, "find private data and keys that git would publish", (("--staged",), {"action": "store_true"}))

@@ -6,8 +6,6 @@ import csv
 import json
 import re
 from collections import Counter
-from collections.abc import Callable
-from dataclasses import dataclass, field
 
 import numpy as np
 import psycopg
@@ -16,71 +14,18 @@ from psycopg.types.json import Jsonb
 from .analysis import lexical as lx
 from .analysis import stats
 from .analysis import stylometry as st
+from .characters import analyses as characters
+from .narrative import analyses as narrative
+from .narrative import units
 from .preprocess import find_tokenization
 from .preprocessing import normalize, profiles
-from .runs import Method, Refused, recorded
+from .runs import Refused, recorded
+from .texts import Analysis, Output, Text, Word
+from .texts import method as _m
 
 BRACKETS = str.maketrans("", "", "()[]{}<>⟨⟩")
-PACKAGES = ("numpy", "scipy", "psycopg")
+PACKAGES = ("numpy", "scipy", "networkx", "psycopg")
 SHORTEST_TEXT = 1000                   # words; shorter texts were dropped in a study of medieval hagiography (Camps, Clérice and Pinche 2020)
-
-
-@dataclass
-class Word:
-    form: str
-    start: int
-    end: int
-    sentence: int
-    lemma: str | None = None
-    reading: tuple | None = None       # (part of speech, features, basis)
-
-
-@dataclass
-class Text:
-    document: int
-    representation: int
-    tokenization: int
-    title: str
-    stage: str
-    layer: str
-    labels: dict
-    role: str | None
-    words: list[Word]
-    sentences: int
-    marks: Counter
-    parts: list[int]                   # starts of the divisions named in the text
-    show_full: bool
-    snippet: int
-    draft: bool = False
-    unread: int = 0
-    annotation: int | None = None
-
-    def series(self, unit="form") -> list[str]:
-        return [w.form for w in self.words] if unit == "form" else [w.lemma for w in self.words if w.lemma]
-
-    def by_sentence(self, unit="form") -> list[list[str]]:
-        out: dict[int, list] = {}
-        for w in self.words:
-            if (v := w.form if unit == "form" else w.lemma):
-                out.setdefault(w.sentence, []).append(v)
-        return list(out.values())
-
-
-@dataclass
-class Output:
-    tables: dict[str, list[dict]] = field(default_factory=dict)
-    facts: dict = field(default_factory=dict)
-    warnings: list[str] = field(default_factory=list)
-    run_id: int | None = None
-    same: bool | None = None
-
-
-@dataclass(frozen=True)
-class Analysis:
-    method: Method
-    run: Callable
-    defaults: dict
-    facts_origin: str = "B_measurement"
 
 
 # ---------- corpora ----------
@@ -153,13 +98,13 @@ def load(conn, tokenization: int, *, labels=None, role=None, lemmas="no", annota
         JOIN representation r ON r.id=z.representation_id JOIN document_version v ON v.id=r.document_version_id JOIN document d ON d.id=v.document_id JOIN rights_record x ON x.id=d.rights_id WHERE z.id=%s""", (tokenization,)).fetchone()
     reading, draft, aset = {}, False, None
     if lemmas != "no":
-        row = conn.execute("SELECT id, is_draft FROM annotation_set WHERE tokenization_id=%s AND (%s::bigint IS NULL OR id=%s) ORDER BY is_draft, id DESC LIMIT 1", (tokenization, annotation, annotation)).fetchone()
+        row = conn.execute("SELECT id, is_draft FROM annotation_set WHERE tokenization_id=%s AND (%s::bigint IS NULL OR id=%s) ORDER BY is_draft, checked DESC, id DESC LIMIT 1", (tokenization, annotation, annotation)).fetchone()
         if row is None and lemmas == "needed":
             raise Refused(f"Document {doc} has no lemmas. Run: gtrdh annotate {doc}")
         if row:
             aset, draft = row
             # A written word with two parts counts under its first part, as the others are clitics and particles.
-            reading = {t: (l, (u, f, b)) for t, l, u, f, b in conn.execute("SELECT a.token_id, l.lemma, a.upos, a.feats, a.basis FROM token_analysis a LEFT JOIN lemma l ON l.id=a.lemma_id WHERE a.annotation_set_id=%s AND a.part=1 AND a.alternative=1", (aset,))}
+            reading = {t: (l, (u, f, b), n) for t, l, u, f, b, n in conn.execute("SELECT a.token_id, l.lemma, a.upos, a.feats, a.basis, (SELECT count(*) FROM token_analysis x WHERE x.annotation_set_id=a.annotation_set_id AND x.token_id=a.token_id AND x.part=1) FROM token_analysis a LEFT JOIN lemma l ON l.id=a.lemma_id WHERE a.annotation_set_id=%s AND a.part=1 AND a.alternative=1", (aset,))}
     words, marks = [], Counter()
     order: dict[int, int] = {}
     parts = [r[0] for r in conn.execute("SELECT DISTINCT g.start_pos FROM segment g JOIN segment_set s ON s.id=g.segment_set_id WHERE g.representation_id=%s AND s.origin='A_source' AND g.kind='division' ORDER BY 1", (rid,))]
@@ -171,11 +116,31 @@ def load(conn, tokenization: int, *, labels=None, role=None, lemmas="no", annota
         if not low <= s < high:
             continue
         if kind == "word":
-            words.append(Word(form.translate(BRACKETS), s, e, k, *reading.get(tid, (None, None))))
+            words.append(Word(form.translate(BRACKETS), s, e, k, *reading.get(tid, (None, None, 0))))
         elif kind == "punctuation":
             marks[form] += 1
     return Text(doc, rid, tokenization, title, stage, f"{layer}/{variant}", labels or {}, role, words, len(order), marks, [] if division else parts, full, snippet, draft,
                 sum(w.lemma is None for w in words) if lemmas == "needed" else 0, aset)
+
+
+def _prepare(conn, texts, needs, p):
+    """What only some analyses read: the text itself, the register of characters, marks made by people. The settings then name the exact versions."""
+    if "one" in needs and len(texts) != 1:
+        raise Refused("This analysis takes one text at a time")
+    if "body" in needs:
+        for t in texts:
+            t.body = conn.execute("SELECT body FROM representation WHERE id=%s", (t.representation,)).fetchone()[0]
+    if "cast" in needs:
+        row = conn.execute("SELECT r.id FROM analysis_run r JOIN method m ON m.id=r.method_id JOIN run_input i ON i.run_id=r.id WHERE m.code='mentions' AND r.status='succeeded' AND i.representation_id=%s AND (%s=0 OR r.id=%s) ORDER BY r.id DESC LIMIT 1", (texts[0].representation, p["cast"], p["cast"])).fetchone()
+        if row is None:
+            raise Refused(f"There is no such register of characters for document {texts[0].document}. Begin with: gtrdh cast template {texts[0].document}")
+        p["cast"] = row[0]
+        texts[0].mentions = [dict(zip(("start", "end", "person", "candidates", "case", "form"), r)) for r in conn.execute("SELECT m.start_pos, m.end_pos, e.preferred_label, m.candidates, m.form_case, m.form FROM mention m LEFT JOIN entity e ON e.id=m.entity_id WHERE m.run_id=%s ORDER BY m.start_pos", (row[0],))]
+    wanted = [int(x) for x in re.findall(r"set:(\d+)", str(p.get("units", "")) + "," + str(p.get("together", "")))] + [int(x) for x in re.findall(r"\d+", str(p.get("marks", "")))]
+    for i in wanted:
+        texts[0].sets[i] = units.show(conn, i)
+        if texts[0].sets[i]["representation"] != texts[0].representation:
+            raise Refused(f"The set {i} belongs to another text or layer")
 
 
 def _targets(conn, documents, corpus, version):
@@ -209,7 +174,11 @@ def analyse(conn, code: str, *, by: str, documents=None, corpus=None, version=No
     else:
         targets, vid = _targets(conn, documents, corpus, version)
         repeats = None
-        if disputed is not None and code not in ("authorship", "rolling"):
+        if code == "names" and corpus is not None:
+            if disputed is None:
+                raise Refused("Name the text whose names you look for: --disputed ID. The corpus only shows which words are common elsewhere")
+            targets = [t for t in targets if t[0] != find_tokenization(conn, disputed)[0]]
+        if disputed is not None and code not in ("authorship", "rolling", "names"):
             raise Refused(f"'{code}' does not take a disputed text")
         if disputed is not None:
             tz = find_tokenization(conn, disputed)[0]
@@ -218,10 +187,11 @@ def analyse(conn, code: str, *, by: str, documents=None, corpus=None, version=No
                 raise Refused("The disputed text is part of the comparison corpus")
             targets = targets + [(tz, {}, "disputed")]
         targets = [(*t, None) for t in targets]
-    lemmas = "needed" if p.get("unit") == "lemma" else "if-any" if code == "word" else "no"
+    lemmas = "needed" if p.get("unit") == "lemma" or "lemmas" in a.needs else "if-any" if code == "word" else "no"
     texts = [load(conn, t, labels=l, role=r, lemmas=lemmas, annotation=s, division=p.get("division", 0)) for t, l, r, s in targets]
     if not any(t.words for t in texts):
         raise Refused("There are no words to count")
+    _prepare(conn, texts, a.needs, p)
     with recorded(conn, a.method, f"{a.method.question} Texts: {len(texts)}", by=by, parameters={"settings": p, "targets": [[t.tokenization, t.labels, t.role, t.annotation] for t in texts]}, inputs=[t.representation for t in texts],
                   corpus_version=vid, seed=seed, repeats=repeats, packages=PACKAGES) as run:
         out: Output = a.run(texts, p, seed)
@@ -266,10 +236,15 @@ def show_run(conn, run_id: int) -> dict:
     return {"run": run_id, **d, "results": _results(conn, run_id)}
 
 
+def closed_documents(conn, run_id: int) -> list[int]:
+    """Texts of a run whose rights record keeps derived data here."""
+    return [r[0] for r in conn.execute("""SELECT DISTINCT d.id FROM run_input i JOIN representation r ON r.id=i.representation_id JOIN document_version v ON v.id=r.document_version_id JOIN document d ON d.id=v.document_id
+        JOIN rights_record x ON x.id=d.rights_id WHERE i.run_id=%s AND NOT x.may_export_derived ORDER BY 1""", (run_id,))]
+
+
 def export_csv(conn, run_id: int, path):
     """Write the first table of a run. Counts taken from a text may leave only if its rights record says so."""
-    closed = [r[0] for r in conn.execute("""SELECT DISTINCT d.id FROM run_input i JOIN representation r ON r.id=i.representation_id JOIN document_version v ON v.id=r.document_version_id JOIN document d ON d.id=v.document_id
-        JOIN rights_record x ON x.id=d.rights_id WHERE i.run_id=%s AND NOT x.may_export_derived ORDER BY 1""", (run_id,))]
+    closed = closed_documents(conn, run_id)
     if closed:
         raise Refused(f"The rights record does not allow the export of derived data for document(s) {', '.join(map(str, closed))}")
     rows = next((p for k, p in _results(conn, run_id).items() if k != "facts" and p), None)
@@ -649,10 +624,6 @@ def _rolling(texts, p, seed) -> Output:
     return out
 
 
-def _m(code, name, maturity, question, variables, assumptions, confounders, limits):
-    return Method(code, "1", name, maturity, question, variables, assumptions, confounders, limits)
-
-
 FEATURES = "words:1:200"
 ANALYSES = {a.method.code: a for a in (
     Analysis(_m("words", "Word list with dispersion", "tested", "How often does each word occur and how evenly?", "count, frequency per 10,000 words, parts with the word, DP, DPnorm",
@@ -677,4 +648,5 @@ ANALYSES = {a.method.code: a for a in (
              {"features": "words:1:200,words:1:500", "distance": "cosine-delta", "culling": 0.0, "iterations": 100, "permutations": 999}, "C_inference"),
     Analysis(_m("rolling", "Nearest author window by window", "experimental", "Does the nearest author change inside the text?", "distances of each window", "a change of hand is longer than a window", "change of topic, scene or speaker",
                 "neighbouring windows overlap and are not independent"), _rolling, {"features": FEATURES, "distance": "cosine-delta", "culling": 0.0, "window": 3000, "step": 500}),
+    *narrative.ANALYSES, *characters.ANALYSES,
 )}

@@ -138,3 +138,48 @@ def test_methods_and_profiles_need_no_database(capsys, tmp_path):
     f = tmp_path / "t.conllu"
     f.write_text("1\tკაცი\t_\t_\t_\t_\t_\t_\t_\t_\n2\t.\t_\t_\t_\t_\t_\t_\t_\t_\n\n", encoding="utf-8")
     assert json.loads(run(capsys, "borders", f, "--period", "old", "--json")[1])["words"]["f1"] == 1
+
+
+@pytest.mark.db
+def test_reading_a_story_from_the_command_line(capsys, dsn, tmp_path, monkeypatch, record):
+    import yaml
+    monkeypatch.setenv("GTRDH_DSN", dsn)
+    monkeypatch.setenv("GTRDH_STORE", str(tmp_path / "store"))
+    monkeypatch.setenv("GTRDH_BY", "Tester")
+    (tmp_path / "a.txt").write_text("I\n\nგიორგი მოვიდა.\n\n- სად იყავი? - ჰკითხა ნინომ გიორგის.\n\nII\n\nნინო და გიორგი წავიდნენ. ნინო გიორგის დაა.", encoding="utf-8")
+    record["rights"].update(checked_on="2026-12-25", snippet_chars=300, may_export_derived=True)
+    (tmp_path / "m.yaml").write_text(yaml.safe_dump(record, allow_unicode=True), encoding="utf-8")
+    doc = json.loads(run(capsys, "import", tmp_path / "a.txt", "--record", tmp_path / "m.yaml", "--by", "Tester", "--json")[1])["document_id"]
+    assert run(capsys, "tokenize", doc, "--period", "modern", "--by", "Tester")[0] == 0
+
+    def file(name, data):
+        (tmp_path / name).write_text(data if isinstance(data, str) else yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+        return tmp_path / name
+
+    code, out, err = run(capsys, "units", "template", doc, "--scheme", "tempo")
+    assert code == 0 and yaml.safe_load(out)["marks"][1]["start"] > 0, err
+    sets = []
+    for cut in ("II", "ნინო და"):
+        code, out, err = run(capsys, "units", "add", doc, file(f"u{len(sets)}.yaml", {"scheme": "tempo", "guideline": "g", "marks": [{"kind": "scene", "start": 0}, {"kind": "summary", "from": cut}]}), "--json")
+        assert code == 0, err
+        sets.append(json.loads(out)["set"])
+    assert "scene" in run(capsys, "units", "show", sets[0])[1] and str(sets[1]) in run(capsys, "units", "list", doc)[1]
+    assert "kappa" in run(capsys, "units", "compare", *sets)[1]
+
+    assert run(capsys, "analyse", "names", "--documents", doc)[0] == 0
+    assert "ნინო" in run(capsys, "cast", "template", doc)[1]
+    sheet = {"characters": [{"name": "გიორგი"}, {"name": "ნინო"}], "relations": [{"from": "ნინო", "to": "გიორგი", "type": "family", "detail": "და", "passage": "ნინო გიორგის დაა"}]}
+    code, out, err = run(capsys, "cast", "add", doc, file("c.yaml", sheet))
+    assert code == 0 and "ნინო: 3" in out, err
+    rel = json.loads(run(capsys, "cast", "relations", doc, "--json")[1])[0]
+    assert rel["passages"][0]["quote"] == "ნინო გიორგის დაა" and run(capsys, "cast", "review", rel["id"], "confirmed")[0] == 0
+    code, out, err = run(capsys, "analyse", "network", "--documents", doc, "--set", "min_mentions=1", "--json")
+    assert code == 0, err
+    assert run(capsys, "draw", json.loads(out)["run_id"], "--out", tmp_path / "n.svg")[0] == 0 and (tmp_path / "n.svg").exists()
+
+    claim = {"statement": "s", "category": "textual_passage", "limitations": "l", "alternatives": "a", "evidence": [{"document": doc, "from": "ნინო გიორგის დაა"}]}
+    code, out, err = run(capsys, "claim", "add", file("k.yaml", claim), "--json")
+    assert code == 0, err
+    k = json.loads(out)["claim"]
+    assert run(capsys, "claim", "review", k, "rejected", "--note", "არა")[0] == 0 and "rejected" in run(capsys, "claim", "list", "--document", doc)[1] and "ნინო გიორგის დაა" in run(capsys, "claim", "show", k)[1]
+    assert run(capsys, "reading", "queue", doc)[0] == 2                       # no readings yet
