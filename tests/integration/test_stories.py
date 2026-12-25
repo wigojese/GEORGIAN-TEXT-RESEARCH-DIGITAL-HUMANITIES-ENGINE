@@ -38,6 +38,14 @@ def test_a_story_of_a_poem_takes_its_numbers_from_the_runs_and_a_doubled_stanza_
     assert set(d["runs"]) == {"verse", "characters", "themes"}
 
 
+def test_lines_are_woven_from_the_syllables_of_their_words(conn, poem):
+    poem["steps"] = [{"scene": "borders", "text": "{lines_once}; {high:border:4}; {low:border:4}"}]
+    d = data(build.write(conn, poem))
+    assert build._weave(LOW[0]) == d["stanzas"][0]["w"][0] and sum(map(int, d["stanzas"][0]["w"][0])) == 16
+    assert d["steps"][0]["text"] == "16; 100; 12,5" and d["values"]["high:border:16"] == 100
+    assert d["values"]["high:odd"] < d["values"]["low:odd"]
+
+
 def test_a_story_loads_nothing_from_outside_and_a_title_cannot_break_out(conn, poem):
     html = build.write(conn, {**poem, "title": "ა</script><b>"})
     assert not re.search(r'(?:src|href)="https?:|url\(["\']?https?:|@import', html) and "<b>" not in html.split("<style>")[0]
@@ -71,3 +79,16 @@ def test_a_story_of_prose_shows_speech_and_silence_along_the_text(conn, add):  #
     assert v["steps"][0]["text"] == "0% და 9 რეპლიკა, 9"
     assert [c["title"] for c in v["chapters"]] == ["I", "II"] and len(v["speech"]) == 9 and len(v["mentions"]) == 9
     assert v["speech"][0][0] >= v["chapters"][1]["from"]
+
+
+def test_quotations_of_a_closed_prose_text_end_with_a_whole_word(conn, add):  # noqa: F811
+    d = add("I\n\n– მოვიდა ელისო და დარჩა აქ.\n\nII\n\nმერე სიჩუმე იდგა. " + nonce(), may_export_derived=True, may_show_full=False, snippet_chars=12)
+    runs = {c: study.analyse(conn, c, documents=[d], by="T").run_id for c in ("speech", "narrative")}
+    sheet = {"kind": "voices", "document": d, "runs": runs, "steps": [{"scene": "chapter:2"}, {"scene": "all"}, {"scene": "sentences", "at": 1}]}
+    v = data(build.write(conn, sheet))
+    a, b, text, cuts = next(p for p in v["paragraphs"] if p[3])
+    assert len(text) <= 12 and [text[x:y] for x, y in cuts] == ["მოვიდა"] and b - a == 5
+    assert len(v["letters"]) == v["words"] and v["letters"][a] == 6
+    assert [s["at"] for s in v["steps"]] == [2, 2, 1]
+    with pytest.raises(Refused, match="no chapter 7"):
+        build.write(conn, {**sheet, "steps": [{"scene": "all", "at": 7}]})

@@ -59,7 +59,7 @@ Your own reading of a passage is E, however sure it feels. It becomes F when a p
 
 ## What the program can do today
 
-Version 0.10.0 imports texts, divides them into words and sentences, adds readings, counts, compares, and helps a reader to mark structure and characters. Every analysis is stored as a run and can be repeated. Set the person's name once: `export GTRDH_BY="Name"`.
+Version 0.11.0 imports texts, divides them into words and sentences, adds readings, counts, compares, and helps a reader to mark structure and characters. Every analysis is stored as a run and can be repeated. Set the person's name once: `export GTRDH_BY="Name"`.
 
 | Command | Use |
 |---|---|

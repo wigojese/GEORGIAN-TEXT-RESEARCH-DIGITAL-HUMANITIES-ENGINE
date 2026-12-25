@@ -203,3 +203,6 @@ Stress is not written, and schools place it differently. Word borders are in the
 
 ## 65. A visual story is one file with templates by kind of work
 Each kind of page is drawn by hand for one property (rhythm of a poem, voices of a prose work), because a general chart page would say little about a work. The sheet holds the words of a person, the runs give the numbers. Fonts are inside the file, so the page needs no network and tells no server who reads it. Alternative: a chart library with a general page, rejected for weight and sameness.
+
+## 66. The text itself is the picture of a visual story
+The first two pages drew the works as something else (a tiger skin, a mountain ridge) in one shared layout, and Irakli did not like them. Now the marks are the words and lines of the work in their order: syllables as threads for verse, spoken and silent words for prose. The picture needs no explanation of a metaphor, and each kind has its own structure. Quotations stay within the rights record as before; the length of a word in letters or syllables is a derived number.

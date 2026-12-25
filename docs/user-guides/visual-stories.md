@@ -6,8 +6,12 @@ A visual story is a web page to scroll through. It shows one work through pictur
 
 | Kind | For | Runs it needs | May add | Scenes |
 |---|---|---|---|---|
-| `verse` | poems in shairi with stanzas | `verse` | `characters`, `themes` | order, kinds, rhyme, names, only, words, skin |
+| `verse` | poems in shairi with stanzas | `verse` | `characters`, `themes` | order, kinds, borders, rhyme, names, only, words, skin |
 | `voices` | prose with dialogue | `speech`, `narrative` | `characters`, `themes` | all, chapter:N, sentences, names, words |
+
+In `verse` a line of the poem is a thread. A word is a piece of it, as long as its syllables. Words with an odd number of syllables are light, words with an even number are dark, so high and low shairi can be told apart before anything is sorted.
+
+In `voices` the page is the work itself. Every word is a bar as long as its letters. Words said aloud, and words of the list of themes, can be read. The notes stand in the margin beside a chapter: `chapter:N` beside that chapter, every other scene where `at: N` says, or else beside the chapter of the note before.
 
 ## Steps
 
@@ -25,7 +29,7 @@ The page is one file. It holds its fonts (Noto Serif Georgian and Noto Sans Geor
 
 ## Rights
 
-A page shows the first line of every stanza or the opening of every paragraph, up to 90 letters and never more than the rights record allows. If the record does not let numbers leave the program, `story write` refuses. `--private` writes a copy for your own use, and the page says so. Do not publish such a copy.
+A page shows the first line of every stanza, or the opening of every paragraph and single words of the lists, up to 90 letters and never more than the rights record allows. If the record does not let numbers leave the program, `story write` refuses. `--private` writes a copy for your own use, and the page says so. Do not publish such a copy.
 
 ## What to keep in mind
 

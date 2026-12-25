@@ -1,85 +1,116 @@
 <!DOCTYPE html>
 <html lang="ka"><head><meta charset="utf-8">
 <title>[[TITLE]]</title>
-<meta name="claude:search" content="ქართული პროზის ვიზუალური ისტორია: სადაც პერსონაჟები ლაპარაკობენ, იქ მთა იზრდება, სადაც დუმან, ვაკეა. გვერდი ჩამოსასქროლია, ბოლოს ტექსტის ნებისმიერი ადგილის გახსნა შეიძლება. Scrollytelling data essay about a Georgian prose work.">
+<meta name="claude:search" content="ქართული პროზის ვიზუალური ისტორია: ნაწარმოები თავიდან ბოლომდე, სადაც მთხრობელის სიტყვები ხაზებად დგას და მხოლოდ ხმამაღლა ნათქვამი იკითხება. სახელებისა და სიტყვების მონიშვნა შეიძლება. Data essay: a Georgian prose work laid out word by word, where only the spoken lines can be read.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>[[FONTS]]
-:root{color-scheme:light dark;--g:light-dark(#ff8570,#10143a);--ink:light-dark(#171c4d,#ffe3da);--hill:light-dark(#1f2768,#ff8570);--far:light-dark(#b4497a,#5a3170);--snow:light-dark(#fff,#fff);--c0:light-dark(#fff,#fff);--c1:light-dark(#1f2768,#8fb8ff);--c2:light-dark(#8c1d3f,#ffc93d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* one palette in both themes: dusk over the steppe; voices are dark, silence is white, wailing is red */
+:root{color-scheme:only light;--dusk:#93a8b1;--mute:#768d98;--faint:#849aa4;--voice:#0c161d;--white:#fff;--red:#8c0a1e;--night:#0f1d27}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--g);color:var(--ink);font:17px/1.6 "Story Sans","Noto Sans Georgian",sans-serif;overflow-x:clip}
-h1,h2{font-family:"Story Serif","Noto Serif Georgian",serif;font-weight:900;line-height:1.12;margin:0;text-wrap:balance}
-h1{font-size:clamp(36px,7vw,84px)}h2{font-size:clamp(23px,2.6vw,33px)}
-p{margin:12px 0 0;max-width:38em}
-canvas{display:block;width:100%;height:100%;touch-action:pan-y}
-:focus-visible{outline:3px solid var(--snow);outline-offset:-3px}
-.hero{height:min(100svh,900px);display:flex;flex-direction:column}
-.hero div{padding:clamp(28px,6vh,70px) max(5vw,16px) 0}
-.hero canvas{flex:1;min-height:0;height:auto}
-.wide{padding:clamp(48px,8vw,100px) max(5vw,16px)}
-.scrolly{position:relative;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:4vw;padding-left:max(5vw,16px)}
-.stage{position:sticky;top:0;height:100svh;grid-column:2;grid-row:1}
-.steps{grid-column:1;grid-row:1}
-.step{min-height:100svh;display:flex;align-items:center}
-.map{height:min(60svh,480px);margin:22px calc(-1*max(5vw,16px)) 0;cursor:crosshair}
-#one{min-height:7em;margin-top:18px}#one b{font-family:"Story Serif",serif;font-size:clamp(20px,2.4vw,28px);line-height:1.3;display:block}
-footer{background:var(--hill);color:var(--g);font-size:15px}footer h2{font-size:23px}
-@media(max-width:860px){.scrolly{display:block;padding:0}.stage{height:56svh;background:var(--g);z-index:2}.step{min-height:78svh;align-items:flex-start;padding:22px 16px 0}.step:last-child{min-height:50svh}}
+body{margin:0;background:var(--dusk);color:var(--voice);font:17px/1.6 "Story Sans","Noto Sans Georgian",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Story Serif","Noto Serif Georgian",serif;margin:0;text-wrap:balance}
+h1{font-weight:500;font-size:clamp(44px,6.6vw,112px);line-height:.98;letter-spacing:-.02em}
+h2{font-weight:600;font-size:clamp(24px,2.1vw,30px);line-height:1.2}
+p{margin:0}canvas{display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+.pad{padding-inline:max(4vw,16px)}
+.hero{min-height:100svh;display:flex;flex-direction:column;padding-block:clamp(20px,4svh,44px) 20px}
+.head{display:grid;grid-template-columns:auto minmax(300px,1fr);gap:5vw;align-items:end}
+.head p{font-size:clamp(17px,1.4vw,20px);line-height:1.5;max-width:34em}
+.sheet{flex:1;min-height:380px;margin-top:clamp(18px,3svh,34px);position:relative}#sheet{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.tools{position:sticky;top:0;z-index:3;background:var(--night);color:#e8eff2;padding-block:8px;display:flex;gap:6px 8px;overflow-x:auto}
+.tools button{flex:none;background:none;border:0;min-height:44px;padding:4px 12px;font-size:16px;border-bottom:3px solid transparent}
+.tools button:hover{color:#fff;border-color:#7d95a0}.tools button[aria-pressed=true]{border-color:#fff;color:#fff;font-weight:700}
+.tools button:last-child{margin-left:auto}
+.read{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 clamp(20px,3vw,48px);padding-left:max(2vw,12px)}
+.rail{position:sticky;top:60px;height:calc(100svh - 60px);padding-block:18px}.rail{overflow:hidden}.rail canvas{width:100%;height:100%;cursor:pointer}
+.ch{display:grid;grid-template-columns:minmax(0,820px) minmax(280px,360px);justify-content:space-between;gap:0 5vw;padding:clamp(48px,7vw,96px) max(4vw,16px) 0 0}
+.ch header{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 22px;margin-bottom:30px}
+.ch h3{font-weight:500;font-size:clamp(60px,8vw,120px);line-height:.9}
+.ch:last-child{padding-bottom:110px}
+.notes{display:flex;flex-direction:column;gap:14vh}
+.note{flex:1}.note>div{position:sticky;top:96px;border-top:3px solid var(--voice);padding:14px 0 30px}
+.note p{margin-top:10px}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin-top:16px;font-size:15px}
+.bars b{font-weight:700}.bars i{display:block;height:13px;background:var(--voice)}.bars .here{font-weight:700}
+.bars strong{grid-column:1/-1;margin-top:8px}.bars strong:first-child{margin-top:0}
+/* the text: a word of the narrator is a bar as long as its letters; a word said aloud can be read */
+.par{line-height:15px;margin:0 0 11px;cursor:pointer}
+.par i{display:inline-block;height:6px;width:calc(var(--l)*4.1px);background:var(--mute);margin-right:5px;vertical-align:middle}
+.par i.s{background:var(--voice);height:9px}
+.par q{quotes:none;font:500 clamp(20px,1.75vw,24px)/1.34 "Story Serif",serif;margin-right:8px}
+.par.talk{margin:11px 0;line-height:22px}
+.par b{font:600 clamp(18px,1.7vw,23px)/1 "Story Serif",serif;margin-right:6px}
+.par b.w0,q .w0{color:var(--white)}.par b.w1{color:var(--red)}
+q mark,.par mark{background:none;color:inherit}
+.par .said{display:none;font:italic 400 18px/1.5 "Story Serif",serif;font-style:normal;margin-bottom:8px}
+.told .said,.par.open .said{display:block}
+.par .hit{background:var(--white)!important;color:var(--voice)!important;padding:1px 5px}
+.par i.hit{width:auto;height:auto;font:600 18px/1.35 "Story Serif",serif;font-style:normal}.par i.hit::before{content:attr(data-w)}
+footer{background:var(--night);color:#dfe8ec;padding-block:clamp(48px,6vw,84px);font-size:16px}
+footer div{columns:2;column-gap:5vw;margin-top:18px}footer p{break-inside:avoid;margin:0 0 14px}
+@media(max-width:1080px){.ch{grid-template-columns:minmax(0,1fr)}.notes{grid-row:2;gap:26px;margin-bottom:44px}.note>div{position:static;padding-bottom:0}}
+@media(max-width:700px){.head{grid-template-columns:minmax(0,1fr);gap:16px}.read{grid-template-columns:34px minmax(0,1fr);gap:0 14px;padding-left:8px}.par i{width:calc(var(--l)*3.4px);margin-right:4px}footer div{columns:1}.tools button:last-child{margin-left:0}}
 </style></head><body>
-<header class="hero"><div><h1>[[TITLE]]</h1><p>[[LEAD]]</p></div><canvas id="top" role="img" aria-label="ტექსტი მარცხნიდან მარჯვნივ. მთის სიმაღლე პერსონაჟების მეტყველების წილია"></canvas></header>
-<main>
-<section class="scrolly"><div class="stage"><canvas id="stage" role="img" aria-label="მეტყველების მთა, რომელიც ტექსტის მიხედვით იცვლება"></canvas></div><div class="steps">[[STEPS]]</div></section>
-<section class="wide" id="explore"><h2>გაიარეთ ტექსტი</h2><p>გადაატარეთ ან დააჭირეთ მთას და ნახავთ, რომელი აბზაცი დგას იმ ადგილას. კლავიატურით: ისრები.</p><div class="map"><canvas id="map" tabindex="0" role="application" aria-label="ტექსტის რუკა. ისრებით გადადით აბზაციდან აბზაცზე" aria-describedby="one"></canvas></div><div id="one" aria-live="polite"></div></section>
-</main>
-<footer class="wide"><h2>როგორ დაითვალა</h2><p>ნაწარმოები: [[WORK]]. მთის სიმაღლე აჩვენებს, რა წილი უჭირავს პირდაპირ მეტყველებას ამ ადგილის გარშემო 80 სიტყვაში. მეტყველებას პროგრამა ბრჭყალებითა და ტირეებით ცნობს. სახელი მხოლოდ მაშინ ითვლება, როცა ტექსტში წერია, ნაცვალსახელი არა.</p><p>[[LIMITS]]</p><p>ანალიზები: [[RUNS]]. [[PRIVATE]]</p></footer>
+<header class="hero pad"><div class="head"><h1>[[TITLE]]</h1><p>[[LEAD]]</p></div><div class="sheet"><canvas id="sheet" role="img" aria-label="მთელი ტექსტი ერთ გვერდზე. ყოველი ხაზი სიტყვაა: მუქი ხმამაღლა ნათქვამია, ღია მთხრობელის, თეთრი დუმილს აღნიშნავს, წითელი გოდებას"></canvas></div></header>
+<main><div class="tools pad" id="tools" role="group" aria-label="მონიშვნა ტექსტში"></div>
+<div class="read" id="read"><div class="rail"><canvas id="rail" aria-hidden="true"></canvas></div><div id="text"></div></div></main>
+<template id="steps">[[STEPS]]</template>
+<footer class="pad"><h2>როგორ დაითვალა</h2><div><p>ნაწარმოები: [[WORK]]. ხაზის სიგრძე სიტყვის ასოების რაოდენობაა. პირდაპირ მეტყველებას პროგრამა ბრჭყალებითა და ტირეებით ცნობს. აბზაციდან მხოლოდ დასაწყისი იკითხება, გრძელი რეპლიკის გაგრძელება მუქ ხაზებად ჩანს.</p><p>სახელი მხოლოდ მაშინ ითვლება, როცა ტექსტში წერია. ნაცვალსახელი არ ითვლება.</p><p>[[LIMITS]]</p><p>ანალიზები: [[RUNS]]. [[PRIVATE]]</p></div></footer>
 <script type="application/json" id="data">[[DATA]]</script>
 <script>{
-const D=JSON.parse(document.getElementById('data').textContent),N=D.words,$=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches
-const css=v=>{const e=document.createElement('i');e.style.color=`var(--${v})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c}
-let C={};const colours=()=>{for(const k of['g','ink','hill','far','snow','c0','c1','c2'])C[k]=css(k)};colours()
-const spoken=new Float32Array(N+1);for(const[a,b]of D.speech)for(let i=a;i<b;i++)spoken[i]=1
-const near=r=>{const sum=new Float64Array(N+1);for(let i=0;i<N;i++)sum[i+1]=sum[i]+spoken[i];return i=>{const a=Math.max(0,i-r),b=Math.min(N,i+r);return b>a?(sum[b]-sum[a])/(b-a):0}}
-const ridge=near(40),far=near(160)
-const long=Math.max(...D.sentences.map(s=>s[1])),nf=x=>String(Math.round(x*10)/10).replace('.',',')
-const chapterAt=i=>D.chapters.findIndex(c=>i>=c.from&&i<c.to)
-// a view: the stretch of words in sight, and how strongly each layer shows
-const full={a:0,b:N,hill:1,names:0,words:0,sentences:0,focus:-1}
-function sight(st){const[k,n]=st.scene.split(':');if(k=='chapter'){const c=D.chapters[n-1],m=(c.to-c.from)*.12;return{...full,a:c.from-m,b:c.to+m,focus:n-1,words:D.entries.length?1:0}}
-  return{...full,[k]:1,hill:k=='all'?1:.9}}
-function board(cv,first,over){const g=cv.getContext('2d');let W=0,H=0,now=first(),raf=0,st=null
-  const X=i=>(i-now.a)/(now.b-now.a)*W
-  const range=(f,top,ground,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(-2,ground);for(let x=-2;x<=W+2;x+=2){const i=Math.round(now.a+x/W*(now.b-now.a));g.lineTo(x,ground-(i<0||i>N?0:f(i))*top)}g.lineTo(W+2,ground);g.fill()}
-  const rows=(items,names,strength,ground,colour)=>{if(strength<.02)return;const small=W<620,h=(H-ground-14)/names.length
-    names.forEach((n,k)=>{const y=ground+14+k*h;g.globalAlpha=strength;g.fillStyle=C.ink;g.font=`700 ${small?14:17}px "Story Sans",sans-serif`;g.textAlign='left';g.fillText(`${n}`,16,y+15);g.globalAlpha=strength*.25;g.fillRect(0,y+h*.62,W,1.5)
-      g.globalAlpha=strength;g.fillStyle=C[colour(k)];for(const[i,m]of items)if(m==k){const x=X(i);g.beginPath();g.arc(x,y+h*.62,small?4:6,0,7);g.fill()}})}
-  const paint=()=>{g.clearRect(0,0,W,H);const small=W<620,ground=H*(over?.92:cv.id=='top'?.93:.6),top=ground*(cv.id=='top'?.92:.8)
-    g.globalAlpha=.75*now.hill;range(far,top*1.06,ground,C.far);g.globalAlpha=now.hill;range(ridge,top,ground,C.hill)
-    g.globalAlpha=1;g.fillStyle=C.ink;g.fillRect(0,ground,W,2.5)
-    // snow lies where at least three words in four are spoken
-    g.globalAlpha=now.hill;g.fillStyle=C.snow;for(let x=0;x<W;x+=2){const s=ridge(Math.round(now.a+x/W*(now.b-now.a)));if(s>.75){const y=ground-s*top;g.fillRect(x,y,2.2,(s-.72)*top*(.8+.5*Math.sin(x*.35)*Math.sin(x*.11)))}}
-    g.font=`700 ${small?13:16}px "Story Sans",sans-serif`;g.textAlign='center'
-    D.chapters.forEach((c,k)=>{const a=X(c.from),b=X(c.to);g.globalAlpha=now.focus<0||now.focus==k?1:.35;g.fillStyle=C.ink;if(k)g.fillRect(a,ground-(cv.id=='top'?0:8),2,cv.id=='top'?H:14);const x=(Math.max(0,a)+Math.min(W,b))/2;if(b-a>18&&b>10&&a<W-10&&(now.names+now.words+now.sentences<.3||cv.id!='stage'))g.fillText(c.title,x,ground+(cv.id=='stage'?26:H*.055+6))})
-    if(cv.id=='stage'){const s=st||{}
-      const show=(all,k)=>s.show?.length?s.show.filter(n=>all.includes(n)):all
-      if(D.names.length){const n=show(D.names).slice(0,5);rows(D.mentions.map(([i,m])=>[i,n.indexOf(D.names[m])]),n,now.names,ground,k=>'c'+k%3)}
-      if(D.entries.length){const n=show(D.entries).slice(0,4);rows(D.marks.map(([i,m])=>[i,n.indexOf(D.entries[m])]),n,now.words,ground,k=>k?'c0':'c1')}
-      if(now.sentences>.02){const h=(H-ground-20)/long;g.fillStyle=C.snow;for(const[i,n]of D.sentences){g.globalAlpha=now.sentences;const x=X(i);g.fillRect(x,ground+4,Math.max(1,n/(now.b-now.a)*W-.6),n*h)}}}
-    if(over)over(g,X,ground,top,H);g.globalAlpha=1}
-  const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);paint()}
-  const go=(v,s)=>{const from={...now},t0=performance.now();st=s;cancelAnimationFrame(raf);if(calm){now=v;paint();return}
-    const tick=t=>{const u=Math.min(1,(t-t0)/1100),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;now={...v};for(const k of['a','b','hill','names','words','sentences'])now[k]=from[k]+(v[k]-from[k])*e;paint();if(u<1)raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
-  new ResizeObserver(size).observe(cv);return{go,paint,word:x=>Math.round(now.a+x/W*(now.b-now.a))}}
-const boards=[board($('top'),()=>full)]
-const steps=[...document.querySelectorAll('.step')],stage=board($('stage'),()=>D.steps.length?sight(D.steps[0]):full);boards.push(stage)
-let shown=-1;const follow=()=>{const y=innerHeight*(innerWidth>860?.55:.72);let k=0;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<y)k=i});if(steps.length&&k!=shown){shown=k;stage.go(sight(D.steps[k]),D.steps[k])}}
-addEventListener('scroll',follow,{passive:true});follow()
-let pick=0
-const map=board($('map'),()=>full,(g,X,ground,top)=>{const[a,b]=D.paragraphs[pick]||[0,0],x=X((a+b)/2);g.globalAlpha=1;g.fillStyle=C.snow;g.fillRect(X(a),ground,Math.max(4,X(b)-X(a)),8);g.fillRect(x-1,12,2,ground-12);g.beginPath();g.arc(x,12,7,0,7);g.fill()});boards.push(map)
-const open=i=>{pick=Math.max(0,Math.min(D.paragraphs.length-1,i));const[a,b,s]=D.paragraphs[pick]||[0,0,''],o=$('one'),add=(t,x)=>{const e=document.createElement(t);e.textContent=x;o.append(e)};o.replaceChildren()
-  let k=0;for(let j=a;j<b;j++)k+=spoken[j];const c=D.chapters[chapterAt(a)];add('b',s+(s.length>88?'…':''));add('div',`${c?`თავი ${c.title}. `:''}${b-a} სიტყვა, აქედან ${k} წარმოთქმული.`);map.paint()}
-const find=e=>{const i=map.word(e.clientX-$('map').getBoundingClientRect().left);let k=D.paragraphs.findIndex(p=>i<p[1]);open(k<0?D.paragraphs.length-1:k)}
-$('map').onclick=find;$('map').onpointermove=e=>{if(e.pointerType=='mouse')find(e)};$('map').onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1,ArrowUp:-10,ArrowDown:10}[e.key];if(k){e.preventDefault();open(pick+k)}}
-open(Math.min(3,D.paragraphs.length-1))
-const repaint=()=>{colours();boards.forEach(b=>b.paint())}
-new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',repaint);document.fonts?.ready.then(repaint)
+const D=JSON.parse(document.getElementById('data').textContent),N=D.words,V=D.values,$=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches
+const nf=x=>(Number.isInteger(x)?String(x):x.toFixed(1)).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const DUSK='#93a8b1',MUTE='#748b96',VOICE='#0c161d',RED='#8c0a1e'
+const spoken=new Uint8Array(N+1);for(const[a,b]of D.speech)for(let i=a;i<b;i++)spoken[i]=1
+const mark=new Map(D.marks.map(([i,k,w])=>[i,[k,w]])),who=new Map(D.mentions.map(([i,k,w])=>[i,[k,w]]))
+let chosen=null                                                                          // ['who'|'mark', number]
+const hit=i=>chosen&&(chosen[0]=='who'?who:mark).get(i)?.[0]===chosen[1]
+
+// the text, chapter by chapter
+const chapterOf=p=>{let k=0;D.chapters.forEach((c,j)=>{if(p[0]>=c.from)k=j});return k}
+const sections=D.chapters.map((c,k)=>{const s=el('section','ch'),h=el('header'),v=x=>V[`chapter:${k+1}:${x}`];s.id='ch-'+(k+1);h.append(el('h3','',c.title),el('span','',`${nf(v('words'))} სიტყვა. ${v('turns')?`${nf(v('turns'))} რეპლიკა`:'რეპლიკა არ ჩანს'}`));const body=el('div','body'),notes=el('div','notes');s.append(h,body,notes);$('text').append(s);return{s,body,notes}})
+const pars=[]
+D.paragraphs.forEach((p,n)=>{const[a,b,text,cuts]=p,talk=cuts.length>0||[...Array(b-a).keys()].some(j=>spoken[a+j]),e=el('div','par'+(talk?' talk':''));if(b<=D.chapters[0]?.from||/^#/.test(text)||text==D.chapters[chapterOf(p)].title)return
+  if(!talk)e.append(el('span','said',text+(text.length>88?'…':'')))
+  let q=null
+  for(let i=a;i<b;i++){const c=cuts[i-a],m=mark.get(i),w=who.get(i)
+    if(spoken[i]&&c){if(!q){q=el('q');e.append(q,' ')}                                    // as printed, up to the next word
+      const s=el('mark',m?'w'+m[0]:'',text.slice(...c));s.dataset.i=i;const end=cuts[i-a+1]?.[0]??text.length;let tail=text.slice(c[1],end).match(/^[^ა-ჿ]*/)[0];if(!spoken[i+1]||!cuts[i-a+1])tail=tail.replace(/[\s\-–—"“”„:]+$/,'');q.append(s,tail);continue}
+    q=null
+    if(m&&m[1]&&!spoken[i]){const t=el('b','w'+m[0],m[1]);t.dataset.i=i;e.append(t);continue}
+    const t=el('i',spoken[i]?'s':'');t.style.setProperty('--l',D.letters[i]);if(w){t.dataset.i=i;t.dataset.w=w[1]}e.append(t,'\u200b')}
+  sections[chapterOf(p)].body.append(e);pars.push([a,b,e])})
+$('text').onclick=e=>{const p=e.target.closest('.par:not(.talk)');if(p&&!getSelection().toString())p.classList.toggle('open')}
+
+// notes in the margin, each with its own small count
+const count=(kind,names)=>{const box=el('div','bars'),add=(t,v,most,show,here)=>{const i=el('i');i.style.width=Math.max(v?1:0,v/most*100)+'%';const c=el('div');c.append(i);box.append(el('span',here?'here':'',t),c,el('span',here?'here':'',show))}
+  for(const n of names){if(names.length>1)box.append(el('strong','',n));const vs=D.chapters.map((_,k)=>kind=='name'||kind=='word'?V[`${kind}:${n}:${k+1}`]:V[`chapter:${k+1}:${kind}`]),most=Math.max(...vs,.01);vs.forEach((v,k)=>add(D.chapters[k].title,v,most,kind=='speech'?nf(Math.round(v*10)/10)+'%':nf(Math.round(v*10)/10)))}return box}
+document.querySelectorAll('#steps').forEach(t=>t.content.querySelectorAll('.step').forEach((s,i)=>{const st=D.steps[i],n=el('aside','note'),d=s.firstElementChild,k=st.scene.split(':')[0]
+  if(k=='sentences')d.append(count('sentence',['']));if(k=='names')d.append(count('name',st.show.length?st.show:D.names));if(k=='words')d.append(count('word',st.show.length?st.show:D.entries));if(k=='all')d.append(count('speech',['']))
+  n.append(d);sections[st.at-1].notes.append(n)}))
+
+// the whole work on one sheet: the same words, set in lines
+const setSheet=(W,H,lead)=>{let u=6;const lay=u=>{const o=new Array(N);let x=lead,y=0,ch=-1,rows=[];for(const p of D.paragraphs){const k=chapterOf(p);if(p[1]<=D.chapters[0]?.from){for(let i=p[0];i<p[1];i++)o[i]=null;continue}if(k!=ch){if(ch>=0)y+=2;ch=k;rows.push([k,y]);x=lead}
+      for(let i=p[0];i<p[1];i++){const w=Math.max(1,D.letters[i]*u*.36);if(x+w>W){x=lead;y++}o[i]=[x,y,w];x+=w+u*.5}x+=u*2.4}return{o,rows,n:y+1}}
+  let lo=1,hi=30;for(let k=0;k<18;k++){u=(lo+hi)/2;if(lay(u).n*u>H)hi=u;else lo=u}return{...lay(lo),u:lo}}
+function sheet(cv,rail){const g=cv.getContext('2d');let W=0,H=0,s=null,lead=0
+  const paint=()=>{if(!s)return;g.clearRect(0,0,W,H);const h=s.u*(rail?.8:.62);for(let i=0;i<N;i++){const p=s.o[i];if(!p)continue;const m=mark.get(i),on=hit(i);g.fillStyle=chosen?(on?'#fff':spoken[i]?'#4d626d':'#849aa4'):m&&!spoken[i]?(m[0]?RED:'#fff'):spoken[i]?VOICE:MUTE
+      const f=on||(m&&!chosen&&!spoken[i])?1.35:1;g.fillRect(p[0]-(f-1)*2,p[1]*s.u-(f-1)*h/2,p[2]*f+(on&&rail?3:0),h*f)}
+    g.fillStyle=VOICE;if(!rail){g.font='600 17px "Story Serif",serif';for(const[k,y]of s.rows)g.fillText(D.chapters[k].title,0,y*s.u+Math.max(12,s.u))}
+    if(rail){const top=62,see=pars.filter(([,,e])=>{const r=e.getBoundingClientRect();return r.bottom>top&&r.top<innerHeight});if(see.length){const y1=s.o[see[0][0]][1]*s.u,y2=(s.o[see.at(-1)[1]-1][1]+1)*s.u;g.strokeStyle='#fff';g.lineWidth=2.5;g.strokeRect(1.5,y1-3,W-3,Math.max(8,y2-y1+4))}}}
+  const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width||W==r.width&&H==r.height)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);s=setSheet(rail?W-5:W,H-4,rail?5:W>700?46:30);paint()}
+  cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=(e.clientY-r.top)/s.u;let b=0,m=1e9;s.o.forEach((p,i)=>{if(!p)return;const d=Math.abs(p[1]+.4-y)*400+Math.abs(p[0]-x);if(d<m){m=d;b=i}});const p=pars.find(p=>b<p[1]);p?.[2].scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})}
+  new ResizeObserver(size).observe(cv);return{paint}}
+const big=sheet($('sheet')),rail=sheet($('rail'),1);let due=0
+addEventListener('scroll',()=>{if(!due)due=requestAnimationFrame(()=>{due=0;const r=$('read').getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)rail.paint()})},{passive:true})
+
+// marking
+const choose=c=>{chosen=c;for(const e of document.querySelectorAll('.par [data-i]'))e.classList.toggle('hit',!!hit(+e.dataset.i));big.paint();rail.paint()}
+const many=D.names.map((n,k)=>['who',k,n,D.mentions.filter(m=>m[1]==k).length]).filter(x=>x[3]>2).slice(0,6).concat(D.entries.map((n,k)=>['mark',k,n,D.marks.filter(m=>m[1]==k).length]))
+for(const[t,k,n,c]of many){const b=el('button','',`${n} ${c}`);b.type='button';b.setAttribute('aria-pressed','false');b.onclick=()=>{const off=chosen&&chosen[0]==t&&chosen[1]==k;for(const x of $('tools').querySelectorAll('.pick'))x.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed',String(!off));choose(off?null:[t,k])};b.classList.add('pick');$('tools').append(b)}
+const told=el('button','','მთხრობელის ჩვენება');told.type='button';told.setAttribute('aria-pressed','false');told.onclick=()=>{const on=$('text').classList.toggle('told');told.setAttribute('aria-pressed',String(on))};$('tools').append(told)
+document.fonts?.ready.then(()=>{big.paint();rail.paint()})
 }</script></body></html>

@@ -2,7 +2,7 @@
 
 A research tool for Old, Middle, New and Modern Georgian texts. Every number and every statement in it leads back to a passage, a recorded run or a publication that was read.
 
-**State: 0.10.0, for trial use.** The software runs and its methods are measured, but no specialist has checked its judgements yet, so it is not called scientifically complete: [known limitations](docs/known-limitations.md). Texts can be imported, described, searched, counted and compared. Direct speech, narrative units, characters and their networks can be studied together with a reader. Themes, motifs and shared passages can be followed through a corpus. Witnesses of a text can be compared word by word and written as TEI. All of this can be used from a Georgian interface in the browser, and reports come out as Word, PDF, HTML, Markdown, TEI or JSON. One work can also be shown as a visual story, a page to scroll through.
+**State: 0.11.0, for trial use.** The software runs and its methods are measured, but no specialist has checked its judgements yet, so it is not called scientifically complete: [known limitations](docs/known-limitations.md). Texts can be imported, described, searched, counted and compared. Direct speech, narrative units, characters and their networks can be studied together with a reader. Themes, motifs and shared passages can be followed through a corpus. Witnesses of a text can be compared word by word and written as TEI. All of this can be used from a Georgian interface in the browser, and reports come out as Word, PDF, HTML, Markdown, TEI or JSON. One work can also be shown as a visual story, a page to scroll through.
 
 | Phase | Part | State |
 |---|---|---|

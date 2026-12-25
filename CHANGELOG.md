@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0 (2026-12-25)
+
+- Visual stories have a new form. `verse` draws every line of the poem as a thread of 16 syllables, coloured by the length of its words. `voices` sets the whole work word by word, and only what is said aloud can be read. The two kinds no longer share one layout.
+- New scene `borders` and new numbers: `{lines_once}`, `{high:odd}`, `{high:lines}`, `{high:border:4}` and the same for `low`.
+- Notes of `voices` stand beside a chapter: `at: 3` in a step.
+- A word at the end of a shortened quotation is no longer shown cut in two.
+
 ## 0.10.0 (2026-12-25)
 
 - Visual stories: `gtrdh story` draws a page to scroll through from stored runs of one work. Two kinds, `verse` for poems in shairi and `voices` for prose. Numbers in the text come from the runs; a number that no run gives is refused.
