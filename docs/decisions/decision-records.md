@@ -1,0 +1,79 @@
+# Decision records
+
+Records 1 to 16 were proposed on 24 December 2026 and approved on 25 December 2026. Records 17 to 23 were made while building Phases 4 and 5 and are open to objection.
+
+## 1. One Python package with thin entry points
+Options: (a) one package, one database, thin command line, API and interface; (b) files and notebooks only; (c) several services with Neo4j and a search engine.
+Choice: (a). Option (b) is quicker to start, but it cannot enforce evidence and rights rules. Option (c) adds upkeep before there is data to justify it. DraCor reports dropping its all-in-one tool because upkeep took over, and moving to an API first.
+Cost: the package needs discipline between modules; import rules are tested.
+
+## 2. PostgreSQL 16 as the only database
+Options: PostgreSQL; PostgreSQL with Elasticsearch; PostgreSQL with Neo4j.
+Choice: PostgreSQL alone, NetworkX for graphs. In the volume test concordance took 2.7 ms on 5 million repeated words.
+Review when: a real corpus passes 50 million words, or word-sequence queries become slow.
+
+## 3. Rules live in the database, not only in code
+Offsets, quotations, frozen corpora, finished runs, claim confirmation and external sending are checked by triggers.
+Cost: loading is slower and migrations need care. Gain: a script, a notebook or a language model cannot go around the rule.
+Limit: a database administrator still can. The rules prevent mistakes, not sabotage.
+
+## 4. Four text layers, append-only
+Diplomatic, corrected, normalized, analytical. A correction creates a new version. Storage grows; text is small.
+
+## 5. Stand-off annotation with alternatives
+Several analyses per word are kept, each from a named annotation set. Annotation is not written into the TEI file.
+Alternative rejected: one best analysis per word, because Old Georgian automatic lemmas were right in only 61 to 68 percent of tested words.
+
+## 6. TEI for exchange, database for work
+TEI is the import, export and archive format. Searching and counting happen in the database.
+
+## 7. Python 3.12
+scikit-learn 1.10 and NetworkX 3.7 need 3.12 or later; hfst had no wheel for 3.13 when checked. 3.12 satisfies all three.
+
+## 8. Language models propose, people confirm
+Kind E, status "proposed", schema-checked output, quotations verified against the source. Provider can be changed.
+
+## 9. Old Georgian annotation is a draft until checked
+Follows from the Phase 2 measurements. The interface shows "draft" next to every such count.
+
+## 10. Rights are data
+Default is no permission. No licence found means search in the owner's interface only.
+
+## 11. Attribution may end without an answer
+Outcomes: consistent with a candidate, inconsistent with all, undecided. Distances are not shown as probabilities.
+
+## 12. R is a checker, not a dependency
+Python implementation compared with `stylo` on shared data. Work does not stop where R is missing.
+
+## 13. Interface library is provisional
+Svelte with Observable Plot, Cytoscape.js and OpenSeadragon. All are MIT, ISC or BSD licensed according to the npm registry on 24 December 2026. Final choice at Phase 12.
+
+## 14. Every division of a text belongs to a set
+Added after the second reading round. A set names scheme, guideline version and annotator or run. Alternative: one shared table of segments, rejected because a second annotator would overwrite or collide with the first.
+
+## 15. Metre is an interpretation, syllables are a count
+One article dates the dispute on Georgian verse back to 1731. The system counts syllables and stores competing metrical readings; it does not choose a school.
+
+## 16. Collation describes, scholars judge
+Software can show that a word is absent from a witness. Omission, addition and error need a named judge and a reason.
+
+## 17. A TEI file gives two text layers
+What stands in the witness, and the editor's reading, written in one pass so that their alignment is known. Alternative: compare the two finished texts afterwards. It was tried first and gave wrong pairs around spaces.
+
+## 18. Old fonts are decoded only when their table is verified
+AcadNusx is. The codes stay as a layer. Other fonts are reported. Alternative: decode everything that looks similar, rejected because a wrong letter would look like a real one.
+
+## 19. Metadata are statements
+Each value has a status, a certainty and a source. Disputed values stand side by side. A new statement replaces an old one in the view, not in the table. A field nobody looked at is different from a field that is unknown.
+
+## 20. Failed imports leave a trace
+The run is recorded before the text is read. On failure the run keeps the reason, and nothing else is saved.
+
+## 21. A guard before every commit
+The repository is public. Uploaded books, texts and keys are stopped by file place, file type, size and pattern. It lowers the risk of a mistake; it does not recognise a copyrighted text pasted into an allowed file.
+
+## 22. A verse line may have several parses, or none
+Correction to record 15 and to the first design, which said that the border of low shairi cuts words (ძლი|ერითა). In the syllabic and two-part schools the same half-line is 3+5, ძალითა | მით ძლიერითა, and no word is cut. A cut word belongs to stress feet only.
+
+## 23. The skill cites only what was read
+A test compares every citation in the skill with the reading status in the bibliography. Works known by abstract carry the word "abstract".
