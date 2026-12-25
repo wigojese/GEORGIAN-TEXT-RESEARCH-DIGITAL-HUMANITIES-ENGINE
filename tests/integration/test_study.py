@@ -84,16 +84,18 @@ def test_lemma_counts_need_an_analysis_and_say_when_it_is_a_draft(conn, add, tmp
 
 
 @pytest.fixture
-def authors(conn, add):
-    """Three invented authors, four texts each, in a frozen corpus."""
+def authors(conn, add, request):
+    """Three invented authors, four texts each. Every test has its own texts, the same in every run: with so few texts one changed word can turn "consistent" into "undecided"."""
     rng, vocabulary = random.Random(8), [chr(0x10D0 + i) + chr(0x10D0 + j) for i in range(6) for j in range(5)]
     name, docs = f"c-{uuid.uuid4().hex[:8]}", []
     study.corpus_create(conn, name, purpose="test", sampling_frame="invented")
     habits = {a: [rng.uniform(1, 5) for _ in vocabulary] for a in "XYZ"}
 
+    words = random.Random(request.node.name)
+
     def text(a, n=1500):
-        w = rng.choices(vocabulary, habits[a], k=n)
-        return " ".join(x + ("." if i % 12 == 11 else "") for i, x in enumerate(w)) + " " + nonce()
+        w = words.choices(vocabulary, habits[a], k=n)
+        return " ".join(x + ("." if i % 12 == 11 else "") for i, x in enumerate(w))
     for a in "XYZ":
         for i in range(4):
             docs.append((add(text(a), f"{a}{i}"), a))

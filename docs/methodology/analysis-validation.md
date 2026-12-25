@@ -46,6 +46,8 @@ The rest is "undecided" or "inconsistent with all". So the price of few false na
 
 If the method names strangers or wrong authors in more than 10 percent of the trials, or finds fewer than half of the known authors, `authorship` does not use that feature set for the corpus at hand. The default is the 200 and the 500 most frequent words, because character triples were often too weak here.
 
+A small corpus makes the answer fragile. In a trial with three invented authors and four texts each, one random word was added to every 1,500-word text, 90 times over. The true author was named in 73 runs; in 17 one of the two feature sets rejected everybody, which the program reports as undecided. No run named a wrong author. The same texts always gave the same answer. With a corpus of this size, repeat the comparison after leaving out single texts before relying on it.
+
 ## What this does not show
 
 - The pages name no edition. Editors and typists may have helped to separate the authors.

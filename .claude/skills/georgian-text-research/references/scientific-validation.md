@@ -14,7 +14,7 @@ The program prints the label of each analysis with `gtrdh methods`. Counting is 
 
 - attribution: texts whose author is certain, one left out at a time
 - text reuse: passages planted by hand
-- networks: random networks with the same number of links
+- networks: the same characters with their places slid along the text at random
 - statistics: a table computed by hand
 - topics: two clearly different sets of texts mixed together
 
