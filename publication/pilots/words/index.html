@@ -1,117 +1,67 @@
 <!DOCTYPE html>
-<html lang="ka"><head><meta charset="utf-8"><title>სიტყვები ოთხ პერიოდში</title>
-<meta name="claude:search" content="Historical vocabulary of Georgian drawn with the words themselves: each word is set as large as it is frequent in four literary periods, so old connectives shrink and new ones grow. A reader moves sideways through the periods, opens a word to see all 67 texts, then one sentence. White page of large red and blue Georgian words.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="core.css">
+<html lang="ka"><head><meta charset="utf-8"><title>აწ და ახლა</title>
+<meta name="claude:search" content="Scrolling visual essay on how Georgian words replaced one another. A round dial of four thick outlined bands, one per literary period, grows to the left for the old word and to the right for the new one; scrolling moves through six pairs and shows a sentence for each. Mint page, blue, green, red and yellow bands, heavy Georgian capitals.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Noto+Sans+Georgian:wdth,wght@62.5..100,100..900&display=swap"><link rel="stylesheet" href="base.css">
 <style>
-:root{--mark:#0b5cad;--old:#a3243b;--new:#0b5cad}
-#intro{padding:26px var(--gut) 6px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 48px;align-items:end}
-#intro p{margin:0}
-.old{color:var(--old)}.new{color:var(--new)}
-#field{padding:0 var(--gut) 40px}
-.row{display:grid;grid-template-columns:104px repeat(4,minmax(0,1fr));column-gap:clamp(16px,3vw,52px);align-items:baseline}
-#names{position:sticky;top:0;background:var(--bg);z-index:3;padding:10px 0 6px;align-items:end}
-#names button{font-weight:700;font-size:clamp(17px,1.6vw,23px);line-height:1.15;min-height:44px;display:block;width:100%}
-#names small{display:block;font-weight:400;font-size:14px;color:var(--mid)}
-#names i{display:block;height:7px;background:var(--ink);margin-top:5px;min-width:3px}
-.role{font-size:15px;color:var(--mid)}
-.cell{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;min-height:46px;line-height:1.02;padding:3px 0}
-.cell button{font-weight:700;line-height:1.02;padding:3px 0;letter-spacing:-.01em;min-height:24px;transition:opacity .15s}
-.cell sup{font-size:13px;font-weight:400;color:var(--mid);letter-spacing:0;margin-left:3px;vertical-align:baseline}
-#field:hover .cell button:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
-#walk{padding:28px 0 0}
-#walk>div:first-child{padding:0 var(--gut);display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between}#walk h2{margin:0}
-#rail{display:flex;gap:clamp(48px,9vw,150px);overflow-x:auto;scroll-snap-type:x proximity;padding:14px var(--gut) 20px;scroll-padding-left:var(--gut);overscroll-behavior-x:contain}
-.per{flex:0 0 min(80vw,1050px);scroll-snap-align:start}
-.per h3{font-size:clamp(28px,4vw,58px);font-weight:800;line-height:1.05;margin:0}
-.per>p{margin:4px 0 12px;font-size:16px;max-width:60ch}
-#where{display:flex;gap:4px;flex-wrap:wrap}
-#one{padding:44px var(--gut) 0;scroll-margin-top:0}
-#one .crumbs{margin:2px 0 4px}
-#one h2:focus{outline:none}
-#one h2{font-weight:800;font-size:clamp(40px,7vw,104px);line-height:1;margin:0}
-#quote{min-height:7.2em;margin-top:14px;font-size:clamp(17px,1.7vw,24px);line-height:1.5;max-width:46em}
-#quote b{font-weight:800}#quote cite{display:block;font-style:normal;font-size:16px;margin-bottom:4px}
-@media(max-width:900px){
- #intro{grid-template-columns:1fr;padding-top:14px}
- #names{display:none}
- .row{grid-template-columns:1fr;padding:12px 0 16px}.role{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:4px}
- .cell{display:grid;grid-template-columns:104px minmax(0,1fr);min-height:44px;align-items:center;padding:0}
- .cell::before{content:attr(data-p);font-size:14px;color:var(--mid)}
- .cell>span{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}.cell button{min-height:40px;padding:2px 0}
- .per{flex-basis:86vw}#where{flex-wrap:nowrap;width:100%}#where button{flex:auto;padding:0 6px;font-size:14px;text-align:center}
-}
-@media(min-width:901px){.cell>span{display:contents}}
+:root{--cap:"Noto Sans Georgian",sans-serif}
+body{background:#e2f4ec}
+#hero{min-height:66svh;padding:clamp(24px,6vh,70px) var(--gut) 20px;display:grid;align-content:center;justify-content:center;gap:0 clamp(12px,1.8vw,30px);grid-template-columns:auto minmax(230px,310px) auto}
+#hero span{font:700 clamp(70px,14.5vw,232px)/.95 var(--cap);letter-spacing:-.03em}
+#hero .l{grid-column:1;grid-row:1/3;align-self:end}#hero .r{grid-column:3;grid-row:1/3;align-self:end}
+#hero h1{grid-column:2;font:600 clamp(21px,1.75vw,27px)/1.2 var(--cap)}#hero p{grid-column:2;font-size:16px;line-height:1.5;margin-top:10px;padding-bottom:16px}
+#track{position:relative}
+#stage{position:sticky;top:0;height:100svh;min-height:620px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px var(--gut) 18px;overflow:clip}
+#pairs{display:flex;gap:2px 26px;flex-wrap:wrap;justify-content:center;font:500 16px/1.2 var(--cap)}#pairs button{flex:none;min-height:44px;opacity:.5}#pairs button[aria-pressed=true]{opacity:1;font-weight:800;box-shadow:inset 0 -5px #1b1d28}
+#mid{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,2.1fr) minmax(190px,1fr);gap:clamp(10px,2vw,36px);align-items:center;min-height:0}
+#dial{height:100%;min-height:0;position:relative}#dial svg{position:absolute;inset:0;width:100%;height:100%}
+.side h2{font:800 clamp(26px,3.4vw,56px)/1 var(--cap);letter-spacing:-.02em;margin-bottom:14px}.side.r{text-align:right}
+.side button{display:grid;grid-template-columns:20px 1fr;gap:2px 12px;width:100%;padding:6px 0;min-height:52px;align-items:center;font-size:16px}.side.r button{grid-template-columns:1fr 20px;text-align:right}.side.r i{grid-column:2;grid-row:1}.side.r button>span{grid-column:1;grid-row:1}
+.side i{width:18px;height:18px;border-radius:50%;border:1.4px solid #1b1d28}.side b{font-weight:700;font-size:21px;margin-inline:0 7px}.side button[aria-pressed=true]>span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+#say{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,90px);font-size:clamp(16px,1.35vw,20px);line-height:1.5;min-height:7.2em}#say div:last-child{text-align:right}#say cite{font-style:normal;font-size:15px;display:block;color:#47505a}#say b{font-weight:700}
+#foot{background:#fff;padding:54px var(--gut) 80px}#foot>*{max-width:70ch}#foot p{margin:0 0 12px}#foot h2{font:700 27px/1.2 var(--cap);margin-bottom:12px}
+@media(max-width:860px){
+ #hero{grid-template-columns:1fr;min-height:0;padding-bottom:26px;justify-content:stretch}#hero .l,#hero .r,#hero h1,#hero p{grid-column:1;grid-row:auto}#hero span{font-size:clamp(92px,30vw,210px)}#hero .r{text-align:right;margin-top:4px}#hero h1{margin-top:16px}
+ #stage{padding-top:4px;grid-template-rows:auto minmax(0,1fr) auto}#pairs{flex-wrap:nowrap;overflow-x:auto;justify-content:start;gap:18px;font-size:15px}#pairs button{white-space:nowrap}
+ #mid{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:4px 14px}#dial{grid-column:1/3;grid-row:1}.side h2{font-size:clamp(23px,6.2vw,40px);margin-bottom:12px}.side button{min-height:44px;padding:0;font-size:14px;line-height:1.2;gap:0 8px}.side b{font-size:17px;display:block}
+ #say{grid-template-columns:1fr;font-size:15px;line-height:1.4;min-height:8.6em;padding-top:8px}#say div:last-child{text-align:left}#say div[hidden]{display:none}#say cite{font-size:14px}}
 </style></head><body><main>
-<section id="intro"><h1>რომელი სიტყვა რომელმა შეცვალა</h1><p>სიტყვის ზომა მისი სიხშირეა. <b class="old">წითელი</b> ადრეულ ორ პერიოდში უფრო ხშირია, <b class="new">ლურჯი</b> გვიანდელ ორში. სადაც ცარიელია, იქ სიტყვა არ გვხვდება. დააჭირეთ სიტყვას, რომ ნახოთ ტექსტები და მაგალითი.</p></section>
-<section id="field" aria-label="სიტყვები ოთხ პერიოდში"></section>
-<section id="walk" aria-label="პერიოდები ცალ-ცალკე"><div><h2>პერიოდის შიგნით: თითო ნიშანი ერთი ტექსტია</h2><div id="where" class="pick" role="group" aria-label="პერიოდი"></div></div><div id="rail" tabindex="0" role="group" aria-label="ოთხი პერიოდი, გადაადგილება გვერდზე"></div></section>
-<section id="one" aria-live="polite"><nav class="crumbs" id="path" aria-label="დონე"></nav><h2 id="word"></h2><p id="sum" style="margin-top:12px"></p><div class="scroll" id="bars"></div><div id="quote"></div></section>
-<section class="foot"><h2>როგორ წავიკითხოთ ეს სურათი</h2>
-<p>ძველი პერიოდის ტექსტები თითქმის მთლიანად სასულიერო პროზა და საგალობლებია, კლასიკურისა კი უმეტესად საერო. ამიტომ განსხვავების ნაწილი დროს კი არა, ჟანრს ეკუთვნის.</p>
-<p>არც ერთ ტექსტს თარიღი მითითებული არ აქვს, მხოლოდ პერიოდი. ამიტომ პერიოდებს შორის ხაზი არ არის გავლებული: რა ხდებოდა შუაში, ამ მასალით არ ჩანს.</p>
-<p>ერთ მწკრივში ის სიტყვებია, რომლებიც დღევანდელ ენაზე დაახლოებით ერთსა და იმავეს გამოხატავს. ეს დაჯგუფება სამუშაო წინადადებაა და სპეციალისტის შემოწმებას საჭიროებს. მაგალითად, ძველი „ხოლო“ ყოველთვის „მაგრამს“ არ ნიშნავს.</p>
-<p>სადაც სიტყვას ბოლოში დეფისი აქვს, ყველა ფორმაა დათვლილი, რომელიც ასე იწყება. „ქუეყან-“ და „ქვეყან-“ ერთი სიტყვის ორი დაწერილობაა, ამიტომ აქ გამოცემის მართლწერაც ჩანს.</p>
-<details><summary>ყველა რიცხვი ცხრილად</summary><p>რამდენჯერ გვხვდება ყოველ 10 000 სიტყვაზე.</p><div class="scroll" id="tab"></div></details></section>
-</main><script src="core.js"></script><script>
+<section id="hero"><span class="l" aria-hidden="true">ᲐᲬ</span><h1>ორი სიტყვა, ერთი მნიშვნელობა</h1><p>ვეფხისტყაოსანში „აწ“ წერია იქ, სადაც დღეს „ახლას“ ვიტყოდით. 67 ტექსტში დავთვალეთ, როგორ უთმობდა ადგილს ძველი სიტყვა ახალს.</p><span class="r" aria-hidden="true">ᲐᲮᲚᲐ</span></section>
+<section id="track" aria-label="ექვსი წყვილი"><div id="stage"><div id="pairs" role="group" aria-label="წყვილი"></div><div id="mid"><div class="side l" id="L"></div><div id="dial"><svg role="img"></svg></div><div class="side r" id="R"></div></div><div id="say" aria-live="polite"></div></div></section>
+<section id="foot"><h2>როგორ წავიკითხოთ რკალი</h2><p>რაც უფრო შორს მიდის რკალი წრეზე, მით ხშირია სიტყვა ყოველ 10 000 სიტყვაში. შეადარეთ, სად მთავრდება რკალი, და არა მისი სიგრძე: გარე წრე შიდაზე გრძელია. შიდა წრე ყველაზე ძველი პერიოდია, გარე ყველაზე ახალი. ძველი სიტყვა მარცხნივ იზრდება, ახალი მარჯვნივ. მასშტაბი ყოველ წყვილს თავისი აქვს და რკალთან წერია.</p><p>ძველი პერიოდის 19 ტექსტი თითქმის მთლიანად სასულიერო პროზა და საგალობლებია, ამიტომ სხვაობის ნაწილი დროს კი არა, ჟანრს ეკუთვნის. ტექსტებს თარიღი მითითებული არ აქვს, მხოლოდ პერიოდი, და პერიოდებს შორის რა ხდებოდა, აქედან არ ჩანს.</p><p>წყვილები მიახლოებითია. მაგალითად, ძველი „ხოლო“ ყოველთვის „მაგრამს“ არ ნიშნავს. ითვლება ზუსტად ის ფორმები, რომლებიც წერია.</p><details><summary>რიცხვები ცხრილად</summary><div class="scroll" id="tab"></div></details></section>
+</main><script src="d3.min.js"></script><script src="core.js"></script><script>
 G.load(D => {
-const {sv, el, press, hint, num, $} = G, P = D.periods, T = D.texts, X = P.map((_, p) => T.map((t, i) => i).filter(i => T[i][1] === p)), size = X.map(ix => ix.reduce((s, i) => s + T[i][3], 0));
-const words = D.roles.flatMap(r => r.words.map(w => { w.role = r.role; w.rate = X.map((ix, p) => 1e4 * ix.reduce((s, i) => s + w.n[i], 0) / size[p]); w.ex = new Map(w.ex); w.old = w.rate[0] + w.rate[1] > w.rate[2] + w.rate[3]; w.id = r.role + w.w; return w; }));
-const S = {w: null, t: null}, small = () => innerWidth <= 900;
-// the largest scale at which every word still fits its column; one scale for all
-let scale = 4;
-const fit = () => { const g = parseFloat(getComputedStyle($('#field')).paddingLeft), gap = Math.min(52, Math.max(16, innerWidth * .03)), col = small() ? innerWidth - 2 * g - 110 : (innerWidth - 2 * g - 104 - 4 * gap) / 4; scale = Math.min(7.4, ...words.flatMap(w => w.rate.map(v => v ? col / (G.width(w.w, 100, 700) / 100 * Math.sqrt(v)) : 99))) * .97; };
-const px = v => Math.max(13, scale * Math.sqrt(v));
-const full = {'ძველი': 'ძველი ქართული', 'კლასიკური': 'კლასიკური', 'აღორძინება': 'აღორძინება', 'XIX-XX': 'XIX-XX საუკუნე'};
-function field() {
-  const m = Math.max(...size), f = $('#field');
-  f.replaceChildren(el('div', {class: 'row', id: 'names'}, el('span', {class: 'role'}, 'დღევანდელი სიტყვა'), P.map((p, i) => el('div', {}, el('button', {type: 'button', onclick: () => visit(i, true)}, full[p]), el('small', {}, `${X[i].length} ტექსტი, ${num(size[i])} სიტყვა`), el('i', {style: `width:${100 * size[i] / m}%`, 'aria-hidden': 'true'})))),
-    ...D.roles.map(r => el('div', {class: 'row'}, el('div', {class: 'role'}, r.role), P.map((p, i) => el('div', {class: 'cell', 'data-p': full[p]}, el('span', {}, r.words.filter(w => w.rate[i] > 0).sort((a, b) => b.rate[i] - a.rate[i]).map(w => {
-      const s = px(w.rate[i]); return hint(el('button', {type: 'button', class: w.old ? 'old' : 'new', style: `font-size:${s.toFixed(1)}px`, 'aria-label': `${w.w}, ${full[p]}: ${num(w.rate[i], 1)} ყოველ 10 000 სიტყვაზე`, onclick: () => open(w, i)}, w.w), `${num(w.rate[i], 1)} ყოველ 10 000 სიტყვაზე`); })))))));
+const {el, sv, $, num, mix, move} = G, T = D.texts, X = [0, 1, 2, 3].map(p => T.map((t, i) => i).filter(i => T[i][1] === p)), size = X.map(a => d3.sum(a, i => T[i][3])), all = D.roles.flatMap(r => r.words), W_ = w => all.find(q => q.w === w);
+const PER = ['ძველი ქართული', 'კლასიკური', 'აღორძინება', 'XIX-XX საუკუნე'], COL = ['#4b63cf', '#79b58a', '#d8394f', '#f3b63c'];
+const PAIR = [[['აწ'], ['ახლა', 'ეხლა']], [['ხოლო'], ['მაგრამ']], [['რამეთუ'], ['რადგან', 'რადგანაც']], [['ვითარცა'], ['როგორც']], [['იგი'], ['ის']], [['რომელი'], ['რომ']]].map(p => p.map(ws => { const q = ws.map(W_); return {ws, name: ws.join(', '), v: X.map((a, k) => 1e4 * d3.sum(q, w => d3.sum(a, i => w.n[i])) / size[k]), ex: X.map(a => { let b = null, m = 0; for (const w of q) for (const i of a) if (w.n[i] > m) { const e = w.ex.find(z => z[0] === i); if (e) { m = w.n[i]; b = [i, e[1]]; } } return b; })}; }));
+const S = {i: 0, l: 0, r: 3}, svg = $('#dial svg'); let cur = null;
+const nice = m => [10, 20, 40, 60, 80, 120, 160, 200].find(x => x >= m);
+$('#track').style.height = `calc(${PAIR.length} * 72svh + 100svh)`;
+function dial(v, max) {                                // v: [left, right] lists of four values
+  const W = svg.clientWidth, H = svg.clientHeight, R = Math.min(W / 2 - 34, H / 2 - 24), cx = W / 2, cy = H / 2 + 4, hole = R * .34, gap = R * .022, th = (R - hole) / 4 - gap, kids = [];
+  const ringR = k => R - k * (th + gap), arc = (k, t, dir) => { const o = ringR(k), n = o - th, a = Math.max(.0001, Math.min(1, t)) * Math.PI * .985, s = dir * Math.sin(a), c = Math.cos(a), big = a > Math.PI ? 1 : 0, f = dir > 0 ? 1 : 0; return `M${cx} ${cy - o}A${o} ${o} 0 ${big} ${f} ${cx + o * s} ${cy - o * c}L${cx + n * s} ${cy - n * c}A${n} ${n} 0 ${big} ${1 - f} ${cx} ${cy - n}Z`; };
+  for (let k = 0; k < 4; k++) kids.push(sv('circle', {cx, cy, r: ringR(k) - th / 2, fill: 'none', stroke: '#fff', 'stroke-width': th}));
+  [-1, 1].forEach((d, q) => { for (let k = 0; k < 4; k++) if (v[q][k] > .02) kids.push(sv('path', {d: arc(k, v[q][3 - k] / max, d), fill: COL[3 - k], stroke: '#1b1d28', 'stroke-width': 1.6, 'stroke-linejoin': 'round'})); });
+  for (const f of [.25, .5, .75]) for (const d of [-1, 1]) { const a = f * Math.PI * .985, s = d * Math.sin(a), c = Math.cos(a); kids.push(sv('path', {d: `M${cx + (R + 3) * s} ${cy - (R + 3) * c}L${cx + (R + 11) * s} ${cy - (R + 11) * c}`, stroke: '#1b1d28', 'stroke-width': 1.4}), sv('text', {x: cx + (R + 15) * s, y: cy - (R + 15) * c + 5, 'font-size': 13, 'text-anchor': d > 0 ? 'start' : 'end'}, num(max * f))); }
+  kids.push(sv('path', {d: `M${cx} ${cy - R - 14}V${cy - hole + 6}`, stroke: '#1b1d28', 'stroke-width': 2.4}), sv('text', {x: cx, y: cy + 1, 'text-anchor': 'middle', 'font-size': Math.max(13, R * .066), 'font-weight': 600}, 'ყოველ'), sv('text', {x: cx, y: cy + Math.max(18, R * .085), 'text-anchor': 'middle', 'font-size': Math.max(13, R * .066)}, '10 000 სიტყვაზე'.slice(0, 6)));
+  svg.replaceChildren(...kids);
 }
-/* one period: every text of it is a mark on the word's own scale */
-function rail() {
-  const box = $('#rail'), w = Math.min(innerWidth * (small() ? .86 : .8), 1050), lab = small() ? 104 : 220, h = small() ? 30 : 34, max = 300, x = v => lab + 12 + (w - lab - 30) * Math.sqrt(Math.min(v, max) / max);
-  box.replaceChildren(...P.map((p, i) => {
-    const list = words.filter(q => q.rate[i] >= .05), H = 34 + list.length * h, svg = sv('svg', {width: w, height: H + 6, role: 'group', 'aria-label': full[p]});
-    [0, 10, 50, 100, 200, 300].forEach(v => svg.append(sv('path', {d: `M${x(v)} 24V${H}`, stroke: '#e1e5ea'}), sv('text', {x: x(v), y: 15, 'text-anchor': 'middle', 'font-size': 13, style: 'fill:var(--mid)'}, v)));
-    list.sort((a, b) => b.rate[i] - a.rate[i]).forEach((q, j) => {
-      const y = 34 + h * (j + .5), c = q.old ? 'var(--old)' : 'var(--new)', has = X[i].filter(t => q.n[t]).length, g = press({}, `${q.w}: გვხვდება ${X[i].length} ტექსტიდან ${has}-ში. გახსნა`, () => open(q, i));
-      g.append(sv('rect', {class: 'hit', x: 0, y: y - h / 2, width: w, height: h}), sv('text', {x: 0, y: y + 6, 'font-size': small() ? 16 : 20, 'font-weight': 700, style: `fill:${c}`}, q.w), small() ? '' : sv('text', {x: lab - 6, y: y + 5, 'font-size': 14, 'text-anchor': 'end', style: 'fill:var(--mid)'}, `${has} / ${X[i].length}`));
-      for (const t of X[i]) { const v = 1e4 * q.n[t] / T[t][3]; g.append(sv('path', {d: `M${x(v)} ${y - 10}v20`, stroke: c, 'stroke-width': T[t][3] < 2000 ? 1.2 : T[t][3] < 20000 ? 2.4 : 4, 'stroke-opacity': v ? .62 : .16})); }
-      svg.append(g);
-    });
-    return el('article', {class: 'per'}, el('h3', {}, full[p]), el('p', {}, `${X[i].length} ტექსტი, ${num(size[i])} სიტყვა. სქელი ნიშანი გრძელი ტექსტია; შორს მარჯვნივ სიტყვა უფრო ხშირია (ყოველ 10 000 სიტყვაზე).`), svg);
-  }));
+function side(box, q, k, set) { box.replaceChildren(el('h2', {}, q.name), ...PER.map((p, j) => el('button', {type: 'button', 'aria-pressed': String(j === k), 'aria-label': `${q.name}, ${p}: ${num(q.v[j], 1)}. მაგალითი`, onclick: () => set(j)}, el('i', {style: `background:${COL[j]}`}), el('span', {}, el('b', {}, num(q.v[j], 1)), p)))); }
+function quote(q, k, hide) { const e = q.ex[k]; if (!e) return el('div', {hidden: hide}, el('cite', {}, PER[k]), `„${q.name}“ ამ პერიოდის ტექსტებში არ გვხვდება.`); const cut = (s, n, end) => s; return el('div', {hidden: hide}, el('cite', {}, `${T[e[0]][0]}, ${PER[k]}`), '…' + e[1][0], el('b', {style: `box-shadow:inset 0 -.42em ${COL[k]}99`}, e[1][1]), e[1][2] + '…'); }
+function show(side_) {
+  const [a, b] = PAIR[S.i], max = nice(Math.max(...a.v, ...b.v)), from = cur || [a.v.map(() => 0), b.v.map(() => 0)], fm = S.max || max, to = [a.v, b.v]; S.max = max;
+  if (!side_) { move(cur || !G.still() ? 700 : 0, t => { cur = to.map((l, q) => l.map((x, k) => mix(from[q][k] / fm * max, x, t))); dial(cur, max); }); }
+  svg.setAttribute('aria-label', `${a.name} და ${b.name} ოთხ პერიოდში`); if (side_) S.last = side_; else S.last = 'r';
+  side($('#L'), a, S.l, k => { S.l = k; show('l'); }); side($('#R'), b, S.r, k => { S.r = k; show('r'); }); const m = innerWidth <= 860;
+  $('#say').replaceChildren(quote(a, S.l, m && S.last !== 'l'), quote(b, S.r, m && S.last !== 'r'));
+  $('#pairs').replaceChildren(...PAIR.map((p, i) => el('button', {type: 'button', 'aria-pressed': String(i === S.i), onclick: () => jump(i)}, `${p[0].ws[0]} / ${p[1].ws[0]}`)));
+  const act = $('#pairs').children[S.i]; if (m) $('#pairs').scrollLeft = act.offsetLeft - 60;
 }
-let at = 0;
-function visit(i, scroll) { at = i; const c = $('#rail').children[i]; $('#rail').scrollTo({left: c.offsetLeft - $('#rail').children[0].offsetLeft, behavior: G.still() ? 'instant' : 'smooth'}); if (scroll) $('#walk').scrollIntoView({behavior: G.still() ? 'instant' : 'smooth'}); where(); }
-const where = () => G.choice($('#where'), P.map((p, i) => [i, p]), at, i => visit(i));
-$('#rail').addEventListener('scroll', () => { const r = $('#rail'), mid = r.scrollLeft + r.clientWidth * .4, n = [...r.children].findLastIndex(c => c.offsetLeft - r.children[0].offsetLeft <= mid); const k = r.scrollLeft + r.clientWidth > r.scrollWidth - 4 ? P.length - 1 : Math.max(0, n); if (k !== at) { at = k; where(); } }, {passive: true});
-$('#rail').addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d && e.target === $('#rail')) { e.preventDefault(); visit(Math.min(3, Math.max(0, at + d))); } });
-/* one word in all 67 texts, then one sentence */
-function open(w, p, quiet) {
-  G.hush(); S.w = w; const cand = X[p].filter(t => w.n[t]).sort((a, b) => w.n[b] - w.n[a]); S.t = cand[0]; bars(); quote();
-  if (!quiet) { $('#one').scrollIntoView({behavior: G.still() ? 'instant' : 'smooth'}); const h = $('#word'); h.tabIndex = -1; h.focus({preventScroll: true}); }
-}
-function bars() {
-  const w = S.w, box = $('#bars'), W = box.clientWidth, gap = small() ? 40 : Math.max(36, W * .04), u = Math.max(small() ? 15 : 11, (W - 3 * gap - 8) / T.length), H = small() ? 200 : 260, r = T.map((t, i) => 1e4 * w.n[i] / t[3]), max = Math.max(...r), full_ = u * T.length + 3 * gap + 8;
-  const svg = sv('svg', {width: full_, height: H + 62, role: 'group', 'aria-label': `${w.w} ყველა ტექსტში`}); let x = 2;
-  P.forEach((p, i) => { const x0 = x;
-    X[i].forEach(t => { const h = r[t] ? Math.max(2, (H - 24) * r[t] / max) : 0, on = t === S.t, g = r[t] ? press({}, `${T[t][0]}: ${num(r[t], 1)}. მაგალითი`, () => { S.t = t; bars(); quote(); }) : sv('g');
-      g.append(sv('rect', {class: 'hit', x, y: 0, width: u, height: H + 16}), sv('rect', {x: x + 1, y: H - h, width: u - 2, height: h, fill: w.old ? 'var(--old)' : 'var(--new)', 'fill-opacity': on ? 1 : .42}), r[t] ? '' : sv('rect', {x: x + 1, y: H - 1, width: u - 2, height: 1, fill: '#98a2ae'}));
-      if (on) g.append(sv('path', {d: `M${x + u / 2} ${H + 4}l5 8h-10z`, fill: 'var(--ink)'}));
-      svg.append(hint(g, `${T[t][0]}: ${num(r[t], 1)}`)); x += u; });
-    svg.append(sv('text', {x: x0, y: H + 34, 'font-size': 15, 'font-weight': 700}, full[p]), sv('text', {x: x0, y: H + 54, 'font-size': 14, style: 'fill:var(--mid)'}, w.rate[i] ? `${num(w.rate[i], 1)}` : 'არ გვხვდება')); x += gap; });
-  const keep = box.scrollLeft; box.replaceChildren(svg); box.scrollLeft = keep;
-  if (small()) { const s = svg.querySelector('path'); if (s) { const a = +s.getAttribute('d').slice(1).split(' ')[0]; if (a < box.scrollLeft + 20 || a > box.scrollLeft + W - 20) box.scrollLeft = a - W / 2; } }
-  $('#word').textContent = w.w; $('#word').className = w.old ? 'old' : 'new';
-  $('#sum').textContent = `სვეტი ერთი ტექსტია, სიმაღლე: რამდენჯერ გვხვდება ყოველ 10 000 სიტყვაზე. ყველაზე მაღალი სვეტი ${num(max, 1)}. დააჭირეთ სვეტს და წაიკითხეთ მაგალითი.`;
-  G.crumbs($('#path'), [['ოთხი პერიოდი', () => scrollTo({top: 0, behavior: G.still() ? 'instant' : 'smooth'})], [full[P[T[S.t][1]]], () => visit(T[S.t][1], true)], [w.w], [T[S.t][0]]].map((c, i, a) => i === 2 ? [c[0], () => $('#bars').scrollIntoView({behavior: 'instant', block: 'center'})] : c));
-}
-function quote() { const e = S.w.ex.get(S.t), t = T[S.t]; $('#quote').replaceChildren(el('cite', {}, el('b', {}, t[0]), `, ${full[P[t[1]]]}: ${num(S.w.n[S.t])}-ჯერ ${num(t[3])} სიტყვაში`), '…' + e[0], el('b', {class: S.w.old ? 'old' : 'new'}, e[1]), e[2] + '…'); }
-$('#tab').append(G.table(['სიტყვა', ...P], words.map(w => [w.w, ...w.rate.map(r => num(r, 1))]), [1, 2, 3, 4]));
-let last = 0; const all = () => { if (innerWidth === last) return; last = innerWidth; fit(); field(); rail(); where(); if (S.w) bars(); };
-addEventListener('resize', all); all(); open(words.find(w => w.w === 'რამეთუ'), 0, true);
-window.PAGE = {S, open, visit, words};
+const track = $('#track'), len = () => track.offsetHeight - $('#stage').offsetHeight, jump = i => scrollTo({top: track.offsetTop + len() * (i + .5) / PAIR.length, behavior: 'instant'});
+function scroll() { const p = (scrollY - track.offsetTop) / len(), i = Math.max(0, Math.min(PAIR.length - 1, Math.floor(p * PAIR.length))); if (i !== S.i) { Object.assign(S, {i, l: 0, r: 3}); show(); } }
+addEventListener('scroll', scroll, {passive: true});
+addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) jump(Math.max(0, Math.min(PAIR.length - 1, S.i + d))); });
+$('#tab').append(G.table(['სიტყვა', 'ძველი', 'კლასიკური', 'აღორძინება', 'XIX-XX'], PAIR.flat().map(q => [q.name, ...q.v.map(x => num(x, 1))]), [1, 2, 3, 4]));
+G.watch($('#dial'), () => cur && dial(cur, S.max)); show(); scroll(); window.PAGE = {S, jump, PAIR};
 });
 </script></body></html>

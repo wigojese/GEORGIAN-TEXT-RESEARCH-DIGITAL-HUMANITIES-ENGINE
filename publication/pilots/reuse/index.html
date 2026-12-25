@@ -1,108 +1,63 @@
 <!DOCTYPE html>
-<html lang="ka"><head><meta charset="utf-8"><title>სად ისმის კვლავ ვეფხისტყაოსანი</title>
-<meta name="claude:search" content="Interactive map of 105 passages that a medieval Georgian poem shares with 23 other texts. The poem runs down the left side and each line leads from a stanza to the text that repeats it; four kinds of line mean exact, near, reworded and shared wording. Pressing a line shows both passages side by side. A second chart sets one stanza word by word beside its eight repetitions.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="core.css">
+<html lang="ka"><head><meta charset="utf-8"><title>სიტყვები, რომლებიც დარჩა</title>
+<meta name="claude:search" content="Typographic reading page: eighty stanzas of a medieval Georgian poem in which the words repeated by other authors are coloured, and in the first stanza every word grows heavier with the number of passages that repeat it. Pressing a coloured word shows the other text. White page, light serif letters in grey, blue, orange and green words.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Noto+Serif+Georgian:wdth,wght@62.5..100,100..900&display=swap"><link rel="stylesheet" href="base.css">
 <style>
-:root{--bg:#f8fafc;--mark:#123e9c;--c0:#123e9c;--c1:#12805f;--c2:#d9480f;--c3:#6f7a89}
-#band{padding:22px var(--gut) 4px;display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between;align-items:end}
-#band>div:first-child{flex:1 1 420px;max-width:720px}#band p{margin:8px 0 0}
-#kinds{display:grid;grid-template-columns:repeat(2,auto);gap:0 18px}
-#kinds button{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}#kinds button[aria-pressed=false]{opacity:.38;text-decoration:line-through}
-#work{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(290px,1fr);gap:clamp(20px,3vw,52px);padding:6px var(--gut) 30px;align-items:start}
-#map svg{width:100%;height:auto}
-#show{position:sticky;top:16px;padding-top:12px}
-#show h2{font-size:clamp(20px,1.7vw,26px);margin-bottom:4px}
-#show blockquote{margin:0 0 20px;font-size:clamp(17px,1.35vw,21px);line-height:1.55;white-space:pre-line}
-#show blockquote cite{display:block;font-style:normal;font-weight:700;font-size:15px}
-#show mark{font-weight:700;color:var(--k)}
-#line{background:#fff;padding:56px var(--gut) 60px}
-.verse{display:grid;column-gap:clamp(12px,1.7vw,28px);margin-top:34px;align-items:center}
-.verse>*{line-height:1.15;padding:3px 0;margin:7px 0;font-size:clamp(14px,1.72vw,27px)}
-.verse .src{font-size:15px;color:var(--mid);white-space:nowrap}
-.verse .w{position:relative;white-space:nowrap;justify-self:start;background:#fff;z-index:1}
-.verse .first{font-weight:800;color:var(--ink)}
-.verse .same{color:var(--mid)}.verse .diff{font-weight:800;color:var(--c2)}
-.verse .cord{align-self:stretch;width:2.5px;background:#8b95a3;margin:14px 0 14px 9px;padding:0;z-index:0}
-.stack{display:none}
-@media(max-width:900px){#band{padding-top:14px}#band p{font-size:15px}#work{grid-template-columns:1fr;gap:8px}#show{position:static;scroll-margin-top:8px}#kinds button{font-size:14px;gap:7px}#kinds{gap:0 10px}#kinds svg{width:26px;flex:none}
- .verse{display:none}.stack{display:block}.stack p{font-size:16px;line-height:1.6;margin:0 0 16px}.stack b{display:block;font-size:15px}.stack i{font-style:normal;font-weight:800;color:var(--c2)}}
+body{background:#fff}:root{--p1:#0b8f6a;--p2:#e2590b;--p3:#1597dc}
+#big{min-height:100svh;padding:26px var(--gut) 30px;display:grid;grid-template-rows:auto 1fr auto;gap:18px}
+#big header{display:flex;flex-wrap:wrap;gap:6px 48px;justify-content:space-between;align-items:start}
+h1{font:400 clamp(22px,2vw,31px)/1.15 var(--serif);font-stretch:85%;max-width:17em}#big header p{max-width:48ch;color:var(--mid);font-size:16px}
+#verse{align-self:center;font-family:var(--serif);font-size:clamp(23px,5.15vw,92px);line-height:1.6;font-stretch:62.5%;letter-spacing:-.012em}
+#verse span{display:block;white-space:nowrap}
+#verse button{display:inline;color:#14506f;line-height:1.1}#verse i{font-style:normal;color:#b6bac4;font-weight:200}#verse button[aria-pressed=true]{background:#d8f0fd}
+#who{min-height:5.6em;font-size:17px;max-width:80ch}#who b{font-weight:600}#who span{white-space:nowrap}
+#sources{padding:14px var(--gut) 18px;position:sticky;top:0;background:#fff;z-index:4;display:flex;gap:0 20px;overflow-x:auto;font-size:15px;align-items:center}
+#sources button{flex:none;white-space:nowrap;min-height:44px;color:var(--c,var(--ink))}#sources button[aria-pressed=true]{font-weight:700;box-shadow:inset 0 -4px}
+#text{display:grid;grid-template-columns:92px minmax(0,1fr);padding:0 var(--gut) 60px 0}
+#spine{position:sticky;top:70px;height:calc(100svh - 90px);width:92px}#spine svg{width:100%;height:100%;cursor:pointer}#spine g{pointer-events:none}
+.st{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 clamp(24px,4vw,72px);padding:34px 0 30px;scroll-margin-top:80px}
+.st .v{font:300 clamp(19px,2.02vw,33px)/1.62 var(--serif);font-stretch:80%;color:#8b909c;white-space:pre-line}
+.st .v small{display:block;font:400 14px/1.4 var(--sans);color:var(--mid);margin-bottom:6px}
+.w{color:var(--c);cursor:pointer}.w.exact_quotation{font-weight:700}.w.near_quotation{font-weight:500}.w.paraphrase{font-weight:500;text-decoration:underline dashed 2px;text-underline-offset:.24em}.w.shared_expression{font-weight:300;text-decoration:underline dotted 2px;text-underline-offset:.24em}
+.o{align-self:center;display:grid;gap:12px}.o details{color:var(--c)}.o summary{font-size:16px;min-height:44px;font-weight:600}.o summary span{font-weight:400;color:var(--mid);margin-left:8px}.o p{font:400 clamp(17px,1.35vw,21px)/1.6 var(--serif);font-stretch:85%;color:#6b7080;white-space:pre-line}.o p em{font-style:normal;font-weight:600;color:var(--c)}
+#key{padding:0 var(--gut) 10px 92px;display:flex;flex-wrap:wrap;gap:4px 30px;font:300 19px/1.6 var(--serif)}
+#foot{padding:40px var(--gut) 90px 92px;max-width:900px}#foot h2{font:400 28px/1.2 var(--serif);margin-bottom:12px}#foot p{margin-bottom:12px}
+@media(max-width:860px){#big{min-height:0;padding-top:18px}#verse{font-size:clamp(25px,7.3vw,56px)!important;line-height:1.28;font-stretch:75%}#verse span{white-space:normal;padding:0 0 .42em 1.1em;text-indent:-1.1em}#text{grid-template-columns:26px minmax(0,1fr);gap:0 14px;padding-right:16px}#spine{width:26px}.st{grid-template-columns:1fr;gap:12px;padding:24px 0}.st .v{font-size:clamp(16px,4.55vw,30px);font-stretch:70%}#key{padding-left:16px;font-size:16px}#foot{padding-left:16px}#who{min-height:8em;font-size:16px}}
 </style></head><body><main>
-<section id="band"><div><h1 id="title">სად ისმის კვლავ ვეფხისტყაოსანი</h1><p id="lead">მარცხნივ პოემაა, პირველი სტროფიდან ბოლომდე. ყოველი ხაზი ერთი საერთო ადგილია სხვა ტექსტთან. დააჭირეთ ხაზს და წაიკითხეთ ორივე.</p><nav id="path" class="crumbs" aria-label="დონე"></nav></div><div id="kinds" role="group" aria-label="საერთო ადგილის სახეობა"></div></section>
-<section id="work"><div id="map"></div><div id="show" aria-live="polite"></div></section>
-<section id="line"><h2 id="lh"></h2><p>ზემოთ დგას სტროფი ჩვენს ტექსტში, ქვემოთ სხვა ტექსტების სიტყვები. ხაზი იქ გრძელდება, სადაც სიტყვა უცვლელია; <b style="color:var(--c2)">ფერადი</b> სიტყვა განსხვავებულია.</p><div id="verses"></div><p style="margin-top:28px" id="find"></p></section>
-<section class="foot"><h2>რას არ ამბობს ეს ხაზები</h2>
-<p>საერთო ადგილი ჯერ სესხება არ არის. პროგრამამ იპოვა სიტყვების თანხვედრა, მაგრამ ვინ ვისგან აიღო, ან ორივემ საერთო გამოთქმა გამოიყენა თუ არა, ადამიანმა უნდა გადაწყვიტოს. ამ 105-დან ჯერ არც ერთი არ არის დადასტურებული.</p>
-<p>„საერთო გამოთქმა“ ყველაზე სუსტი სახეობაა. 105 ადგილიდან ექვსზე არანაკლებ კარგი თანხვედრა სიტყვებარეულ ტექსტებშიც გამოჩნდა, ამიტომ ეს ექვსი შეიძლება შემთხვევითი იყოს.</p>
-<p>შედარებულია 67 ტექსტი; აქ ის 23 ჩანს, სადაც რამე მოიძებნა. გამოცემები მითითებული არ არის, ციტატა კი 200 ასომდეა მოჭრილი.</p>
-<details><summary>ყველა საერთო ადგილი ცხრილად</summary><div class="scroll" id="tab"></div></details></section>
-</main><script src="core.js"></script><script>
+<section id="big"><header><h1 id="t"></h1><p>რაც უფრო მსხვილია სიტყვა, მით მეტმა ადგილმა გაიმეორა იგი სხვა ტექსტებში. აქ ყველაზე მსუბუქებიც ერთხელ მაინც განმეორდა. დააჭირეთ სიტყვას.</p></header><div id="verse"></div><div id="who" aria-live="polite"></div></section>
+<nav id="sources" aria-label="ტექსტები"></nav><div id="key"></div>
+<section id="text"><div id="spine"><svg role="group" aria-label="ადგილი პოემაში"></svg></div><div id="list"></div></section>
+<section id="foot"><h2>რას არ ნიშნავს ფერი</h2><p>ფერადი სიტყვა ჯერ სესხება არ არის. პროგრამამ თანხვედრა იპოვა; ვინ ვისგან აიღო, ადამიანმა უნდა გადაწყვიტოს. ამ 105 ადგილიდან ჯერ არც ერთი არ არის დადასტურებული.</p><p>წერტილოვანი ხაზი საერთო გამოთქმაა, ყველაზე სუსტი სახეობა. ექვს ადგილს სიტყვებარეულ ტექსტებშიც ჰქონდა არანაკლებ კარგი თანხვედრა, ამიტომ ისინი შეიძლება შემთხვევითი იყოს.</p><p>შედარებულია 67 ტექსტი, ციტატა 200 ასომდეა მოჭრილი. გამოცემები მითითებული არ არის.</p></section>
+</main><script src="d3.min.js"></script><script src="core.js"></script><script>
 G.load(D => {
-const {sv, el, press, hint, num, $} = G, K = {exact_quotation: ['ზუსტი', 'var(--c0)', 2.8, null], near_quotation: ['თითქმის ზუსტი', 'var(--c1)', 1.8, null], paraphrase: ['სხვა სიტყვებით', 'var(--c2)', 2.6, '9 5'], shared_expression: ['საერთო გამოთქმა', 'var(--c3)', 1.8, '1.5 4']};
-const T = D.texts, L = D.links, N = D.stanzas, C = D.chapters, on = Object.fromEntries(Object.keys(K).map(k => [k, true])), S = {level: 'map', t: null, i: L.findIndex(l => l.k === 'exact_quotation' && l.p.length > 6)};
-const full = ['ძველი', 'კლასიკური', 'აღორძინება', 'XIX-XX საუკუნე'], per = [...new Set(T.map(t => t[1]))], roman = s => C.findLast(c => c[1] <= s)[0];
-const mark = (k, w = 40) => sv('svg', {width: w, height: 12, viewBox: `0 0 ${w} 12`, preserveAspectRatio: 'xMinYMid slice', style: 'overflow:hidden', 'aria-hidden': 'true'}, sv('path', {d: `M0 6H${w}`, stroke: K[k][1], 'stroke-width': K[k][2] + .6, 'stroke-dasharray': K[k][3]}));
-const say = l => l.p.map(x => x[0]).join('').replace(/\s+/g, ' ').trim(), cutTo = (s, w, f) => { let t = s; while (G.width(t, f) > w && t.length > 3) t = t.slice(0, -1); return t === s ? s : t.trimEnd() + '…'; };
-function axis(svg, x, y, H, w) {
-  svg.append(sv('path', {d: C.map((c, i) => `M${x} ${y(c[1])}V${Math.max(y(c[1]) + .6, y(i + 1 < C.length ? C[i + 1][1] : N) - 1.2)}`).join(''), stroke: 'var(--ink)', 'stroke-width': w}));
-  for (let i = 0; i < C.length; i += 8) svg.append(sv('text', {x: x - w / 2 - 7, y: y(C[i][1]) + 5, 'text-anchor': 'end', 'font-size': 13, style: 'fill:var(--mid)'}, C[i][0]));
+const {el, sv, press, hint, $, num} = G, T = D.texts, L = D.links, col = d => `var(--p${T[d][1]})`, PER = ['', 'კლასიკური', 'აღორძინება', 'XIX-XX საუკუნე'], KIND = {exact_quotation: 'ზუსტი', near_quotation: 'თითქმის ზუსტი', paraphrase: 'სხვა სიტყვებით', shared_expression: 'საერთო გამოთქმა'}, ORD = Object.keys(KIND);
+const S = {src: null, w: null}, roman = s => D.chapters.findLast(c => c[1] <= s)[0];
+/* the stanza that lived longest: weight = number of repetitions */
+{ const s = D.stanza, box = $('#verse'), n = s.words.map((w, i) => s.rows.filter(r => r.cell[i === 2 ? 3 : i] && true).length), top = Math.max(...n); $('#t').textContent = `სტროფი ${s.s}: პოემის ეს სიტყვები რვა სხვა ადგილას ისმის`;
+  const f = i => { S.w = i; box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === i))); const j = i === 2 ? 3 : i, base = i === 2 || i === 3 ? 'რას შიგან' : s.words[i], hit = s.rows.filter(r => r.cell[j]); $('#who').replaceChildren(el('b', {}, `„${base}“ მეორდება ${hit.length} ადგილას: `), ...d3.rollups(hit, a => a, r => T[r.d][0] + (r.cell[j] === base ? '' : ` („${r.cell[j]}“)`)).flatMap(([q, a], k) => [k ? ', ' : '', el('span', {}, q, a.length > 1 ? `, ${a.length}-ჯერ` : '')]), '.'); };
+  for (let v = 0; v < 4; v++) box.append(el('span', {}, s.words.flatMap((w, i) => s.line[i] === v ? [n[i] ? el('button', {type: 'button', 'data-i': i, 'aria-pressed': 'false', 'aria-label': `${w}, ${n[i]} გამეორება`, style: `font-weight:${Math.round(150 + 750 * n[i] / top)};color:${d3.interpolateRgb('#6cc4ec', '#0a3a5c')(n[i] / top)}`, onclick: () => f(i)}, w) : el('i', {}, w), ' '] : [])));
+  const fit = () => { box.style.fontSize = '100px'; const m = Math.max(...[...box.children].map(l => { l.style.display = 'inline-block'; const w = l.getBoundingClientRect().width; l.style.display = ''; return w; })); box.style.fontSize = Math.min(104, 99.5 * box.clientWidth / m) + 'px'; };
+  fit(); G.watch(box.parentElement, fit); f(3); }
+/* the other stanzas, in the order of the poem */
+const by = d3.rollups(L.flatMap((l, i) => l.h.map(h => ({i, l, s: h[0], h: h[1]}))), v => v, x => x.s).sort((a, b) => a[0] - b[0]);
+function list() {
+  const show = by.map(([s, v]) => [s, v.filter(x => S.src === null || x.l.d === S.src)]).filter(x => x[1].length);
+  $('#list').replaceChildren(...show.map(([s, v]) => {
+    const t = D.st[s], marks = d3.rollups(v.flatMap(x => x.h.map(h => ({a: h[0], b: h[1], x}))), q => q.sort((m, n) => ORD.indexOf(m.x.l.k) - ORD.indexOf(n.x.l.k))[0], h => h.a).map(q => q[1]).filter(h => h.a >= 0 && h.b <= t.length).sort((m, n) => m.a - n.a), o = []; let p = 0;
+    const id = x => `o${s}-${x.i}`, open = x => { const d = document.getElementById(id(x)); d.open = !d.open; };
+    marks.forEach(h => { if (h.a < p) return; o.push(t.slice(p, h.a), el('span', {class: 'w ' + h.x.l.k, style: `--c:${col(h.x.l.d)}`, onclick: () => open(h.x)}, t.slice(h.a, h.b))); p = h.b; }); o.push(t.slice(p));
+    const seen = new Set(), src = v.filter(x => !seen.has(x.i) && seen.add(x.i)).sort((m, n) => ORD.indexOf(m.l.k) - ORD.indexOf(n.l.k));
+    return el('article', {class: 'st', id: 's' + s}, el('div', {class: 'v'}, el('small', {}, `სტროფი ${s}, თავი ${roman(s)}`), o), el('div', {class: 'o'}, src.map((x, k) => el('details', {id: id(x), open: k === 0, style: `--c:${col(x.l.d)}`}, el('summary', {}, T[x.l.d][0], el('span', {}, KIND[x.l.k])), el('p', {}, x.l.o.map(([q, y]) => y ? el('em', {}, q) : q))))));
+  })); spine(show);
+  $('#sources').replaceChildren(el('button', {type: 'button', 'aria-pressed': String(S.src === null), onclick: () => pick(null)}, `ყველა, ${by.length} სტროფი`), ...T.map((q, d) => el('button', {type: 'button', style: `--c:${col(d)}`, 'aria-pressed': String(S.src === d), onclick: () => pick(d)}, `${q[0]} ${L.filter(l => l.d === d).length}`)));
 }
-function line(svg, l, i, d) {
-  const [nm, c, w, dash] = K[l.k], sel = i === S.i && S.shown, g = press({}, `${nm}: სტროფი ${l.s} და ${T[l.d][0]}. წაკითხვა`, () => pick(i));
-  g.append(sv('path', {class: 'hit', d, style: 'fill:none;stroke-width:12'}), sel ? sv('path', {d, fill: 'none', stroke: c, 'stroke-width': 9, 'stroke-opacity': .25}) : '', sv('path', {d, fill: 'none', stroke: c, 'stroke-width': sel ? 4 : w, 'stroke-dasharray': dash}));
-  svg.append(hint(g, `სტროფი ${l.s}: ${say(l).slice(0, 70)}…`));
-}
-function draw() {
-  const box = $('#map'), W = box.clientWidth, small = W < 560, x0 = small ? 46 : 64, bw = small ? 12 : 18; let svg;
-  const live = L.map((l, i) => [l, i]).filter(([l]) => on[l.k]);
-  if (S.level === 'map') {
-    const row = small ? 32 : Math.max(29, Math.min(34, (innerHeight - 250) / 27)), head = 30, H = T.length * row + per.length * head + 14, lab = small ? 158 : 230, x1 = W - lab;
-    svg = sv('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'group', 'aria-label': '105 საერთო ადგილი 23 ტექსტში'}); const y = s => 8 + (H - 22) * (s - 1) / (N - 1), ty = []; let p = 4, was = null;
-    T.forEach((t, i) => { if (t[1] !== was) { p += head; was = t[1]; svg.append(sv('text', {x: x1 + 12, y: p - 7, 'font-size': 14, style: 'fill:var(--mid)'}, full[t[1]])); } ty[i] = p + row / 2; p += row; });
-    const by = T.map((_, i) => live.filter(([l]) => l.d === i));
-    by.forEach((ls, t) => ls.forEach(([l, i], j) => { const e = ty[t] + (j - (ls.length - 1) / 2) * Math.min(3.2, (row - 6) / ls.length), a = x0 + bw / 2 + 2, m = (a + x1) / 2; line(svg, l, i, `M${a} ${y(l.s)}C${m} ${y(l.s)} ${m} ${e} ${x1} ${e}`); }));
-    axis(svg, x0, y, H, bw);
-    T.forEach((t, i) => { const n = by[i].length, g = press({opacity: n ? 1 : .35}, `${t[0]}: ${n} საერთო ადგილი. გახსნა`, () => go({level: 'text', t: i})), big = Math.min(19, 14 + n * .35), f = small ? 14 : big;
-      g.append(sv('rect', {class: 'hit', x: x1 + 2, y: ty[i] - row / 2, width: lab, height: row}), sv('text', {x: x1 + 12, y: ty[i] + 5, 'font-size': f, 'font-weight': 700}, cutTo(t[0], lab - 48, f), sv('tspan', {dx: 7, 'font-weight': 400, 'font-size': 14}, n))); svg.append(g); });
-  } else {                                            // one text: its own length stands on the right, from first word to last
-    const ls = live.filter(([l]) => l.d === S.t).sort((a, b) => a[0].at - b[0].at), gap = small ? 44 : 34, H = Math.max(small ? 520 : Math.min(740, innerHeight - 170), ls.length * gap + 40), x1 = small ? W * .47 : W * .5, lx = x1 + (small ? 30 : 60), y = s => 8 + (H - 22) * (s - 1) / (N - 1), z = a => 8 + (H - 22) * a;
-    svg = sv('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'group', 'aria-label': `ვეფხისტყაოსანი და ${T[S.t][0]}`});
-    const rows = ls.map(([l]) => z(l.at)); for (let j = 1; j < rows.length; j++) rows[j] = Math.max(rows[j], rows[j - 1] + gap); for (let j = rows.length - 1, m = H - 18; j >= 0; j--, m -= gap) rows[j] = Math.min(rows[j], m); 
-    ls.forEach(([l, i], j) => { const a = x0 + bw / 2 + 2, b = x1 - bw / 2 - 2, m = (a + b) / 2; line(svg, l, i, `M${a} ${y(l.s)}C${m} ${y(l.s)} ${m} ${z(l.at)} ${b} ${z(l.at)}`);
-      const g = press({}, `სტროფი ${l.s}: ${say(l)}`, () => pick(i)), e = x1 + bw / 2 + 2, f = small ? 14 : 16; g.append(sv('path', {d: `M${e} ${z(l.at)}C${(e + lx) / 2} ${z(l.at)} ${(e + lx) / 2} ${rows[j]} ${lx - 5} ${rows[j]}`, fill: 'none', stroke: '#aeb6c1'}), sv('rect', {class: 'hit', x: lx - 4, y: rows[j] - gap / 2, width: W - lx + 4, height: gap}), sv('text', {x: lx, y: rows[j] + 5, 'font-size': f, 'font-weight': i === S.i && S.shown ? 700 : 400}, cutTo(say(l), W - lx - 12, f))); svg.append(g); });
-    axis(svg, x0, y, H, bw); svg.append(sv('path', {d: `M${x1} 8V${H - 14}`, stroke: 'var(--ink)', 'stroke-width': bw}));
-  }
-  box.replaceChildren(svg);
-}
-function show() {
-  const l = L[S.i], k = K[l.k], b = $('#show'), q = (who, ps) => el('blockquote', {}, el('cite', {}, who), ps.map(([t, s]) => s ? el('mark', {}, t) : t));
-  b.style.setProperty('--k', k[1]);
-  b.replaceChildren(el('h2', {}, k[0]), mark(l.k, 120), el('div', {style: 'height:14px'}), q(`ვეფხისტყაოსანი, სტროფი ${l.s}, თავი ${roman(l.s)}`, l.p), q(`${T[l.d][0]}, ${full[T[l.d][1]]}`, l.o), el('p', {}, `გამუქებულია საერთო სიტყვები, მათ შორის მსგავსი დაწერილობის: ${l.n}. ადამიანს ჯერ არ შეუმოწმებია.`),
-    el('div', {class: 'pick'}, S.level === 'text' ? '' : el('button', {type: 'button', onclick: () => { go({level: 'text', t: l.d}); $('#band').scrollIntoView(); }}, `ყველა ადგილი: ${T[l.d][0]}`), el('button', {type: 'button', onclick: () => step(1)}, 'შემდეგი ადგილი')));
-}
-function step(d) { const a = L.map((l, i) => i).filter(i => on[L[i].k] && (S.level !== 'text' || L[i].d === S.t)); if (!a.length) return; const j = a.indexOf(S.i); pick(a[(j + d + a.length) % a.length], true); }
-function pick(i, stay) { G.hush(); S.i = i; S.shown = true; draw(); show(); head(); if (innerWidth <= 900 && !stay) $('#show').scrollIntoView({behavior: G.still() ? 'instant' : 'smooth'}); }
-function head() {
-  const m = S.level === 'map', p = [['23 ტექსტი', () => go({level: 'map'})]]; if (!m) p.push([T[S.t][0]]);
-  $('#title').textContent = m ? 'სად ისმის კვლავ ვეფხისტყაოსანი' : `${T[S.t][0]}: ${L.filter(l => l.d === S.t).length} საერთო ადგილი`;
-  $('#lead').textContent = m ? 'მარცხნივ პოემაა, პირველი სტროფიდან ბოლომდე. ყოველი ხაზი ერთი საერთო ადგილია სხვა ტექსტთან. დააჭირეთ ხაზს და წაიკითხეთ ორივე.' : `მარცხნივ პოემაა, შუაში ${T[S.t][0]} თავიდან ბოლომდე: ხაზი აჩვენებს, რომელ ადგილას მეორდება სტროფი.`;
-  G.crumbs($('#path'), p); $('#path').style.display = m ? 'none' : '';
-  $('#kinds').replaceChildren(...Object.entries(K).map(([k, v]) => el('button', {type: 'button', 'aria-pressed': String(on[k]), onclick: () => { on[k] = !on[k]; if (!Object.values(on).some(Boolean)) Object.keys(on).forEach(q => on[q] = true); go({}); }}, mark(k), `${v[0]}, ${L.filter(l => l.k === k && (m || l.d === S.t)).length}`)));
-}
-function go(n) { G.hush(); const was = S.level; Object.assign(S, n); if (n.level === 'text') S.i = L.findIndex(l => l.d === S.t && on[l.k]) < 0 ? S.i : L.findIndex(l => l.d === S.t && on[l.k]); if (n.level) S.shown = n.level === 'text'; head(); draw(); show(); if (was !== S.level) { const h = $('#title'); h.tabIndex = -1; h.focus({preventScroll: true}); if (innerWidth <= 900) $('#band').scrollIntoView(); } }
-/* one stanza, word under word */
-{ const s = D.stanza, first = 'ვეფხისტყაოსანი', out = $('#verses'); $('#lh').textContent = `სტროფი ${s.s} რვა ადგილას მეორდება`;
-  for (let v = 0; v < 4; v++) {
-    const cols = s.words.map((w, i) => i).filter(i => s.line[i] === v).filter(i => i !== 2), base = i => i === 3 ? `${s.words[2]} ${s.words[3]}` : s.words[i], rows = s.rows.filter(r => cols.filter(i => r.cell[i]).length > 1), g = el('div', {class: 'verse', style: `grid-template-columns:minmax(150px,auto) repeat(${cols.length},auto);justify-content:start`});
-    g.append(el('span', {class: 'src first', style: 'grid-area:1/1'}, first)); cols.forEach((i, c) => g.append(el('span', {class: 'w first', style: `grid-area:1/${c + 2}`}, base(i))));
-    rows.forEach((r, j) => { g.append(el('span', {class: 'src', style: `grid-area:${j + 2}/1`}, T[r.d][0])); cols.forEach((i, c) => { const w = r.cell[i]; if (w) g.append(el('span', {class: 'w ' + (w === base(i) ? 'same' : 'diff'), style: `grid-area:${j + 2}/${c + 2}`}, w)); }); });
-    cols.forEach((i, c) => { const seq = [base(i), ...rows.map(r => r.cell[i])]; for (let a = 0; a < seq.length;) { let b = a; while (b + 1 < seq.length && seq[b + 1] && seq[b + 1] === seq[a]) b++; if (seq[a] && b > a) g.append(el('span', {class: 'cord', 'aria-hidden': 'true', style: `grid-area:${a + 1}/${c + 2}/${b + 2}/${c + 3}`})); a = b + 1; } });
-    out.append(g);
-  }
-  const whole = (r, i) => r ? r.cell[i] : i === 3 ? 'რას შიგან' : s.words[i], stack = el('div', {class: 'stack'}); [null, ...s.rows].forEach(r => { const p = el('p', {}, el('b', {}, r ? `${T[r.d][0]}` : first)); let gap = false; s.words.forEach((w, i) => { if (i === 2) return; const x = whole(r, i); if (!x) { if (!gap) p.append('… '); gap = true; return; } gap = false; p.append(r && x !== whole(null, i) ? el('i', {}, x) : x, i + 1 < s.words.length && s.line[i + 1] !== s.line[i] ? ' / ' : ' '); }); stack.append(p); }); out.append(stack);
-  const n = s.rows.filter(r => r.cell[3]).length; $('#find').textContent = `ვინც პირველ სტრიქონს იმეორებს, შვიდივე „რაშიგან ხარ“-ს წერს და „გვაბრუნებ“-ს, ჩვენს ტექსტში კი „რას შიგან ხარ“ და „გვაბრუნვებ“ დგას. ეს შეიძლება სხვა გამოცემის კვალი იყოს, რასაც მეორე გამოცემასთან შედარება აჩვენებს.`; if (n !== 7 || s.rows.some(r => r.cell[3] && (r.cell[3] !== 'რაშიგან' || r.cell[6] !== 'გვაბრუნებ'))) $('#find').textContent = '';
-}
-$('#tab').append(G.table(['სტროფი', 'ტექსტი', 'სახეობა', 'სიტყვები'], L.map(l => [l.s, T[l.d][0], K[l.k][0], say(l)]), [0]));
-addEventListener('keydown', e => { if (e.key === 'Escape' && S.level === 'text') go({level: 'map'}); });
-G.watch($('#map'), draw); S.shown = true; head(); show(); draw(); window.PAGE = {S, go, pick, L, T};
+function pick(d) { const keep = $('#sources').scrollLeft; S.src = d; list(); $('#sources').scrollLeft = keep; const y = $('#key').getBoundingClientRect().top + scrollY - 70; if (scrollY > y) scrollTo({top: y, behavior: 'instant'}); }
+let shown = []; function spine(show) { shown = show || shown; const svg = $('#spine svg'), W = svg.clientWidth, H = svg.clientHeight, small = W < 50, x0 = small ? 4 : 24, y = s => 6 + (H - 12) * s / D.stanzas, k = [sv('path', {d: `M${x0} 0V${H}`, stroke: '#d5d8e0', 'stroke-width': 2})]; shown.forEach(([s, v]) => { const g = press({'data-s': s}, `სტროფი ${s}`, () => document.getElementById('s' + s).scrollIntoView({behavior: G.still() ? 'instant' : 'smooth'})); g.append(sv('rect', {class: 'hit', x: 0, y: y(s) - 5, width: W, height: 10}), ...v.slice(0, 8).map((x, j) => sv('rect', {x: x0 + 3 + j * (small ? 4 : 8), y: y(s) - 2, width: small ? 4 : 8, height: 4, fill: col(x.l.d)}))); k.push(hint(g, `სტროფი ${s}: ${v.length} ადგილი`)); }); k.push(sv('path', {id: 'here', d: '', fill: 'var(--ink)'})); svg.replaceChildren(...k); here(); }
+function here() { const p = document.getElementById('here'); if (!p) return; const a = [...$('#list').children].findLast(e => e.getBoundingClientRect().top < innerHeight * .45); if (!a) return; const H = $('#spine svg').clientHeight, W = $('#spine svg').clientWidth, y = 6 + (H - 12) * +a.id.slice(1) / D.stanzas, x = W < 50 ? 3 : 20; p.setAttribute('d', `M${x} ${y}l-9 -5v10z`); }
+$('#spine').addEventListener('click', e => { const r = $('#spine svg').getBoundingClientRect(), at = (e.clientY - r.top - 6) / (r.height - 12) * D.stanzas, a = d3.least(shown, q => Math.abs(q[0] - at)); document.getElementById('s' + a[0]).scrollIntoView({behavior: G.still() ? 'instant' : 'smooth'}); });
+addEventListener('scroll', here, {passive: true});
+$('#key').append(...[1, 2, 3].map(p => el('span', {style: `color:var(--p${p});font-weight:600`}, PER[p])), ...ORD.map(k => el('span', {class: 'w ' + k, style: '--c:#4a4f5c;cursor:default'}, KIND[k])));
+list(); G.watch($('#spine'), () => spine()); window.PAGE = {S, pick};
 });
 </script></body></html>

@@ -84,7 +84,7 @@ print(len(rows), "mentions", len(shared), "stanzas", [(names[a], names[b], n) fo
 expected = {tuple(sorted((ix[r[1][0]], ix[r[1][1]]))): [r[2], round(r[3], 1), round(r[5], 4)] for r in q("select payload from run_result where run_id=158 and kind='pairs'")[0][0]["rows"] if r[0] == "paragraphs" and set(r[1]) <= set(ix)}
 save("network", {"names": names, "count": [count[n] for n in names], "by": bych, "in": [sorted(stanzas[i][1] for i, w in inst.items() if k in w) for k in range(len(names))],
                  "chapters": [[lab, min((s[1] for s in stanzas if chapter_of(s[0]) == k), default=0), max((s[1] for s in stanzas if chapter_of(s[0]) == k), default=0)] for k, (_, lab) in enumerate(chapters)],
-                 "shared": shared, "expected": [[a, b, *v] for (a, b), v in expected.items()], "stanzas": len(stanzas)})
+                 "shared": shared, "expected": [[a, b, *v] for (a, b), v in expected.items()], "stanzas": len(stanzas), "all": [[stanzas[i][1], chapter_of(starts[i]), stanza_text(i), [[k, *p] for k in sorted(w) for p in w[k]]] for i, w in sorted(inst.items())]})
 
 # ---------- 2. style ----------
 kin = [idof[t[1]["work"]] for t in q("select parameters->'targets' from analysis_run where id=%s", STYLE)[0][0]]
@@ -154,7 +154,9 @@ for r in q("select payload from run_result where run_id=%s and kind='passages'",
     for i, w in enumerate(A):
         for j, v in enumerate(B):
             if w == v or (min(len(w), len(v)) > 3 and SequenceMatcher(None, w, v).ratio() >= .75): ka.add(i); kb.add(j)
-    pr.append({"s": stanzas[stanza_of(a)][1], "c": chapter_of(a), "d": d1, "k": cls, "n": sw, "score": round(sc, 1), "p": marked(d0, a, b, ka), "o": marked(d1, a1, b1, kb), "at": round(a1 / len(body[d1]), 3), "a": a, "a1": a1, "b1": b1})
+    iw = words_in(d0, a, b); hits = defaultdict(list)           # shared words by stanza, places counted from the stanza's first letter
+    for i in ka: hits[stanza_of(iw[i][1])].append([iw[i][1] - stanzas[stanza_of(iw[i][1])][2], iw[i][2] - stanzas[stanza_of(iw[i][1])][2]])
+    pr.append({"h": [[stanzas[i][1], v] for i, v in hits.items()], "s": stanzas[stanza_of(a)][1], "c": chapter_of(a), "d": d1, "k": cls, "n": sw, "score": round(sc, 1), "p": marked(d0, a, b, ka), "o": marked(d1, a1, b1, kb), "at": round(a1 / len(body[d1]), 3), "a": a, "a1": a1, "b1": b1})
 ds = sorted({x["d"] for x in pr}, key=lambda d: (PERIODS.index(meta[d]["period"]), -sum(x["d"] == d for x in pr)))
 # one stanza word by word beside its repetitions
 A0 = 189147; si = stanza_of(A0); st = stanza_text(si); s0 = stanzas[si][2]
@@ -183,6 +185,6 @@ for x in pr:
 for x in pr:
     x["d"] = ds.index(x["d"]); [x.pop(k) for k in ("a", "a1", "b1")]
 pr.sort(key=lambda x: (x["s"], x["d"]))
-save("reuse", {"texts": [[title[d], PERIODS.index(meta[d]["period"]), meta[d].get("genre"), size[d]] for d in ds], "periods": PERIODS, "chapters": [[lab, min(s[1] for s in stanzas if chapter_of(s[0]) == k)] for k, (_, lab) in enumerate(chapters)], "stanzas": len(stanzas), "links": pr,
+save("reuse", {"texts": [[title[d], PERIODS.index(meta[d]["period"]), meta[d].get("genre"), size[d]] for d in ds], "periods": PERIODS, "chapters": [[lab, min(s[1] for s in stanzas if chapter_of(s[0]) == k)] for k, (_, lab) in enumerate(chapters)], "stanzas": len(stanzas), "links": pr, "st": {s: stanza_text(next(i for i, x in enumerate(stanzas) if x[1] == s)) for s in sorted({h[0] for x in pr for h in x["h"]})},
                "stanza": {"s": stanzas[si][1], "words": [text[x[1]:x[2]] for x in base], "line": line, "rows": al}})
 print(len(pr), Counter(x["k"] for x in pr), "stanza", stanzas[si][1], st)

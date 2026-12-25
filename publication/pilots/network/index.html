@@ -1,233 +1,86 @@
 <!DOCTYPE html>
-<html lang="ka"><head><meta charset="utf-8"><title>ვეფხისტყაოსნის პერსონაჟთა ქსელი</title>
-<meta name="claude:search" content="Interactive character network of a medieval Georgian poem. Rings show the 65 chapters in which each of 17 characters is named, and every line between two rings is one stanza that names both. Scrolling builds the network chapter by chapter; pressing a character, a pair or a line leads to the stanza itself. White page, large line diagram.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="core.css">
+<html lang="ka"><head><meta charset="utf-8"><title>ვეფხისტყაოსანი თავიდან თავამდე</title>
+<meta name="claude:search" content="Playable character map of a medieval Georgian poem. A ruler of 65 chapters runs along the top; from each stanza that names a hero a coloured line falls to that hero on an invented map of the poem's countries. Previous, next and play move through the story, and the stanzas of the chapter can be read below. Lavender frame, white map, violet, crimson, teal and orange lines.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap"><link rel="stylesheet" href="base.css">
 <style>
-:root{--mark:#2f5bd8;--now:#d1206a}
-#track{height:calc(100svh + 3600px)}
-#stage{position:sticky;top:0;height:100svh;min-height:560px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:clip}
-#head{position:absolute;z-index:2;left:var(--gut);top:18px;width:min(25vw,360px)}
-#head p{font-size:16px;margin:10px 0 4px}
-#net{grid-row:1/3;position:relative}
-#net>svg{position:absolute;inset:0;width:100%;height:100%}
-#scale{padding:0 var(--gut) 14px;position:relative}
-#say{font-size:16px;min-height:48px;display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap}
-#say b{font-weight:700}
-#time{touch-action:pan-y;cursor:ew-resize}
-#read{position:absolute;inset:0;display:none;overflow:auto;padding:0 var(--gut)}
-.pair #read,.stanza #read{display:block}
-.pair #net>svg,.stanza #net>svg,.pair #scale,.stanza #scale{display:none}
-.stanza blockquote{margin:0;font-weight:500;font-size:clamp(14px,3.75vw,34px);line-height:1.6}
-.pair #head,.stanza #head{position:static;width:auto;padding:14px var(--gut) 0;grid-row:1}
-.pair #net,.stanza #net{grid-row:2/4}
-.pair h1,.stanza h1{font-size:clamp(22px,2.2vw,32px)}
-.pair #lead,.stanza #lead{display:none}
-#row line,#row path{transition:none}
-@media(max-width:900px){
- #head{position:static;width:auto;padding:12px var(--gut) 0;grid-row:1}#net{grid-row:2}#head p{font-size:15px;margin:6px 0 0;line-height:1.4}
- #say{font-size:15px;min-height:50px;line-height:1.35}#scale{padding-bottom:8px}
- .char #lead{display:none}
-}
+body{background:#e3d0ff}
+#frame{padding:clamp(10px,2.6vw,40px);min-height:100svh;display:flex}
+#play{background:#fff;flex:1;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:calc(100svh - 2*clamp(10px,2.6vw,40px));min-height:640px;position:relative;overflow:hidden}
+#bar{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:12px 18px 6px;font-size:15px}
+#bar h1{font-size:17px;font-weight:700;line-height:1.25}#bar h1 span{display:block;font-weight:400;color:var(--mid);font-size:15px}
+.go{display:flex;gap:6px}.go button,#all{background:var(--ink);color:#fff;font-weight:600;min-height:44px;padding:0 18px;border:1.5px solid var(--ink)}#all{justify-self:end}#all[aria-pressed=false]{background:#fff;color:var(--ink)}.go button:disabled{opacity:.3;cursor:default}#run{min-width:104px;text-align:center}
+#map{grid-row:2/4;position:relative}#map svg{position:absolute;inset:0;width:100%;height:100%}
+#cards{display:grid;grid-auto-flow:column;grid-auto-columns:452px;gap:14px;overflow-x:auto;padding:0 18px 16px;overscroll-behavior-x:contain;scroll-snap-type:x proximity;height:172px;align-items:stretch}
+.st{background:#fff;border-top:9px solid var(--c);padding:9px 14px 8px;font-size:15px;line-height:1.5;scroll-snap-align:start;white-space:pre-line;box-shadow:inset 0 0 0 1px #dcd9e6}.st b{display:block;font-size:14px;font-weight:600;margin-bottom:3px}.st mark{background:none;font-weight:700}
+#none{padding:14px;align-self:center;color:var(--mid)}
+#foot{background:#fff;margin:0 clamp(10px,2.6vw,40px) clamp(10px,2.6vw,40px);padding:32px clamp(18px,4vw,60px) 44px}#foot p{max-width:68ch;margin:0 0 10px}#foot h2{font-size:23px;margin-bottom:10px}
+@media(max-width:1100px){#cards{height:196px}}@media(max-width:760px){.wide{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#play{height:auto;min-height:0;grid-template-rows:auto 610px auto}#bar{grid-template-columns:1fr auto;padding:12px 12px 4px}.go{grid-column:1/3;grid-row:2}.go button{flex:1;text-align:center;padding:0 8px}#map{grid-row:2}#all{padding:0 10px;font-size:14px}#cards{grid-auto-columns:86%;padding:0 12px 14px;height:auto}.st{font-size:14px;padding:9px 10px}#cards{grid-auto-columns:min(352px,92%)}}
 </style></head><body><main>
-<section id="track" aria-label="პერსონაჟთა ქსელი"><div id="stage">
- <div id="head"><h1 id="title">ვინ ვისთან დგას ერთ სტროფში</h1><p id="lead">ყოველი ხაზი ერთი სტროფია, სადაც ორივე სახელი წერია. რგოლი 65 თავია: შევსებულია ის, სადაც პერსონაჟი სახელით იხსენიება.</p><nav id="path" class="crumbs" aria-label="დონე"></nav></div>
- <div id="net"><svg id="row" role="group" aria-label="ქსელი: 17 პერსონაჟი და მათი საერთო სტროფები"></svg><div id="read"></div></div>
- <div id="scale"><div id="say" aria-live="polite"></div><svg id="time" height="46" role="slider" tabindex="0" aria-label="თავი, რომლამდეც ქსელი აწყობილია" aria-valuemin="1" aria-valuemax="65"></svg></div>
-</div></section>
-<section class="foot">
- <h2>რას არ ამბობს ეს ქსელი</h2>
- <p>ერთ სტროფში დგომა მეგობრობას, საუბარს ან კავშირს არ ნიშნავს. ხაზი მხოლოდ იმას ამბობს, რომ ორივე სახელი იქ წერია.</p>
- <p>დათვლილია სახელები და მათი შემცვლელი წოდებები. ნაცვალსახელები („იგი“, „მან“) არ ითვლება, ამიტომ ნესტან-დარეჯანსა და ტარიელს მხოლოდ ერთი საერთო სტროფი აქვთ, თუმცა პოემა მათ სიყვარულზეა.</p>
- <p>წრეების ადგილი ხელით არის შერჩეული, რომ ხაზები გაირჩეს: სიახლოვეს მნიშვნელობა არ აქვს. წრის ფართობი ხსენებათა რაოდენობაა.</p>
- <details><summary>ყველა წყვილი ცხრილად</summary><div class="scroll" id="tab"></div><p style="margin-top:12px">„მოსალოდნელი“ არის რაოდენობა, რომელიც მაშინ გამოვიდოდა, სახელები სტროფებში შემთხვევით რომ იყოს განაწილებული. p გვიჩვენებს, რამდენად იშვიათია ასეთი ან უფრო დიდი რიცხვი შემთხვევით.</p></details>
- <details><summary>წყარო</summary><p>ატვირთული ტექსტი, 1 662 სტროფი, 65 თავი, 43 385 სიტყვა. გამოცემა მითითებული არ არის. სახელების სია პროგრამით არის მოძებნილი და სპეციალისტს ჯერ არ შეუმოწმებია.</p></details>
-</section></main>
-<script src="core.js"></script><script>
+<div id="frame"><section id="play" aria-label="პერსონაჟები თავების მიხედვით"><div id="bar"><h1 id="title">ვეფხისტყაოსანი<span id="sub"></span></h1><div class="go"><button type="button" id="prev">წინა<span class="wide"> თავი</span></button><button type="button" id="run">ჩართვა</button><button type="button" id="next">შემდეგი<span class="wide"> თავი</span></button></div><button type="button" id="all" aria-pressed="true">მთელი პოემა</button></div>
+<div id="map"><svg role="group" aria-label="რუკა და თავების სახაზავი"></svg></div><div id="cards" tabindex="0" role="region" aria-label="სტროფები" aria-live="polite"></div></section></div>
+<section id="foot"><h2>რას ვხედავთ</h2><p>ზემოთ პოემის 65 თავია, სიგრძის მიხედვით დაყოფილი. ყოველი ხაზი ერთი სტროფიდან ეშვება იმ გმირთან, რომელიც იქ სახელითაა ნახსენები. წრის ფართობი ხსენებათა რაოდენობაა.</p><p>რუკა ნამდვილი გეოგრაფია არ არის: ქვეყნები მხოლოდ იმას აჩვენებს, ვინ საიდანაა. ქვეყნის სიდიდეს და მეზობლობას მნიშვნელობა არ აქვს. გმირების ქვეყნებად დალაგება ჩემი წინადადებაა და შემოწმებას საჭიროებს.</p><p>ნაცვალსახელები („იგი“, „მან“) არ ითვლება, ამიტომ ნესტან-დარეჯანი გაცილებით იშვიათად ჩანს, ვიდრე მასზე საუბრობენ. ტექსტი ატვირთული ფაილიდანაა, გამოცემა მითითებული არ არის.</p><details><summary>ხსენებები ცხრილად</summary><div class="scroll" id="tab"></div></details></section>
+</main><script src="d3.min.js"></script><script src="core.js"></script><script>
 G.load(D => {
-const {sv, el, press, hint, num, mix, $} = G, TAU = Math.PI * 2, N = D.names.length, C = 65, HE = [...D.names.keys()];
-// wide and tall places of the 17 rings, set by hand; nearness means nothing
-const WIDE = [[.53,.40],[.76,.62],[.80,.21],[.50,.80],[.34,.52],[.61,.115],[.215,.66],[.40,.165],[.45,.035],[.925,.80],[.93,.44],[.655,.93],[.35,.90],[.245,.90],[.08,.90],[.645,.27],[.16,.90]];
-const TALL = [[.36,.36],[.70,.60],[.76,.24],[.30,.70],[.14,.52],[.42,.085],[.10,.655],[.16,.185],[.15,.065],[.90,.76],[.93,.42],[.56,.83],[.10,.93],[.34,.93],[.56,.95],[.60,.44],[.78,.93]];
-// shared stanzas as single lines, each knowing its place in the bundle of its pair
-const L = [], B = {};
-D.shared.forEach((x, i) => { for (const a of x.w) for (const b of x.w) if (a < b) { const k = a + '-' + b; (B[k] ||= []).push(i); L.push({a, b, k, j: B[k].length - 1, i, c: x.c}); } });
-const pairs = Object.entries(B).map(([k, v]) => [...k.split('-').map(Number), v]).sort((x, y) => y[2].length - x[2].length);
-const perCh = Array(C).fill(0); D.shared.forEach(x => perCh[x.c]++);
-const S = {level: 'net', a: null, b: null, s: null, ch: C, cut: C};
-const name = i => D.names[i], short = i => D.names[i] === 'ნესტან-დარეჯან' ? 'ნესტანი' : D.names[i];
-const stage = $('#stage'), net = $('#row'), read = $('#read');
-let W, H, tall, pos, rad;
-
-function measure() {
-  W = net.clientWidth; H = net.clientHeight; tall = W < 760 || W / H < 1.1;
-  const P = tall ? TALL : WIDE, k = Math.min(tall ? W / 400 : W / 1300, H / (tall ? 560 : 760));
-  rad = D.count.map(n => Math.max(8, Math.sqrt(n) * (tall ? 4.5 : 5.6) * k));
-  pos = P.map(([x, y], i) => [Math.min(Math.max(x * W, rad[i] + 12), W - rad[i] - 12), Math.min(Math.max(y * H, rad[i] + 10), H - rad[i] - 24)]);
+const {sv, el, press, hint, $, num} = G, C = 65, N = D.stanzas, name = i => D.names[i], id = n => D.names.indexOf(n);
+const LAND = [['არაბეთი', '#7257e0', '#ece7fd', ['ავთანდილ', 'თინათინ', 'როსტევან', 'შერმადინ', 'სოგრატ']], ['ინდოეთი', '#c1143a', '#fde6ea', ['ტარიელ', 'ასმათ', 'ნესტან-დარეჯან', 'ფარსადან', 'დავარ']], ['მულღაზანზარი', '#00877c', '#dcf4f0', ['ფრიდონ']], ['გულანშარო', '#e06a00', '#ffecd6', ['ფატმან', 'უსენ']], ['ქაჯეთი', '#3d4657', '#e6eaf0', ['როშაქ', 'როსან']], ['ხატაეთი', '#2b7bd0', '#e0effc', ['რამაზ']], ['ხვარაზმი', '#a2467e', '#f8e5f0', ['ხვარაზმშა']]];
+// places on the invented map, shares of its width and height: [land, wide, tall]
+const HOME = {'ავთანდილ': [.27, .47, .30, .30], 'თინათინ': [.13, .55, .11, .40], 'როსტევან': [.10, .29, .11, .25], 'შერმადინ': [.22, .74, .30, .47], 'სოგრატ': [.115, .80, .10, .52], 'ტარიელ': [.80, .47, .73, .72], 'ასმათ': [.655, .66, .44, .66], 'ნესტან-დარეჯან': [.90, .70, .84, .87], 'ფარსადან': [.94, .43, .90, .62], 'დავარ': [.775, .83, .56, .85], 'ფრიდონ': [.49, .47, .74, .29], 'ფატმან': [.41, .79, .20, .70], 'უსენ': [.51, .87, .11, .83], 'როშაქ': [.615, .90, .32, .90], 'როსან': [.67, .93, .42, .96], 'რამაზ': [.65, .30, .60, .46], 'ხვარაზმშა': [.925, .22, .90, .45]};
+const landOf = D.names.map(n => LAND.findIndex(l => l[3].includes(n))), col = i => LAND[landOf[i]][1];
+const S = {c: null, who: null, run: 0}, svg = $('#map svg'), box = $('#map'); let W, H, tall, pos, rad, x, top;
+const lines = D.all.flatMap(([s, c, , m]) => [...new Set(m.map(q => q[0]))].map(k => ({s, c, k})));
+let base, lands;
+function setup() {
+  W = box.clientWidth; H = box.clientHeight; tall = W < 700; const m = tall ? 14 : Math.max(34, W * .035); x = s => m + (W - 2 * m) * (s - 1) / (N - 1); top = tall ? 46 : 54;
+  const y0 = top + (tall ? 70 : 78), h = H - y0 - (tall ? 24 : 26); pos = D.names.map(n => { const p = HOME[n]; return tall ? [p[2] * W, y0 + h * (p[3] - .2) / .8] : [p[0] * W, y0 + h * (p[1] - .16) / .84]; });
+  rad = D.count.map(n => Math.max(5, Math.sqrt(n) * (tall ? 2.1 : Math.min(3.3, W / 430)))); 
+  // countries: small cells, each given to the country of the nearest hero, with a coast around all of them
+  const rnd = d3.randomLcg(.42), pts = [], step = tall ? 17 : 26; for (let a = -step; a < W + step; a += step) for (let b = y0 - 60; b < H + step; b += step) pts.push([a + (rnd() - .5) * step * 1.1, b + (rnd() - .5) * step * 1.1]);
+  const vor = d3.Delaunay.from(pts).voronoi([-50, 0, W + 50, H + 50]), reach = tall ? 74 : Math.max(96, W * .083), g = LAND.map(() => ''), who = pts.map(p => { let k = 0, bst = 1e9; pos.forEach((q, i) => { const d = Math.hypot((p[0] - q[0]) / 1.12, p[1] - q[1]) - rad[i] * .75; if (d < bst) { bst = d; k = i; } }); return bst < reach * (.72 + .28 * Math.sin(p[0] / 47) * Math.cos(p[1] / 39)) ? landOf[k] : -1; });
+  let coast = '', border = ''; pts.forEach((_, i) => { if (who[i] < 0) return; g[who[i]] += vor.renderCell(i); });
+  const {delaunay: {halfedges, triangles}, circumcenters: cc} = vor; for (let e = 0; e < halfedges.length; e++) { const f = halfedges[e]; if (f < e) continue; const a = who[triangles[e]], b = who[triangles[f]]; if (a === b) continue; const t1 = Math.floor(e / 3) * 2, t2 = Math.floor(f / 3) * 2, d = `M${cc[t1].toFixed(1)} ${cc[t1 + 1].toFixed(1)}L${cc[t2].toFixed(1)} ${cc[t2 + 1].toFixed(1)}`; a < 0 || b < 0 ? coast += d : border += d; }
+  base = sv('g', {'aria-hidden': 'true'}, LAND.map((l, i) => sv('path', {d: g[i], fill: l[2], stroke: l[2], 'stroke-width': .8})), sv('path', {d: border, stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round'}), sv('path', {d: coast, stroke: '#b9b6c9', 'stroke-width': 1.3, 'stroke-linecap': 'round', fill: 'none'}));
+  lands = []; LAND.forEach((l, i) => { const p = l[3].map(n => pos[id(n)]), sx = d3.mean(p, q => q[0]), key = tall ? {0: [W * .115, .47], 1: [W * .74, .985], 2: [W * .76, .245], 3: [W * .13, .565], 4: [W * .2, .985], 5: [W * .57, .425], 6: [W * .87, .405]}[i] : {0: [W * .20, .93], 1: [W * .82, .965], 2: [W * .49, .58], 3: [W * .43, .985], 4: [W * .575, .80], 5: [W * .65, .31], 6: [W * .925, .205]}[i]; lands.push(sv('text', {x: key ? key[0] : sx, y: y0 + h * key[1], 'text-anchor': 'middle', 'font-size': tall ? 13 : 17, 'font-weight': 700, fill: l[1], 'fill-opacity': .8, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke'}, l[0])); });
 }
-const at = (x, y, r, t) => [x + r * Math.sin(t), y - r * Math.cos(t)];
-const seg = (x, y, r, i, g = .22) => { const a = (i + g / 2) / C * TAU, b = (i + 1 - g / 2) / C * TAU; const p = at(x, y, r, a), q = at(x, y, r, b); return `M${p[0].toFixed(1)} ${p[1].toFixed(1)}A${r} ${r} 0 0 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}`; };
-const ring = (x, y, r, on) => HE.length && Array.from({length: C}, (_, i) => on(i) ? seg(x, y, r, i) : '').join('');
-
-function lineNet(l) {
-  const n = B[l.k].length, [x1, y1] = pos[l.a], [x2, y2] = pos[l.b], dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
-  const room = Math.min(rad[l.a], rad[l.b]) * 1.5, step = Math.min(tall ? 2.6 : 4.4, n > 1 ? room / (n - 1) : 0), o = (l.j - (n - 1) / 2) * step, bow = o * 1.9;
-  const s = r => Math.sqrt(Math.max(0, (r + 5) ** 2 - o * o)), a = s(rad[l.a]), b = s(rad[l.b]);
-  const px = -uy, py = ux;
-  return `M${x1 + ux * a + px * o} ${y1 + uy * a + py * o}Q${(x1 + x2) / 2 + px * bow} ${(y1 + y2) / 2 + py * bow} ${x2 - ux * b + px * o} ${y2 - uy * b + py * o}`;
-}
-function drawNet() {
-  const cut = S.cut, live = L.filter(l => l.c < cut), kids = [];
-  const lines = sv('g', {fill: 'none', 'stroke-width': tall ? 1.1 : 1.6});
-  for (const [a, b, v] of pairs) {
-    const mine = live.filter(l => l.k === a + '-' + b); if (!mine.length) continue;
-    const g = press({}, `${name(a)} და ${name(b)}: ${mine.length} საერთო სტროფი. გახსნა`, () => go({level: 'pair', a, b}));
-    const [x1, y1] = pos[a], [x2, y2] = pos[b];
-    g.append(sv('path', {class: 'hit', d: `M${x1} ${y1}L${x2} ${y2}`, style: `stroke-width:${Math.max(22, v.length * 4)}`}));
-    for (const l of mine) g.append(sv('path', {d: lineNet(l), stroke: cut < C && l.c === cut - 1 ? 'var(--now)' : 'var(--mark)', 'stroke-width': cut < C && l.c === cut - 1 ? 3 : null}));
-    lines.append(hint(g, `${name(a)} და ${name(b)}: ${mine.length} სტროფი`));
-  }
-  kids.push(lines);
-  HE.forEach(i => {
-    const [x, y] = pos[i], r = rad[i], w = Math.max(3, r * .15), seen = D.by[i].slice(0, cut).some(Boolean), inside = G.width(short(i), 15, 700) < r * 2 - w * 2 - 8;
-    const g = press({opacity: seen ? 1 : .35}, `${name(i)}, ${D.count[i]} ხსენება. გახსნა`, () => go({level: 'char', a: i}));
-    g.append(sv('circle', {class: 'hit', cx: x, cy: y, r: Math.max(22, r + 4), style: 'fill-opacity:0'}), sv('circle', {cx: x, cy: y, r: r + w / 2, fill: '#fff'}),
-      sv('path', {d: ring(x, y, r, () => true), fill: 'none', stroke: '#d3d8df', 'stroke-width': w * .55}),
-      sv('path', {d: ring(x, y, r, c => c < cut && D.by[i][c]), fill: 'none', stroke: 'var(--ink)', 'stroke-width': w}));
-    if (cut < C && D.by[i][cut - 1]) g.append(sv('path', {d: seg(x, y, r, cut - 1, -.6), fill: 'none', stroke: 'var(--now)', 'stroke-width': w * 1.6}));
-    const fs = tall && W < 600 ? (inside ? 14 : 13) : inside ? Math.min(22, 15 * (r * 2 - w * 2 - 10) / G.width(short(i), 15, 700)) : 15;
-    const lw = G.width(short(i), fs, 700) / 2, lx = inside ? x : Math.min(Math.max(x, lw + 4), W - lw - 4);
-    g.append(sv('text', {x: lx, y: inside ? y + fs * .32 : y + r + w / 2 + fs + 2, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 700, stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'}, short(i)));
+const drop = (l, k = 0) => { const a = x(l.s), [b, y] = pos[l.k], d = Math.atan2(top + 30 - y, a - b), e = [b, y - rad[l.k] * .4]; return `M${a.toFixed(1)} ${top}C${a.toFixed(1)} ${(top + (y - top) * .42).toFixed(1)} ${(b + (a - b) * .16).toFixed(1)} ${(top + (y - top) * .6).toFixed(1)} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`; };
+function draw(fresh) {
+  const on = l => (S.c === null || l.c === S.c) && (S.who === null || l.k === S.who), past = l => S.c !== null && l.c < S.c && (S.who === null || l.k === S.who), kids = [base], one = S.c !== null;
+  // before the present chapter: faint; the present chapter: full colour
+  const byk = (f, w, o) => D.names.forEach((_, k) => { const d = lines.filter(l => l.k === k && f(l)).map(l => drop(l)).join(''); if (d) kids.push(sv('path', {d, fill: 'none', stroke: col(k), 'stroke-width': w, 'stroke-opacity': o})); });
+  if (one) byk(past, 1, .1); else if (S.who !== null) byk(l => l.k !== S.who, 1, .05);
+  const live = lines.filter(on); if (!one) byk(on, S.who === null ? 1.1 : 1.6, S.who === null ? .42 : .75);
+  else live.forEach((l, j) => { const p = sv('path', {d: drop(l), fill: 'none', stroke: col(l.k), 'stroke-width': 2.6}); kids.push(p); if (fresh && !G.still()) { p.setAttribute('pathLength', 1); p.setAttribute('stroke-dasharray', 1); p.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: 520, delay: Math.min(j * 45, 700), fill: 'backwards', easing: 'ease-in-out'}); } });
+  kids.push(...lands);
+  // ruler
+  const u = W - 2 * x(1); kids.push(sv('rect', {x: x(1) - 14, y: 2, width: u + 28, height: top + 4, fill: '#fff'}));
+  D.chapters.forEach((c, i) => { const a = x(c[1]), b = x(i + 1 < C ? D.chapters[i + 1][1] : N), cur = S.c === i; kids.push(sv('rect', {x: a + .6, y: top - (cur ? 16 : 10), width: Math.max(1, b - a - 1.2), height: cur ? 16 : 10, fill: cur ? 'var(--ink)' : '#c9c4da'})); });
+  (tall ? [0, 16, 32, 48] : [0, 8, 16, 24, 32, 40, 48, 56]).forEach(i => S.c !== null && Math.abs(x(D.chapters[i][1]) - x(D.chapters[S.c][1])) < 34 || kids.push(sv('text', {x: x(D.chapters[i][1]), y: top - 18, 'font-size': 13, fill: 'var(--mid)'}, D.chapters[i][0])));
+  if (one) kids.push(sv('text', {x: Math.min(W - 40, Math.max(x(1) + 8, x((D.chapters[S.c][1] + D.chapters[S.c][2]) / 2))), y: top - 22, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: 'var(--ink)'}, D.chapters[S.c][0]));
+  live.forEach(l => one && kids.push(sv('circle', {cx: x(l.s), cy: top, r: 3.4, fill: col(l.k)})));
+  D.names.map((_, i) => i).sort((a, b) => rad[b] - rad[a]).forEach(i => {
+    const [a, b] = pos[i], n = live.filter(l => l.k === i).length, off = one || S.who !== null ? !n && S.who !== i : false, g = press({}, `${name(i)}: ${D.count[i]} ხსენება`, () => { S.who = S.who === i ? null : i; draw(); cards(); });
+    const nm = name(i) === 'ნესტან-დარეჯან' ? 'ნესტანი' : name(i), f = tall ? 13 : Math.min(18, 14 + rad[i] / 14), tw = G.width(nm, f, 700) / 2;
+    g.append(sv('circle', {class: 'hit', cx: a, cy: b, r: Math.max(22, rad[i] + 5)}), sv('circle', {cx: a, cy: b, r: rad[i], fill: off ? '#fff' : col(i), stroke: col(i), 'stroke-width': S.who === i ? 7 : 1.6, 'stroke-opacity': off ? .55 : 1}), sv('circle', {cx: a, cy: b, r: 2, fill: off ? col(i) : '#fff'}),
+      sv('text', {x: Math.min(W - tw - 4, Math.max(tw + 4, a)), y: b + rad[i] + f + 3, 'text-anchor': 'middle', 'font-size': f, 'font-weight': 700, fill: 'var(--ink)', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'}, nm));
     kids.push(hint(g, `${name(i)}: ${D.count[i]} ხსენება`));
   });
-  net.replaceChildren(...kids);
+  D.chapters.forEach((c, i) => { const a = x(c[1]), b = x(i + 1 < C ? D.chapters[i + 1][1] : N), r = sv('rect', {class: 'hit', x: a, y: 0, width: b - a, height: top + 8, style: 'cursor:pointer'}); r.addEventListener('click', () => { stop(); go(i); }); kids.push(hint(r, `თავი ${c[0]}`)); });
+  svg.replaceChildren(...kids); 
 }
-
-/* one character: the ring opens so that every chapter can be read, and each shared stanza leaves from its own chapter */
-function drawChar(t = 1) {
-  const i = S.a, home = pos[i], cx = mix(home[0], tall ? W / 2 : W * .56, t), cy = mix(home[1], H * .5, t), big = tall ? Math.min(W * .235, H * .3) : Math.min(W * .22, H * .34), r = mix(rad[i], big, t), kids = [], out = tall ? Math.min(W / 2 - 44, big * 1.5) : big * 1.55;
-  const max = Math.max(...D.by[i]), mine = L.filter(l => l.a === i || l.b === i), others = [...new Set(mine.map(l => l.a === i ? l.b : l.a))];
-  let ang = others.map(o => { let x = 0, y = 0; mine.filter(l => l.a === o || l.b === o).forEach(l => { const q = (l.c + .5) / C * TAU; x += Math.sin(q); y += Math.cos(q); }); return {o, t: (Math.atan2(x, y) + TAU) % TAU}; }).sort((a, b) => a.t - b.t);
-  const gap = Math.min(tall ? .62 : .4, TAU / Math.max(1, ang.length));
-  for (let k = 0; k < 200; k++) ang.forEach((p, j) => { const q = ang[(j + 1) % ang.length]; if (p === q) return; let d = q.t - p.t; if (j === ang.length - 1) d += TAU; if (d < gap) { const m = (gap - d) / 2; p.t -= m; q.t += m; } });
-  for (const p of ang) {
-    const wide = tall ? 1 : 1.12, [ox, oy] = [cx + out * wide * Math.sin(p.t), Math.min(H - 34, Math.max(tall ? 20 : 44, cy - out * (tall ? 1.25 : 1) * Math.cos(p.t)))], ls = mine.filter(l => l.a === p.o || l.b === p.o);
-    for (const l of ls) {
-      const q = (l.c + .5) / C * TAU, [sx, sy] = at(cx, cy, r + 9, q), [mx, my] = at(cx, cy, (r + out) / 2, q);
-      const x = D.shared[l.i], g = press({opacity: t}, `სტროფი ${x.s}, თავი ${D.chapters[x.c][0]}: ${name(i)} და ${name(p.o)}. წაკითხვა`, () => go({level: 'stanza', b: p.o, s: l.i}));
-      const d = `M${sx} ${sy}Q${mx} ${my} ${ox} ${oy}`;
-      g.append(sv('path', {d, class: 'hit', 'stroke-width': 9, fill: 'none', style: 'fill:none'}), sv('path', {d, fill: 'none', stroke: 'var(--mark)', 'stroke-width': 1.7}));
-      kids.push(hint(g, `სტროფი ${x.s}`));
-    }
-    const a = Math.min(i, p.o), b = Math.max(i, p.o), fs = tall ? 14 : 17, txt = short(p.o), tw = G.width(txt, fs, 700), left = Math.sin(p.t) < -.25, right = Math.sin(p.t) > .25;
-    const nx = Math.min(Math.max(ox + (right ? 8 : left ? -8 - tw : -tw / 2), 6), W - tw - 6), ny0 = oy + (left || right ? fs * .3 : Math.cos(p.t) > 0 ? -12 : fs + 8);
-    const hb = $('#head').getBoundingClientRect(), ny = !tall && nx < hb.right - stage.getBoundingClientRect().left && ny0 < hb.height + 50 ? hb.height + 50 : ny0;
-    const g = press({opacity: t}, `${name(i)} და ${name(p.o)}: ${ls.length} საერთო სტროფი. გახსნა`, () => go({level: 'pair', a, b}));
-    g.append(sv('rect', {class: 'hit', x: nx - 6, y: ny - 26, width: tw + 12, height: 44}), sv('circle', {cx: ox, cy: oy, r: 4, fill: 'var(--mark)'}), ny !== ny0 ? sv('path', {d: `M${ox} ${oy}L${nx + tw + 4} ${ny - 6}`, stroke: '#aeb6c1'}) : '',
-      sv('text', {x: nx, y: ny, 'font-size': fs, 'font-weight': 700, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke'}, txt), sv('text', {x: nx, y: ny + fs, 'font-size': 13, stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'}, `${ls.length}`));
-    kids.push(g);
-  }
-  kids.push(sv('circle', {cx, cy, r: r + 5, fill: '#fff'}), sv('path', {d: ring(cx, cy, r, () => true), fill: 'none', stroke: '#c3c9d2', 'stroke-width': 3}));
-  D.by[i].forEach((n, c) => {
-    if (!n) return;
-    const a = (c + .5) / C * TAU, inner = r - 3 - (r * .46) * Math.sqrt(n / max) * t - 3, p = at(cx, cy, r + 2, a), q = at(cx, cy, inner, a);
-    kids.push(hint(sv('path', {d: `M${p}L${q}`, stroke: 'var(--ink)', 'stroke-width': Math.max(3, r * TAU / C * .68)}), `თავი ${D.chapters[c][0]}: ${n} ხსენება`));
-  });
-  for (let c = 0; c < C; c += tall ? 10 : 5) { const [x, y] = at(cx, cy, r + 17, (c + .5) / C * TAU); kids.push(sv('text', {x, y: y + 4, 'text-anchor': 'middle', 'font-size': 13, opacity: t, stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', style: 'fill:var(--mid)'}, D.chapters[c][0])); }
-  const nm = short(i), fs = Math.min(30, 15 * r * .86 / G.width(nm, 15, 800));
-  kids.push(sv('text', {x: cx, y: cy, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 800}, nm), sv('text', {x: cx, y: cy + 21, 'text-anchor': 'middle', 'font-size': 14}, `${D.count[i]} ხსენება`));
-  net.replaceChildren(...kids);
+function cards() {
+  const list = D.all.filter(([, c, , m]) => (S.c === null || c === S.c) && (S.who === null ? S.c !== null || new Set(m.map(q => q[0])).size > 2 : m.some(q => q[0] === S.who))).slice(0, 80), b = $('#cards');
+  b.replaceChildren(...(list.length ? list.map(([s, c, t, m]) => { const o = []; let p = 0; m.slice().sort((q, r) => q[1] - r[1]).forEach(([k, a, e]) => { if (a < p) return; o.push(t.slice(p, a), el('mark', {style: `color:${col(k)}`}, t.slice(a, e))); p = e; }); o.push(t.slice(p)); const k = S.who ?? m[0][0]; return el('article', {class: 'st', style: `--c:${col(k)}`}, el('b', {}, `თავი ${D.chapters[c][0]}, სტროფი ${s}`), o); }) : [el('p', {id: 'none'}, 'ამ თავში სახელით არავინ იხსენიება.')])); b.scrollLeft = 0;
+  const n = lines.filter(l => (S.c === null || l.c === S.c) && (S.who === null || l.k === S.who)).length, w = S.who === null ? '' : `${name(S.who)}, `;
+  $('#sub').textContent = S.c === null ? S.who === null ? 'ვინ როდის ჩნდება. დააჭირეთ თავს, გმირს ან „ჩართვას“' : `${name(S.who)}: ${n} სტროფი მთელ პოემაში` : `თავი ${D.chapters[S.c][0]}: ${w}${n} ხაზი`;
+  $('#all').setAttribute('aria-pressed', String(S.c === null && S.who === null)); $('#prev').disabled = S.c === 0 || S.c === null; $('#next').disabled = S.c === C - 1;
 }
-
-/* two characters: the poem from top to bottom, where each is named, and the stanzas that name both */
-function drawPair() {
-  const {a, b} = S, ids = B[a + '-' + b] || [], n = ids.length, w = read.clientWidth - 2 * parseFloat(getComputedStyle(read).paddingLeft), small = w < 700, gap = small ? 32 : 22;
-  const h = Math.max(read.clientHeight - 24, n * gap + 60), top = 34, bot = h - 14, y = s => top + (bot - top) * (s - 1) / (D.stanzas - 1), x0 = small ? 74 : Math.max(150, w * .2), xr = small ? 132 : x0 + Math.max(150, w * .14);
-  const svg = sv('svg', {width: w, height: h, role: 'group', 'aria-label': `${name(a)} და ${name(b)}: ადგილები პოემაში`});
-  svg.append(sv('path', {d: D.chapters.map(c => `M${x0} ${y(c[1]) + .8}L${x0} ${Math.max(y(c[1]) + 1.6, y(c[2]) - .8)}`).join(''), stroke: '#c3c9d2', 'stroke-width': 10}));
-  for (const [i, side] of [[a, -1], [b, 1]]) svg.append(sv('path', {d: D.in[i].map(s => `M${x0 + side * 9} ${y(s)}h${side * (small ? 22 : 46)}`).join(''), stroke: 'var(--ink)', 'stroke-width': 1.5}), sv('text', {x: x0 + side * 9, y: 18, 'font-size': small ? 13 : 16, 'font-weight': 700, 'text-anchor': side < 0 ? 'end' : 'start'}, short(i)));
-  for (let c = 0; c < C; c += 8) svg.append(sv('text', {x: x0 - (small ? 36 : 62), y: y(D.chapters[c][1]) + 5, 'font-size': 13, 'text-anchor': 'end', style: 'fill:var(--mid)'}, D.chapters[c][0]));
-  // rows of text stand as near their stanza as room allows
-  const ys = ids.map(i => y(D.shared[i].s)), rows = [...ys];
-  for (let j = 1; j < n; j++) rows[j] = Math.max(rows[j], rows[j - 1] + gap);
-  for (let j = n - 1, lim = bot - 4; j >= 0; j--, lim -= gap) rows[j] = Math.min(rows[j], lim);
-  ids.forEach((id, j) => {
-    const x = D.shared[id], line = x.t.split('\n')[0], g = press({}, `სტროფი ${x.s}: ${line} წაკითხვა`, () => go({level: 'stanza', s: id}));
-    const edge = x0 + (small ? 34 : 58), room = w - xr - (small ? 38 : 64); let s = line; while (G.width(s, small ? 14 : 16) > room && s.length > 4) s = s.slice(0, -1); if (s !== line) s = s.slice(0, -1).trimEnd() + '…';
-    g.append(sv('path', {d: `M${x0 - (small ? 31 : 55)} ${ys[j]}H${edge}C${(edge + xr) / 2} ${ys[j]} ${(edge + xr) / 2} ${rows[j]} ${xr - 6} ${rows[j]}`, fill: 'none', stroke: 'var(--mark)', 'stroke-width': 2}), sv('rect', {class: 'hit', x: xr - 6, y: rows[j] - gap / 2, width: w - xr + 6, height: gap}),
-      sv('text', {x: xr, y: rows[j] + 5, 'font-size': small ? 14 : 16, 'font-weight': 700}, x.s), sv('text', {x: xr + (small ? 38 : 58), y: rows[j] + 5, 'font-size': small ? 14 : 16}, s));
-    svg.append(g);
-  });
-  read.replaceChildren(svg);
-}
-/* the stanza itself, with the two names marked where they stand */
-function drawStanza() {
-  const x = D.shared[S.s], ms = x.m.slice().sort((p, q) => p[1] - q[1]), out = []; let p = 0;
-  for (const [k, a, b] of ms) { if (a < p) continue; out.push(x.t.slice(p, a), el('mark', {style: `font-weight:800;color:${k === S.a ? 'var(--mark)' : k === S.b ? 'var(--now)' : 'inherit'}`, title: name(k)}, x.t.slice(a, b))); p = b; }
-  out.push(x.t.slice(p));
-  const ids = B[Math.min(S.a, S.b) + '-' + Math.max(S.a, S.b)], j = ids.indexOf(S.s), w = Math.max(280, read.clientWidth - 2 * parseFloat(getComputedStyle(read).paddingLeft));
-  const bar = sv('svg', {width: w, height: 44, 'aria-hidden': 'true'}, sv('path', {d: D.chapters.map(c => `M${w * (c[1] - 1) / D.stanzas} 20H${Math.max(w * (c[1] - 1) / D.stanzas + 1, w * c[2] / D.stanzas - 1.5)}`).join(''), stroke: '#c3c9d2', 'stroke-width': 8}), ids.map(i => sv('path', {d: `M${w * D.shared[i].s / D.stanzas} 10v20`, stroke: 'var(--mark)', 'stroke-width': i === S.s ? 5 : 1.5})));
-  const q = el('blockquote', {style: 'white-space:pre-line;margin:3vh 0'}, out);
-  const step = (d, t) => el('button', {type: 'button', disabled: !ids[j + d] && ids[j + d] !== 0, style: ids[j + d] === undefined ? 'opacity:.35' : null, onclick: () => go({s: ids[j + d]})}, t);
-  read.replaceChildren(bar, q, el('p', {}, `სტროფი ${x.s}, თავი ${D.chapters[x.c][0]}. ხსენებულია: ${x.w.map(name).join(', ')}.`), el('div', {class: 'pick'}, step(-1, 'წინა საერთო სტროფი'), step(1, 'შემდეგი')));
-}
-
-function drawTime() {
-  if (S.level === 'pair' || S.level === 'stanza') return;
-  const svg = $('#time'), w = svg.parentNode.clientWidth - 2 * parseFloat(getComputedStyle(svg.parentNode).paddingLeft), max = Math.max(...perCh), u = w / C;
-  svg.setAttribute('width', w); svg.setAttribute('aria-valuenow', S.cut); svg.setAttribute('aria-valuetext', `თავი ${D.chapters[S.cut - 1][0]}`);
-  const kids = perCh.map((n, c) => sv('rect', {x: c * u + .5, y: 28 - (n ? 3 + 23 * n / max : 1.5), width: u - 1, height: n ? 3 + 23 * n / max : 1.5, fill: S.cut < C && c === S.cut - 1 ? 'var(--now)' : c < S.cut ? 'var(--mark)' : '#c3c9d2'}));
-  for (let c = 0; c < C; c += 8) kids.push(sv('text', {x: c === 64 ? w : c * u + .5, 'text-anchor': c === 64 ? 'end' : null, y: 43, 'font-size': 13, style: 'fill:var(--mid)'}, D.chapters[c][0]));
-  svg.replaceChildren(sv('rect', {class: 'hit', width: w, height: 46}), ...kids);
-}
-function speak() {
-  const box = $('#say'), c = S.cut - 1;
-  if (S.level === 'char') { const mine = pairs.filter(p => p[0] === S.a || p[1] === S.a), chs = D.by[S.a].filter(Boolean).length; box.replaceChildren(el('span', {}, `ჩხირი რგოლში: რამდენჯერ იხსენიება თავში. სახელით ჩანს 65 თავიდან ${chs}-ში, ერთ სტროფში კი ${mine.length} სხვა პერსონაჟთან.`)); return; }
-  if (S.cut === C) { box.replaceChildren(el('span', {}, `მთელი პოემა: ${D.shared.length} სტროფი, სადაც ორი ან მეტი სახელი დგას. დააჭირეთ წრეს ან ხაზს; ჩასქროლვით ქსელი თავიდან აეწყობა.`)); return; }
-  const here = L.filter(l => l.c === c), fresh = [...new Set(here.map(l => l.k))].filter(k => D.shared[B[k][0]].c === c).map(k => k.split('-').map(i => short(+i)).join(' და '));
-  box.replaceChildren(el('b', {}, `თავი ${D.chapters[c][0]}`), el('span', {}, perCh[c] ? `${perCh[c]} საერთო სტროფი` + (fresh.length ? `. პირველად ერთად: ${fresh.slice(0, 3).join('; ')}` + (fresh.length > 3 ? ` და კიდევ ${fresh.length - 3} წყვილი` : '') : '') : 'ორი სახელი ერთ სტროფში არსად დგას'));
-}
-function head() {
-  const {level, a, b, s} = S, t = $('#title'), path = [['მთელი ქსელი', () => go({level: 'net'})]];
-  const from = S.via ?? a;
-  if (level === 'char') path.push([name(a)]);
-  if (level === 'pair' || level === 'stanza') { path.push([name(from), () => go({level: 'char', a: from})]); path.push([`${short(a)} და ${short(b)}`, () => go({level: 'pair'})]); }
-  if (level === 'stanza') path.push([`სტროფი ${D.shared[s].s}`]);
-  if (level === 'net') path.length = 1;
-  t.textContent = level === 'net' ? 'ვინ ვისთან დგას ერთ სტროფში' : level === 'char' ? name(a) : level === 'pair' ? `${name(a)} და ${name(b)}: ${B[a + '-' + b].length} საერთო სტროფი` : `სტროფი ${D.shared[s].s}`;
-  $('#path').hidden = level === 'net'; $('#path').style.display = level === 'net' ? 'none' : '';
-  G.crumbs($('#path'), path);
-}
-function draw(t) { ({net: drawNet, char: () => drawChar(t ?? 1), pair: drawPair, stanza: drawStanza})[S.level](); }
-function go(next, quiet) {
-  G.hush(); const was = S.level;
-  if (next.level === 'char') S.via = next.a;
-  if (next.level === 'pair' && was === 'net') S.via = next.a;
-  Object.assign(S, next);
-  if (S.level === 'pair' || S.level === 'stanza') { const lo = Math.min(S.a, S.b), hi = Math.max(S.a, S.b); S.a = lo; S.b = hi; }
-  stage.className = S.level; head(); $('#lead').style.display = S.level === 'net' ? '' : 'none'; speak(); measure(); drawTime();
-  if (was !== S.level) read.scrollTop = 0;
-  if (S.level === 'char' && was === 'net') G.move(650, t => drawChar(t)); else G.move(0, () => draw());
-  if (!quiet && was !== S.level) { const h = $('#title'); h.tabIndex = -1; h.focus({preventScroll: true}); }
-}
-/* the page's own scroll puts the network together, chapter by chapter */
-const track = $('#track');
-function onScroll() {
-  if (S.level !== 'net') return;
-  const p = Math.min(1, Math.max(0, -track.getBoundingClientRect().top / (track.offsetHeight - stage.offsetHeight)));
-  const cut = p < .015 ? C : p < .07 ? Math.max(1, Math.round(C - (C - 1) * (p - .015) / .055)) : Math.min(C, 1 + Math.floor((p - .07) / .88 * C));
-  if (cut !== S.cut) { S.cut = cut; drawNet(); drawTime(); speak(); }
-}
-addEventListener('scroll', () => requestAnimationFrame(onScroll), {passive: true});
-const setCut = c => { c = Math.min(C, Math.max(1, c)); const len = track.offsetHeight - stage.offsetHeight; if (S.level !== 'net') go({level: 'net'}, true); scrollTo({top: track.offsetTop + len * (c === C ? .97 : .07 + .88 * (c - .5) / C), behavior: 'instant'}); };
-const time = $('#time'), pick = e => { const b = time.getBoundingClientRect(); setCut(1 + Math.floor((e.clientX - b.left) / b.width * C)); };
-time.addEventListener('pointerdown', e => { time.setPointerCapture(e.pointerId); pick(e); });
-time.addEventListener('pointermove', e => { if (e.buttons) pick(e); });
-time.addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 8, PageDown: -8}[e.key]; if (d || e.key === 'Home' || e.key === 'End') { e.preventDefault(); setCut(e.key === 'Home' ? 1 : e.key === 'End' ? C : S.cut + d); } });
-addEventListener('keydown', e => { if (e.key === 'Escape' && S.level !== 'net') go(S.level === 'stanza' ? {level: 'pair'} : S.level === 'pair' ? {level: 'char', a: S.via} : {level: 'net'}); });
-const ex = Object.fromEntries(D.expected.map(x => [x[0] + '-' + x[1], x]));
-$('#tab').append(G.table(['წყვილი', 'საერთო სტროფი', 'მოსალოდნელი', 'p'], pairs.map(([a, b, v]) => { const e = ex[a + '-' + b]; return [`${name(a)}, ${name(b)}`, v.length, e ? num(e[3], 1) : '', e ? (e[4] < .001 ? '< 0,001' : num(e[4], 3)) : '']; }), [1, 2, 3]));
-G.watch($('#net'), () => { measure(); draw(); drawTime(); });
-go({level: 'net'}, true); onScroll();
-window.PAGE = {S, go};
+function go(c) { S.c = c; draw(true); cards(); }
+function stop() { clearInterval(S.run); S.run = 0; $('#run').textContent = 'ჩართვა'; }
+$('#run').onclick = () => { if (S.run) return stop(); $('#run').textContent = 'შეჩერება'; go(S.c === null || S.c === C - 1 ? 0 : S.c + 1); S.run = setInterval(() => S.c === C - 1 ? stop() : go(S.c + 1), 1700); };
+$('#next').onclick = () => { stop(); go(S.c === null ? 0 : Math.min(C - 1, S.c + 1)); }; $('#prev').onclick = () => { stop(); go(Math.max(0, S.c - 1)); };
+$('#all').onclick = () => { stop(); S.c = S.who = null; draw(); cards(); };
+addEventListener('keydown', e => { if (e.target.id === 'cards') return; if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft' && S.c) $('#prev').click(); if (e.key === 'Escape') $('#all').click(); });
+$('#tab').append(G.table(['გმირი', 'ქვეყანა', 'ხსენება', 'სტროფი'], D.names.map((n, i) => [n, LAND[landOf[i]][0], D.count[i], D.in[i].length]), [2, 3]));
+G.watch(box, () => { setup(); draw(); }); setup(); draw(); cards(); window.PAGE = {S, go, draw, cards};
 });
 </script></body></html>
