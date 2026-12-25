@@ -206,3 +206,6 @@ Each kind of page is drawn by hand for one property (rhythm of a poem, voices of
 
 ## 66. The text itself is the picture of a visual story
 The first two pages drew the works as something else (a tiger skin, a mountain ridge) in one shared layout, and Irakli did not like them. Now the marks are the words and lines of the work in their order: syllables as threads for verse, spoken and silent words for prose. The picture needs no explanation of a metaphor, and each kind has its own structure. Quotations stay within the rights record as before; the length of a word in letters or syllables is a derived number.
+
+## 67. A visual story states findings
+The second pages (record 66) were rejected too: Irakli could not tell what the page of a story showed, found too little information (no connections, stylometry or findings about the text) and disliked the scrolling. A story now says first what the work is, then lists what was found. Figures are plain forms drawn as HTML by the program: bars, ticks along the text, arcs between names, pairs of passages. They can be read without touching anything. Nothing is fixed to the screen while the page moves. Noto Sans Georgian is the letter of the page, Noto Serif Georgian only that of quotations. Colour marks persons and kinds of verse, black marks the work in question, and each work has one ground colour behind its title.

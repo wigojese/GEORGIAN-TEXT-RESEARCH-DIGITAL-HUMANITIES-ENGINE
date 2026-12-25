@@ -204,7 +204,7 @@ def test_a_story_is_written_and_never_over_an_old_file(capsys, dsn, tmp_path, mo
     n = study.analyse(conn, "verse", documents=[d], by="T").run_id
     conn.commit()
     sheet, page = tmp_path / "s.yaml", tmp_path / "s.html"
-    sheet.write_text(yaml.safe_dump({"kind": "verse", "document": d, "runs": {"verse": n}, "title": "ცდა", "lead": "{stanzas}", "steps": []}, allow_unicode=True), encoding="utf-8")
+    sheet.write_text(yaml.safe_dump({"kind": "verse", "document": d, "runs": {"verse": n}, "title": "ცდა", "lead": "{stanzas}", "sections": []}, allow_unicode=True), encoding="utf-8")
     assert run(capsys, "story", "write", sheet, "--out", page)[0] == 2 and not page.exists()          # closed text
     assert run(capsys, "story", "write", sheet, "--out", page, "--private")[0] == 0
     first = page.read_bytes()

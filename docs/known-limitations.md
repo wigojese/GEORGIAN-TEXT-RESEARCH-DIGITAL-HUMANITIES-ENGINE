@@ -1,6 +1,6 @@
 # Known limitations
 
-State of version 0.11.0. The figures behind these lines are in [scientific-validation.md](methodology/scientific-validation.md) and the pages named there.
+State of version 0.12.0. The figures behind these lines are in [scientific-validation.md](methodology/scientific-validation.md) and the pages named there.
 
 ## The weightiest
 
