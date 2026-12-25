@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ka"><head><meta charset="utf-8"><title>სად ისმის კვლავ ვეფხისტყაოსანი</title>
+<meta name="claude:search" content="Interactive map of 105 passages that a medieval Georgian poem shares with 23 other texts. The poem runs down the left side and each line leads from a stanza to the text that repeats it; four kinds of line mean exact, near, reworded and shared wording. Pressing a line shows both passages side by side. A second chart sets one stanza word by word beside its eight repetitions.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="core.css">
+<style>
+:root{--bg:#f8fafc;--mark:#123e9c;--c0:#123e9c;--c1:#12805f;--c2:#d9480f;--c3:#6f7a89}
+#band{padding:22px var(--gut) 4px;display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between;align-items:end}
+#band>div:first-child{flex:1 1 420px;max-width:720px}#band p{margin:8px 0 0}
+#kinds{display:grid;grid-template-columns:repeat(2,auto);gap:0 18px}
+#kinds button{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}#kinds button[aria-pressed=false]{opacity:.38;text-decoration:line-through}
+#work{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(290px,1fr);gap:clamp(20px,3vw,52px);padding:6px var(--gut) 30px;align-items:start}
+#map svg{width:100%;height:auto}
+#show{position:sticky;top:16px;padding-top:12px}
+#show h2{font-size:clamp(20px,1.7vw,26px);margin-bottom:4px}
+#show blockquote{margin:0 0 20px;font-size:clamp(17px,1.35vw,21px);line-height:1.55;white-space:pre-line}
+#show blockquote cite{display:block;font-style:normal;font-weight:700;font-size:15px}
+#show mark{font-weight:700;color:var(--k)}
+#line{background:#fff;padding:56px var(--gut) 60px}
+.verse{display:grid;column-gap:clamp(12px,1.7vw,28px);margin-top:34px;align-items:center}
+.verse>*{line-height:1.15;padding:3px 0;margin:7px 0;font-size:clamp(14px,1.72vw,27px)}
+.verse .src{font-size:15px;color:var(--mid);white-space:nowrap}
+.verse .w{position:relative;white-space:nowrap;justify-self:start;background:#fff;z-index:1}
+.verse .first{font-weight:800;color:var(--ink)}
+.verse .same{color:var(--mid)}.verse .diff{font-weight:800;color:var(--c2)}
+.verse .cord{align-self:stretch;width:2.5px;background:#8b95a3;margin:14px 0 14px 9px;padding:0;z-index:0}
+.stack{display:none}
+@media(max-width:900px){#band{padding-top:14px}#band p{font-size:15px}#work{grid-template-columns:1fr;gap:8px}#show{position:static;scroll-margin-top:8px}#kinds button{font-size:14px;gap:7px}#kinds{gap:0 10px}#kinds svg{width:26px;flex:none}
+ .verse{display:none}.stack{display:block}.stack p{font-size:16px;line-height:1.6;margin:0 0 16px}.stack b{display:block;font-size:15px}.stack i{font-style:normal;font-weight:800;color:var(--c2)}}
+</style></head><body><main>
+<section id="band"><div><h1 id="title">სად ისმის კვლავ ვეფხისტყაოსანი</h1><p id="lead">მარცხნივ პოემაა, პირველი სტროფიდან ბოლომდე. ყოველი ხაზი ერთი საერთო ადგილია სხვა ტექსტთან. დააჭირეთ ხაზს და წაიკითხეთ ორივე.</p><nav id="path" class="crumbs" aria-label="დონე"></nav></div><div id="kinds" role="group" aria-label="საერთო ადგილის სახეობა"></div></section>
+<section id="work"><div id="map"></div><div id="show" aria-live="polite"></div></section>
+<section id="line"><h2 id="lh"></h2><p>ზემოთ დგას სტროფი ჩვენს ტექსტში, ქვემოთ სხვა ტექსტების სიტყვები. ხაზი იქ გრძელდება, სადაც სიტყვა უცვლელია; <b style="color:var(--c2)">ფერადი</b> სიტყვა განსხვავებულია.</p><div id="verses"></div><p style="margin-top:28px" id="find"></p></section>
+<section class="foot"><h2>რას არ ამბობს ეს ხაზები</h2>
+<p>საერთო ადგილი ჯერ სესხება არ არის. პროგრამამ იპოვა სიტყვების თანხვედრა, მაგრამ ვინ ვისგან აიღო, ან ორივემ საერთო გამოთქმა გამოიყენა თუ არა, ადამიანმა უნდა გადაწყვიტოს. ამ 105-დან ჯერ არც ერთი არ არის დადასტურებული.</p>
+<p>„საერთო გამოთქმა“ ყველაზე სუსტი სახეობაა. 105 ადგილიდან ექვსზე არანაკლებ კარგი თანხვედრა სიტყვებარეულ ტექსტებშიც გამოჩნდა, ამიტომ ეს ექვსი შეიძლება შემთხვევითი იყოს.</p>
+<p>შედარებულია 67 ტექსტი; აქ ის 23 ჩანს, სადაც რამე მოიძებნა. გამოცემები მითითებული არ არის, ციტატა კი 200 ასომდეა მოჭრილი.</p>
+<details><summary>ყველა საერთო ადგილი ცხრილად</summary><div class="scroll" id="tab"></div></details></section>
+</main><script src="core.js"></script><script>
+G.load(D => {
+const {sv, el, press, hint, num, $} = G, K = {exact_quotation: ['ზუსტი', 'var(--c0)', 2.8, null], near_quotation: ['თითქმის ზუსტი', 'var(--c1)', 1.8, null], paraphrase: ['სხვა სიტყვებით', 'var(--c2)', 2.6, '9 5'], shared_expression: ['საერთო გამოთქმა', 'var(--c3)', 1.8, '1.5 4']};
+const T = D.texts, L = D.links, N = D.stanzas, C = D.chapters, on = Object.fromEntries(Object.keys(K).map(k => [k, true])), S = {level: 'map', t: null, i: L.findIndex(l => l.k === 'exact_quotation' && l.p.length > 6)};
+const full = ['ძველი', 'კლასიკური', 'აღორძინება', 'XIX-XX საუკუნე'], per = [...new Set(T.map(t => t[1]))], roman = s => C.findLast(c => c[1] <= s)[0];
+const mark = (k, w = 40) => sv('svg', {width: w, height: 12, viewBox: `0 0 ${w} 12`, preserveAspectRatio: 'xMinYMid slice', style: 'overflow:hidden', 'aria-hidden': 'true'}, sv('path', {d: `M0 6H${w}`, stroke: K[k][1], 'stroke-width': K[k][2] + .6, 'stroke-dasharray': K[k][3]}));
+const say = l => l.p.map(x => x[0]).join('').replace(/\s+/g, ' ').trim(), cutTo = (s, w, f) => { let t = s; while (G.width(t, f) > w && t.length > 3) t = t.slice(0, -1); return t === s ? s : t.trimEnd() + '…'; };
+function axis(svg, x, y, H, w) {
+  svg.append(sv('path', {d: C.map((c, i) => `M${x} ${y(c[1])}V${Math.max(y(c[1]) + .6, y(i + 1 < C.length ? C[i + 1][1] : N) - 1.2)}`).join(''), stroke: 'var(--ink)', 'stroke-width': w}));
+  for (let i = 0; i < C.length; i += 8) svg.append(sv('text', {x: x - w / 2 - 7, y: y(C[i][1]) + 5, 'text-anchor': 'end', 'font-size': 13, style: 'fill:var(--mid)'}, C[i][0]));
+}
+function line(svg, l, i, d) {
+  const [nm, c, w, dash] = K[l.k], sel = i === S.i && S.shown, g = press({}, `${nm}: სტროფი ${l.s} და ${T[l.d][0]}. წაკითხვა`, () => pick(i));
+  g.append(sv('path', {class: 'hit', d, style: 'fill:none;stroke-width:12'}), sel ? sv('path', {d, fill: 'none', stroke: c, 'stroke-width': 9, 'stroke-opacity': .25}) : '', sv('path', {d, fill: 'none', stroke: c, 'stroke-width': sel ? 4 : w, 'stroke-dasharray': dash}));
+  svg.append(hint(g, `სტროფი ${l.s}: ${say(l).slice(0, 70)}…`));
+}
+function draw() {
+  const box = $('#map'), W = box.clientWidth, small = W < 560, x0 = small ? 46 : 64, bw = small ? 12 : 18; let svg;
+  const live = L.map((l, i) => [l, i]).filter(([l]) => on[l.k]);
+  if (S.level === 'map') {
+    const row = small ? 32 : Math.max(29, Math.min(34, (innerHeight - 250) / 27)), head = 30, H = T.length * row + per.length * head + 14, lab = small ? 158 : 230, x1 = W - lab;
+    svg = sv('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'group', 'aria-label': '105 საერთო ადგილი 23 ტექსტში'}); const y = s => 8 + (H - 22) * (s - 1) / (N - 1), ty = []; let p = 4, was = null;
+    T.forEach((t, i) => { if (t[1] !== was) { p += head; was = t[1]; svg.append(sv('text', {x: x1 + 12, y: p - 7, 'font-size': 14, style: 'fill:var(--mid)'}, full[t[1]])); } ty[i] = p + row / 2; p += row; });
+    const by = T.map((_, i) => live.filter(([l]) => l.d === i));
+    by.forEach((ls, t) => ls.forEach(([l, i], j) => { const e = ty[t] + (j - (ls.length - 1) / 2) * Math.min(3.2, (row - 6) / ls.length), a = x0 + bw / 2 + 2, m = (a + x1) / 2; line(svg, l, i, `M${a} ${y(l.s)}C${m} ${y(l.s)} ${m} ${e} ${x1} ${e}`); }));
+    axis(svg, x0, y, H, bw);
+    T.forEach((t, i) => { const n = by[i].length, g = press({opacity: n ? 1 : .35}, `${t[0]}: ${n} საერთო ადგილი. გახსნა`, () => go({level: 'text', t: i})), big = Math.min(19, 14 + n * .35), f = small ? 14 : big;
+      g.append(sv('rect', {class: 'hit', x: x1 + 2, y: ty[i] - row / 2, width: lab, height: row}), sv('text', {x: x1 + 12, y: ty[i] + 5, 'font-size': f, 'font-weight': 700}, cutTo(t[0], lab - 48, f), sv('tspan', {dx: 7, 'font-weight': 400, 'font-size': 14}, n))); svg.append(g); });
+  } else {                                            // one text: its own length stands on the right, from first word to last
+    const ls = live.filter(([l]) => l.d === S.t).sort((a, b) => a[0].at - b[0].at), gap = small ? 44 : 34, H = Math.max(small ? 520 : Math.min(740, innerHeight - 170), ls.length * gap + 40), x1 = small ? W * .47 : W * .5, lx = x1 + (small ? 30 : 60), y = s => 8 + (H - 22) * (s - 1) / (N - 1), z = a => 8 + (H - 22) * a;
+    svg = sv('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'group', 'aria-label': `ვეფხისტყაოსანი და ${T[S.t][0]}`});
+    const rows = ls.map(([l]) => z(l.at)); for (let j = 1; j < rows.length; j++) rows[j] = Math.max(rows[j], rows[j - 1] + gap); for (let j = rows.length - 1, m = H - 18; j >= 0; j--, m -= gap) rows[j] = Math.min(rows[j], m); 
+    ls.forEach(([l, i], j) => { const a = x0 + bw / 2 + 2, b = x1 - bw / 2 - 2, m = (a + b) / 2; line(svg, l, i, `M${a} ${y(l.s)}C${m} ${y(l.s)} ${m} ${z(l.at)} ${b} ${z(l.at)}`);
+      const g = press({}, `სტროფი ${l.s}: ${say(l)}`, () => pick(i)), e = x1 + bw / 2 + 2, f = small ? 14 : 16; g.append(sv('path', {d: `M${e} ${z(l.at)}C${(e + lx) / 2} ${z(l.at)} ${(e + lx) / 2} ${rows[j]} ${lx - 5} ${rows[j]}`, fill: 'none', stroke: '#aeb6c1'}), sv('rect', {class: 'hit', x: lx - 4, y: rows[j] - gap / 2, width: W - lx + 4, height: gap}), sv('text', {x: lx, y: rows[j] + 5, 'font-size': f, 'font-weight': i === S.i && S.shown ? 700 : 400}, cutTo(say(l), W - lx - 12, f))); svg.append(g); });
+    axis(svg, x0, y, H, bw); svg.append(sv('path', {d: `M${x1} 8V${H - 14}`, stroke: 'var(--ink)', 'stroke-width': bw}));
+  }
+  box.replaceChildren(svg);
+}
+function show() {
+  const l = L[S.i], k = K[l.k], b = $('#show'), q = (who, ps) => el('blockquote', {}, el('cite', {}, who), ps.map(([t, s]) => s ? el('mark', {}, t) : t));
+  b.style.setProperty('--k', k[1]);
+  b.replaceChildren(el('h2', {}, k[0]), mark(l.k, 120), el('div', {style: 'height:14px'}), q(`ვეფხისტყაოსანი, სტროფი ${l.s}, თავი ${roman(l.s)}`, l.p), q(`${T[l.d][0]}, ${full[T[l.d][1]]}`, l.o), el('p', {}, `გამუქებულია საერთო სიტყვები, მათ შორის მსგავსი დაწერილობის: ${l.n}. ადამიანს ჯერ არ შეუმოწმებია.`),
+    el('div', {class: 'pick'}, S.level === 'text' ? '' : el('button', {type: 'button', onclick: () => { go({level: 'text', t: l.d}); $('#band').scrollIntoView(); }}, `ყველა ადგილი: ${T[l.d][0]}`), el('button', {type: 'button', onclick: () => step(1)}, 'შემდეგი ადგილი')));
+}
+function step(d) { const a = L.map((l, i) => i).filter(i => on[L[i].k] && (S.level !== 'text' || L[i].d === S.t)); if (!a.length) return; const j = a.indexOf(S.i); pick(a[(j + d + a.length) % a.length], true); }
+function pick(i, stay) { G.hush(); S.i = i; S.shown = true; draw(); show(); head(); if (innerWidth <= 900 && !stay) $('#show').scrollIntoView({behavior: G.still() ? 'instant' : 'smooth'}); }
+function head() {
+  const m = S.level === 'map', p = [['23 ტექსტი', () => go({level: 'map'})]]; if (!m) p.push([T[S.t][0]]);
+  $('#title').textContent = m ? 'სად ისმის კვლავ ვეფხისტყაოსანი' : `${T[S.t][0]}: ${L.filter(l => l.d === S.t).length} საერთო ადგილი`;
+  $('#lead').textContent = m ? 'მარცხნივ პოემაა, პირველი სტროფიდან ბოლომდე. ყოველი ხაზი ერთი საერთო ადგილია სხვა ტექსტთან. დააჭირეთ ხაზს და წაიკითხეთ ორივე.' : `მარცხნივ პოემაა, შუაში ${T[S.t][0]} თავიდან ბოლომდე: ხაზი აჩვენებს, რომელ ადგილას მეორდება სტროფი.`;
+  G.crumbs($('#path'), p); $('#path').style.display = m ? 'none' : '';
+  $('#kinds').replaceChildren(...Object.entries(K).map(([k, v]) => el('button', {type: 'button', 'aria-pressed': String(on[k]), onclick: () => { on[k] = !on[k]; if (!Object.values(on).some(Boolean)) Object.keys(on).forEach(q => on[q] = true); go({}); }}, mark(k), `${v[0]}, ${L.filter(l => l.k === k && (m || l.d === S.t)).length}`)));
+}
+function go(n) { G.hush(); const was = S.level; Object.assign(S, n); if (n.level === 'text') S.i = L.findIndex(l => l.d === S.t && on[l.k]) < 0 ? S.i : L.findIndex(l => l.d === S.t && on[l.k]); if (n.level) S.shown = n.level === 'text'; head(); draw(); show(); if (was !== S.level) { const h = $('#title'); h.tabIndex = -1; h.focus({preventScroll: true}); if (innerWidth <= 900) $('#band').scrollIntoView(); } }
+/* one stanza, word under word */
+{ const s = D.stanza, first = 'ვეფხისტყაოსანი', out = $('#verses'); $('#lh').textContent = `სტროფი ${s.s} რვა ადგილას მეორდება`;
+  for (let v = 0; v < 4; v++) {
+    const cols = s.words.map((w, i) => i).filter(i => s.line[i] === v).filter(i => i !== 2), base = i => i === 3 ? `${s.words[2]} ${s.words[3]}` : s.words[i], rows = s.rows.filter(r => cols.filter(i => r.cell[i]).length > 1), g = el('div', {class: 'verse', style: `grid-template-columns:minmax(150px,auto) repeat(${cols.length},auto);justify-content:start`});
+    g.append(el('span', {class: 'src first', style: 'grid-area:1/1'}, first)); cols.forEach((i, c) => g.append(el('span', {class: 'w first', style: `grid-area:1/${c + 2}`}, base(i))));
+    rows.forEach((r, j) => { g.append(el('span', {class: 'src', style: `grid-area:${j + 2}/1`}, T[r.d][0])); cols.forEach((i, c) => { const w = r.cell[i]; if (w) g.append(el('span', {class: 'w ' + (w === base(i) ? 'same' : 'diff'), style: `grid-area:${j + 2}/${c + 2}`}, w)); }); });
+    cols.forEach((i, c) => { const seq = [base(i), ...rows.map(r => r.cell[i])]; for (let a = 0; a < seq.length;) { let b = a; while (b + 1 < seq.length && seq[b + 1] && seq[b + 1] === seq[a]) b++; if (seq[a] && b > a) g.append(el('span', {class: 'cord', 'aria-hidden': 'true', style: `grid-area:${a + 1}/${c + 2}/${b + 2}/${c + 3}`})); a = b + 1; } });
+    out.append(g);
+  }
+  const whole = (r, i) => r ? r.cell[i] : i === 3 ? 'რას შიგან' : s.words[i], stack = el('div', {class: 'stack'}); [null, ...s.rows].forEach(r => { const p = el('p', {}, el('b', {}, r ? `${T[r.d][0]}` : first)); let gap = false; s.words.forEach((w, i) => { if (i === 2) return; const x = whole(r, i); if (!x) { if (!gap) p.append('… '); gap = true; return; } gap = false; p.append(r && x !== whole(null, i) ? el('i', {}, x) : x, i + 1 < s.words.length && s.line[i + 1] !== s.line[i] ? ' / ' : ' '); }); stack.append(p); }); out.append(stack);
+  const n = s.rows.filter(r => r.cell[3]).length; $('#find').textContent = `ვინც პირველ სტრიქონს იმეორებს, შვიდივე „რაშიგან ხარ“-ს წერს და „გვაბრუნებ“-ს, ჩვენს ტექსტში კი „რას შიგან ხარ“ და „გვაბრუნვებ“ დგას. ეს შეიძლება სხვა გამოცემის კვალი იყოს, რასაც მეორე გამოცემასთან შედარება აჩვენებს.`; if (n !== 7 || s.rows.some(r => r.cell[3] && (r.cell[3] !== 'რაშიგან' || r.cell[6] !== 'გვაბრუნებ'))) $('#find').textContent = '';
+}
+$('#tab').append(G.table(['სტროფი', 'ტექსტი', 'სახეობა', 'სიტყვები'], L.map(l => [l.s, T[l.d][0], K[l.k][0], say(l)]), [0]));
+addEventListener('keydown', e => { if (e.key === 'Escape' && S.level === 'text') go({level: 'map'}); });
+G.watch($('#map'), draw); S.shown = true; head(); show(); draw(); window.PAGE = {S, go, pick, L, T};
+});
+</script></body></html>

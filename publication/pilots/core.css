@@ -1,0 +1,37 @@
+@font-face{font-family:FiraGO;font-weight:400;src:url(fonts/Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:FiraGO;font-weight:500;src:url(fonts/Medium.woff2) format("woff2");font-display:swap}
+@font-face{font-family:FiraGO;font-weight:700;src:url(fonts/Bold.woff2) format("woff2");font-display:swap}
+@font-face{font-family:FiraGO;font-weight:800;src:url(fonts/Heavy.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#14181f;--mid:#4d5663;--soft:#6b7482;--bg:#fff;--mark:#2f5bd8;--gut:clamp(16px,3.2vw,48px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 FiraGO,"Noto Sans Georgian",sans-serif;overflow-x:clip;font-feature-settings:"tnum" 1}
+h1{font-weight:800;font-size:clamp(25px,2.7vw,40px);line-height:1.12;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-weight:700;font-size:clamp(21px,2vw,28px);line-height:1.2;margin:0 0 12px;text-wrap:balance}
+p{margin:0 0 12px;max-width:66ch}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}
+h1:focus{outline:none!important}
+:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+svg{display:block;overflow:visible}
+svg text{font-family:FiraGO,"Noto Sans Georgian",sans-serif;fill:var(--ink)}
+svg [role=button]{cursor:pointer;outline:none}
+svg [role=button]:focus-visible .hit{stroke:var(--mark);stroke-width:3;stroke-opacity:1}
+.hit{fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:0}
+/* where the reader is: whole, then one part, then the words themselves */
+.crumbs{display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;font-size:15px;min-height:44px}
+.crumbs button{min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.crumbs b{font-weight:700;padding:0 4px}
+.crumbs i{font-style:normal;color:var(--soft)}
+.pick{display:flex;flex-wrap:wrap;gap:4px}
+.pick button{min-height:44px;padding:0 14px;border:1.5px solid #aeb6c1;background:var(--bg)}
+.pick button[aria-pressed=true],.pick button[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:#fff;font-size:14px;line-height:1.35;padding:7px 10px;max-width:280px}
+.tip[hidden]{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+details{margin:0 0 10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}summary::before{content:"+";width:1.2em;font-weight:500}details[open]>summary::before{content:"\2013"}
+table{border-collapse:collapse;font-size:15px}td,th{text-align:start;padding:6px 18px 6px 0;vertical-align:top}th{font-weight:700}td.n,th.n{text-align:end}
+.scroll{overflow-x:auto}
+mark{background:none;color:inherit}
+.foot{padding:56px var(--gut) 72px;max-width:900px}
+@media(max-width:600px){table{font-size:14px}td,th{padding-right:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

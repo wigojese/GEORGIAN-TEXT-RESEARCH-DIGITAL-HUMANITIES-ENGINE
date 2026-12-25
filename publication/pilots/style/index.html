@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ka"><head><meta charset="utf-8"><title>ვის სტილს უახლოვდება პოემა</title>
+<meta name="claude:search" content="Interactive stylometry instrument for a medieval Georgian poem. The poem stands at the centre and fourteen other texts stand at their computed distance from it; the reader changes the measure and the number of frequent words and watches the nearest text change. Pressing a text shows the words that bring the two together or apart. Pale grey page with a round distance diagram.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="core.css">
+<style>
+:root{--bg:#f2f5f7;--mark:#0b6b57;--kla:#0b6b57;--agh:#8a3fa0}
+#tool{display:grid;grid-template-columns:minmax(300px,27vw) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 clamp(16px,2.5vw,40px);min-height:100svh;padding:22px var(--gut) 18px}
+#top{grid-column:1}#set{grid-column:1;align-self:start}#map{grid-column:2;grid-row:1/5;min-height:600px;position:relative}#map svg{position:absolute;inset:0;width:100%;height:100%}
+#top p{margin-top:12px}
+#set{padding-top:10px}
+#set h2{font-size:16px;margin:16px 0 6px}
+#say{grid-column:1;align-self:end;font-size:17px;padding-top:20px;min-height:9em}#say b{display:block;font-weight:800;font-size:clamp(22px,2vw,30px);line-height:1.15;margin-bottom:6px}
+#say button{text-decoration:underline;text-underline-offset:4px;min-height:44px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+#ticks{display:flex;justify-content:space-between;font-size:14px;color:var(--mid);margin-top:-6px}
+.key{grid-column:1;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin-top:12px}.key span{display:flex;gap:7px;align-items:center}
+#all{padding:48px var(--gut) 0}#all table{font-size:15px;border-collapse:separate;border-spacing:3px}#all td,#all th{padding:0}#all tbody td.n{width:58px;height:34px;text-align:center;background:#fff}#all tbody td.n[data-r="1"]{background:var(--ink);color:#fff;font-weight:700}#all tbody td.n[data-r="2"]{background:#aab3be}#all tbody td.n[data-r="3"]{background:#d5dbe1}
+#all thead button{width:58px;height:44px;text-align:center;text-decoration:underline;text-underline-offset:3px}#all thead button[aria-pressed=true]{background:var(--ink);color:#fff;text-decoration:none}
+#all td:first-child{padding-right:14px;white-space:nowrap}
+@media(max-width:900px){#tool{display:flex;flex-direction:column;padding-top:14px}#top p{margin-top:8px;font-size:15px}#map{height:560px;min-height:0;margin-top:8px}#say{min-height:0;padding-top:10px;align-self:start}#set{padding-top:0;align-self:stretch}#set h2{margin:8px 0 4px;font-size:15px}#ml,#ticks{display:none}.pick{margin-top:8px;flex-wrap:nowrap}.pick button{flex:1;padding:0 8px;font-size:15px;text-align:center}.word .key{display:none}}
+@media(max-width:420px){.pick button{font-size:14px;padding:0 2px}
+ .words #map,.word #map{height:auto}.words #map svg,.word #map svg{position:static;height:auto}
+ #all tbody td.n,#all thead button{width:44px}#all td:first-child{position:sticky;left:0;background:var(--bg);white-space:normal;width:112px}}
+</style></head><body><main>
+<section id="tool">
+ <div id="top"><h1 id="title">ვის სტილს უახლოვდება ვეფხისტყაოსანი</h1><p id="lead">ცენტრიდან მანძილი გამოთვლილია ყველაზე ხშირი სიტყვების მიხედვით. შეცვალეთ საზომი და ნახეთ, როგორ იცვლება უახლოესი ტექსტი.</p><nav id="path" class="crumbs" aria-label="დონე"></nav></div>
+ <div id="set"><h2 id="ml">საზომი</h2><div class="pick" id="metric" role="group" aria-labelledby="ml"></div><h2><label for="words">რამდენი ხშირი სიტყვა ითვლება: <output id="nw">200</output></label></h2><input type="range" id="words" min="50" max="1000" step="50" value="200"><div id="ticks" aria-hidden="true"><span>50</span><span>1 000</span></div>
+</div>
+ <div id="map"><svg role="group" aria-label="მანძილები ვეფხისტყაოსნიდან"></svg></div>
+<div class="key" id="key"></div>
+ <div id="say" aria-live="polite"></div>
+</section>
+<section id="all"><h2>პასუხი საზომზეა დამოკიდებული</h2><p>რიცხვი უჯრაში რიგია სიახლოვით: 1 უახლოესია. კოსინუსური მანძილი თითქმის ყოველთვის ვისრამიანს ირჩევს, ბაროუზის დელტა კი თეიმურაზ პირველს.</p><div class="scroll" id="tab"></div></section>
+<section class="foot"><h2>რას არ ამბობს ეს მანძილი</h2>
+<p>სიახლოვე ავტორობას არ ამტკიცებს. ის ამბობს, რომ ორი ტექსტი ხშირ სიტყვებს მსგავსი სიხშირით ხმარობს. ამაზე ჟანრიც მოქმედებს, ეპოქაც და გამოცემის მართლწერაც.</p>
+<p>მნიშვნელობა აქვს მხოლოდ ცენტრიდან დაშორებას. კუთხე და ორ სხვა ტექსტს შორის მანძილი ნახატზე არაფერს ნიშნავს.</p>
+<p>ტექსტები სხვადასხვა სიგრძისაა: ბესიკი მხოლოდ 2 145 სიტყვაა, ამიტომ მისი ადგილი ყველაზე ნაკლებად სანდოა. ამირანდარეჯანიანის ფაილში 11 049 გამეორებული სიტყვა ამოღებულია.</p>
+<details><summary>როგორ ითვლება</summary><p>თითოეული სიტყვის წილი ტექსტში გადაყვანილია z-მაჩვენებელზე: რამდენი სტანდარტული გადახრით განსხვავდება ეს ტექსტი თხუთმეტის საშუალოსგან. ბაროუზის დელტა ამ მაჩვენებლების სხვაობების საშუალოა, კოსინუსური დელტა კი კუთხეს ზომავს მათ რიგებს შორის. სიტყვები აღებულია ზუსტად იმ ფორმით, როგორც წერია.</p></details></section>
+</main><script src="core.js"></script><script>
+G.load(D => {
+const {sv, el, press, hint, num, $, move, mix} = G, T = D.texts, P = 0, O = T.map((_, i) => i).slice(1), rate = T.map((t, i) => D.n[i].map(n => n / t[3]));
+const M = {cosine: 'კოსინუსური დელტა', burrows: 'ბაროუზის დელტა'}, col = i => T[i][1] === 'კლასიკური' ? 'var(--kla)' : 'var(--agh)';
+const Z = D.words.map((_, w) => { const x = rate.map(r => r[w]), m = x.reduce((a, b) => a + b) / x.length, sd = Math.sqrt(x.reduce((a, b) => a + (b - m) ** 2, 0) / (x.length - 1)); return x.map(v => sd ? (v - m) / sd : 0); });
+const dist = (metric, k) => T.map((_, j) => { let s = 0, a = 0, b = 0; for (let w = 0; w < k; w++) { const p = Z[w][P], q = Z[w][j]; if (metric === 'burrows') s += Math.abs(p - q); else { s += p * q; a += p * p; b += q * q; } } return metric === 'burrows' ? s / k : 1 - s / Math.sqrt(a * b); });
+const MAX = {}, KS = Array.from({length: 20}, (_, i) => 50 * (i + 1)); for (const m in M) MAX[m] = Math.max(...KS.flatMap(k => dist(m, k)));
+const S = {level: 'map', m: 'cosine', k: 200, t: null, w: null}; let shown = null, W, H, tall;
+const box = $('#map'), svg = $('#map svg'), tool = $('#tool');
+// angles are fixed, so that a change of measure moves a text only nearer or farther
+const ANG = {}; { const o = [14, 4, 12, 3, 13, 5, 11, 8, 10, 1, 2, 7, 6, 9]; o.forEach((i, j) => ANG[i] = (j + .5) / o.length * Math.PI * 2); }
+function shape(i, x, y, s = 8) {                      // round = classical, square = revival; filled = verse, open = prose
+  const a = {fill: T[i][2] === 'prose' ? 'var(--bg)' : col(i), stroke: col(i), 'stroke-width': 3};
+  return T[i][1] === 'კლასიკური' ? sv('circle', {cx: x, cy: y, r: s, ...a}) : sv('rect', {x: x - s * .9, y: y - s * .9, width: s * 1.8, height: s * 1.8, ...a});
+}
+function drawMap(d) {
+  W = svg.clientWidth; H = svg.clientHeight; tall = W < 560;
+  const kids = [], near = O.slice().sort((a, b) => d[a] - d[b]), max = MAX[S.m], step = .2;
+  const label = i => `${T[i][0]}, მანძილი ${num(d[i], 2)}, ${num(T[i][3])} სიტყვა. სიტყვების ნახვა`;
+  if (!tall) {
+    const cx = W / 2, cy = H / 2, R = Math.min(H / 2 - 26, ...O.map(i => (W / 2 - 66 - G.width(T[i][0], 17, 700)) / Math.abs(Math.sin(ANG[i])))), r = v => R * v / max;
+    for (let v = step; v <= max + .001; v += step) kids.push(sv('circle', {cx, cy, r: r(v), fill: 'none', stroke: '#c9d1d9', 'stroke-width': 1}));
+    const [a, b] = near; kids.push(sv('circle', {cx, cy, r: r(d[a]), fill: '#fff'}));
+    for (const i of O) { const x = cx + r(d[i]) * Math.sin(ANG[i]), y = cy - r(d[i]) * Math.cos(ANG[i]); kids.push(sv('path', {d: `M${cx} ${cy}L${x} ${y}`, stroke: i === a ? 'var(--ink)' : '#98a2ae', 'stroke-width': i === a ? 5 : 1.2})); }
+    for (let v = step; v <= max + .001; v += step) kids.push(sv('text', {x: cx, y: cy - r(v) + 5, 'font-size': 13, 'text-anchor': 'middle', stroke: 'var(--bg)', 'stroke-width': 5, 'paint-order': 'stroke', style: 'fill:var(--mid)'}, num(v, 1)));
+    kids.push(sv('circle', {cx, cy, r: 15, fill: 'var(--ink)'}), sv('text', {x: cx, y: cy + 38, 'text-anchor': 'middle', 'font-weight': 800, 'font-size': 18, stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke'}, 'ვეფხისტყაოსანი'));
+    for (const i of O) {
+      const s = Math.sin(ANG[i]), c = Math.cos(ANG[i]), x = cx + r(d[i]) * s, y = cy - r(d[i]) * c, first = i === a, fs = first ? 20 : 16, left = s < 0;
+      const g = press({}, label(i), () => go({level: 'words', t: i})), w = G.width(T[i][0], fs, 700), pole = Math.abs(c) > .95, lx = pole ? x + (left ? 12 : -12) : x + (left ? -16 : 16);
+      g.append(sv('rect', {class: 'hit', x: left ? lx - w - 4 : Math.min(x, lx) - 14, y: pole ? (c > 0 ? y - 32 : y - 10) : y - 22, width: w + 34, height: 44}), shape(i, x, y, first ? 11 : 8), sv('text', {x: lx, y: y + (pole ? (c > 0 ? -18 : 32) : 5), 'text-anchor': left ? 'end' : 'start', 'font-size': fs, 'font-weight': 700, stroke: 'var(--bg)', 'stroke-width': 5, 'paint-order': 'stroke'}, T[i][0], sv('tspan', {dx: 7, 'font-weight': 400, 'font-size': 14}, num(d[i], 2))));
+      kids.push(g);
+    }
+  } else {                                            // on a phone: one straight scale downwards
+    const x0 = 46, top = 26, y = v => top + (H - top - 20) * v / max, rows = near.map(i => y(d[i])), gap = 30;
+    kids.push(sv('rect', {x: x0 - 1, y: top, width: 2, height: y(max) - top, fill: '#98a2ae'}));
+    for (let v = 0; v <= max + .001; v += step) kids.push(sv('path', {d: `M${x0 - 6} ${y(v)}h6`, stroke: '#98a2ae'}), sv('text', {x: x0 - 10, y: y(v) + 5, 'text-anchor': 'end', 'font-size': 13, style: 'fill:var(--mid)'}, num(v, 1)));
+    for (let j = 1; j < rows.length; j++) rows[j] = Math.max(rows[j], rows[j - 1] + gap);
+    for (let j = rows.length - 1, m = H - 14; j >= 0; j--, m -= gap) rows[j] = Math.min(rows[j], m);
+    near.forEach((i, j) => { const ry = rows[j], first = !j, g = press({}, label(i), () => go({level: 'words', t: i}));
+      g.append(sv('path', {d: `M${x0} ${y(d[i])}C${x0 + 34} ${y(d[i])} ${x0 + 26} ${ry} ${x0 + 60} ${ry}`, fill: 'none', stroke: first ? 'var(--ink)' : '#98a2ae', 'stroke-width': first ? 4 : 1.3}), sv('rect', {class: 'hit', x: x0 + 40, y: ry - gap / 2, width: W - x0 - 40, height: gap}), shape(i, x0 + 66, ry, 7), sv('text', {x: x0 + 82, y: ry + 5, 'font-size': first ? 18 : 15, 'font-weight': 700}, T[i][0], sv('tspan', {dx: 7, 'font-weight': 400, 'font-size': 14}, num(d[i], 2)))); kids.push(g); });
+    kids.push(sv('circle', {cx: x0, cy: top, r: 10, fill: 'var(--ink)'}), sv('text', {x: x0 + 20, y: top + 6, 'font-size': 17, 'font-weight': 800}, 'ვეფხისტყაოსანი'));
+  }
+  svg.replaceChildren(...kids);
+}
+/* one text against the poem: which of the counted words draw them together and which apart */
+function drawWords() {
+  W = box.clientWidth; const small = W < 700, i = S.t, all = D.words.slice(0, S.k).map((w, k) => ({k, w, p: Z[k][P], q: Z[k][i]}));
+  const near = all.filter(x => x.p * x.q > 0).sort((a, b) => b.p * b.q - a.p * a.q).slice(0, 12), far = all.slice().sort((a, b) => Math.abs(b.p - b.q) - Math.abs(a.p - a.q)).slice(0, 12), kids = [];
+  const colw = small ? W : (W - 50) / 2, rowh = small ? 34 : Math.max(38, Math.min(48, (Math.max(600, box.clientHeight) - 130) / 12)), lab = Math.min(130, colw * .34), lim = 3.6;
+  const part = (list, x0, y0, title, note) => {
+    const x = v => x0 + lab + 10 + (colw - lab - 26) * (Math.max(-lim, Math.min(lim, v)) + lim) / (2 * lim);
+    kids.push(sv('text', {x: x0, y: y0 + 18, 'font-size': small ? 18 : 20, 'font-weight': 700}, title), sv('text', {x: x0, y: y0 + 40, 'font-size': 14, style: 'fill:var(--mid)'}, note));
+    kids.push(sv('rect', {x: x(0) - .75, y: y0 + 56, width: 1.5, height: rowh * 12, fill: '#98a2ae'}), sv('text', {x: x(0), y: y0 + 56 + rowh * 12 + 17, 'font-size': 13, 'text-anchor': 'middle', style: 'fill:var(--mid)'}, '15 ტექსტის საშუალო'));
+    list.forEach((e, j) => { const y = y0 + 56 + rowh * (j + .5), r = c => num(1e4 * rate[c][e.k], 1), g = press({}, `${e.w}: ვეფხისტყაოსანში ${r(P)}, აქ ${r(i)} ყოველ 10 000 სიტყვაზე. ყველა ტექსტში ნახვა`, () => go({level: 'word', w: e.k}));
+      g.append(sv('rect', {class: 'hit', x: x0, y: y - rowh / 2, width: colw, height: rowh}), sv('text', {x: x0 + lab, y: y + 6, 'text-anchor': 'end', 'font-size': 17, 'font-weight': 500}, e.w), sv('path', {d: `M${x(e.p)} ${y}H${x(e.q)}`, stroke: '#98a2ae', 'stroke-width': 3}), shape(i, x(e.q), y, 7), sv('circle', {cx: x(e.p), cy: y, r: 6, fill: 'var(--ink)'}));
+      kids.push(hint(g, `${e.w}: ვეფხისტყაოსანი ${r(P)}, ${T[i][0]} ${r(i)} ყოველ 10 000 სიტყვაზე`)); });
+  };
+  const ph = 56 + rowh * 12 + 34;
+  part(near, 0, 0, 'აახლოებს', small ? 'ორივე ერთ მხარეს სცდება საშუალოს' : 'ორივე ტექსტი საშუალოს ერთ მხარეს სცდება'); part(far, small ? 0 : colw + 50, small ? ph + 20 : 0, 'აშორებს', 'სიხშირეები ყველაზე მეტად სხვაობს');
+  const h = small ? ph * 2 + 20 : ph; svg.setAttribute('height', h); svg.replaceChildren(...kids);
+}
+/* one word in all fifteen texts */
+function drawWord() {
+  W = box.clientWidth; const small = W < 700, k = S.w, v = rate.map(r => 1e4 * r[k]), order = T.map((_, i) => i).sort((a, b) => v[b] - v[a]), max = Math.max(...v), rowh = small ? 40 : Math.max(38, Math.min(50, (box.clientHeight - 60) / 15)), lab = small ? 138 : 190, x = u => lab + 14 + (W - lab - 90) * u / max, kids = [];
+  order.forEach((i, j) => { const y = 14 + rowh * (j + .5), me = i === P, sel = i === S.t; kids.push(sv('text', {x: lab, y: y + 5, 'text-anchor': 'end', 'font-size': small ? 14 : 16, 'font-weight': me || sel ? 800 : 400}, T[i][0]), sv('path', {d: `M${lab + 14} ${y}H${x(v[i])}`, stroke: me ? 'var(--ink)' : sel ? col(i) : '#b9c2cc', 'stroke-width': me || sel ? 6 : 2.5}), me ? sv('circle', {cx: x(v[i]), cy: y, r: 8, fill: 'var(--ink)'}) : shape(i, x(v[i]), y, 7), sv('text', {x: x(v[i]) + 16, y: y + 5, 'font-size': 14}, num(v[i], 1))); });
+  svg.setAttribute('height', 30 + rowh * 15); svg.replaceChildren(...kids);
+}
+function speak() {
+  const b = $('#say'), d = dist(S.m, S.k), near = O.slice().sort((a, c) => d[a] - d[c]);
+  if (S.level === 'map') { const tie = d[near[1]] - d[near[0]] < .02; b.replaceChildren(el('b', {}, T[near[0]][0]), el('span', {}, `უახლოესია ${S.k} სიტყვით: მანძილი ${num(d[near[0]], 2)}. მეორეა ${T[near[1]][0]}, ${num(d[near[1]], 2)}.` + (tie ? ' სხვაობა იმდენად მცირეა, რომ პირველობა შემთხვევითიც შეიძლება იყოს.' : '')), el('div', {}, el('button', {type: 'button', onclick: () => go({level: 'words', t: near[0]})}, 'რომელი სიტყვები აახლოებს'))); }
+  else if (S.level === 'words') b.replaceChildren(el('b', {}, num(d[S.t], 2)), el('span', {}, `მანძილი ვეფხისტყაოსნიდან, სიახლოვის რიგი ${near.indexOf(S.t) + 1}, სულ 14 ტექსტი. შავი წერტილი ვეფხისტყაოსანია, ფერადი ნიშანი: ${T[S.t][0]}. მარჯვნივ სიტყვა საშუალოზე ხშირია, მარცხნივ იშვიათი.`));
+  else b.replaceChildren(el('b', {}, D.words[S.w]), el('span', {}, 'რამდენჯერ გვხვდება ყოველ 10 000 სიტყვაზე. ითვლება მხოლოდ ზუსტად ეს ფორმა.'));
+}
+function head() {
+  const path = [['15 ტექსტი', () => go({level: 'map'})]]; if (S.level !== 'map') path.push([T[S.t][0], () => go({level: 'words'})]); if (S.level === 'word') path.push([D.words[S.w]]);
+  G.crumbs($('#path'), path); $('#path').style.display = S.level === 'map' ? 'none' : ''; $('#lead').style.display = S.level === 'map' ? '' : 'none'; $('#set').style.display = S.level === 'word' ? 'none' : '';
+  $('#title').textContent = S.level === 'map' ? 'ვის სტილს უახლოვდება ვეფხისტყაოსანი' : S.level === 'words' ? `ვეფხისტყაოსანი და ${T[S.t][0]}` : `„${D.words[S.w]}“ თხუთმეტ ტექსტში`;
+  svg.setAttribute('aria-label', $('#title').textContent);
+  G.choice($('#metric'), Object.entries(M), S.m, m => go({m})); $('#nw').textContent = num(S.k); $('#words').value = S.k;
+  document.querySelectorAll('#all thead button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === S.m && +b.dataset.k === S.k)));
+}
+function go(next) {
+  G.hush(); const was = S.level; Object.assign(S, next); tool.className = S.level; head(); speak();
+  if (S.level === 'map') { svg.removeAttribute('height'); const to = dist(S.m, S.k), from = shown || to; shown = to; const max0 = go.max || MAX[S.m]; go.max = MAX[S.m]; move(was === 'map' ? 700 : 0, t => { const f = from.map((v, i) => mix(v / max0 * MAX[S.m], to[i], t)); drawMap(t === 1 ? to : f); }); }
+  else move(0, S.level === 'words' ? drawWords : drawWord);
+  if (was !== S.level) { const h = $('#title'); h.tabIndex = -1; h.focus({preventScroll: true}); if (box.getBoundingClientRect().top < -40 || innerWidth <= 900) tool.scrollIntoView(); }
+}
+$('#words').addEventListener('input', e => go({k: +e.target.value}));
+const ic = (i, t) => el('span', {}, sv('svg', {width: 20, height: 20, 'aria-hidden': 'true'}, shape(i, 10, 10, 7)), t);
+$('#key').append(ic(8, 'კლასიკური, ლექსი'), ic(14, 'კლასიკური, პროზა'), ic(1, 'აღორძინება, ლექსი'), ic(4, 'აღორძინება, პროზა'));
+{ const cols = Object.keys(M).flatMap(m => [50, 100, 200, 500, 1000].map(k => ({m, k, d: dist(m, k)}))); cols.forEach(c => { c.o = O.slice().sort((a, b) => c.d[a] - c.d[b]); });
+  const mean = i => cols.reduce((s, c) => s + c.o.indexOf(i), 0), rows = O.slice().sort((a, b) => mean(a) - mean(b));
+  $('#tab').append(el('table', {}, el('thead', {}, el('tr', {}, el('td'), Object.values(M).map(n => el('th', {colspan: 5, scope: 'colgroup'}, n))), el('tr', {}, el('td', {}, 'სიტყვები'), cols.map(c => el('th', {scope: 'col'}, el('button', {type: 'button', 'data-m': c.m, 'data-k': c.k, 'aria-label': `${M[c.m]}, ${c.k} სიტყვა`, onclick: () => { go({level: 'map', m: c.m, k: c.k}); tool.scrollIntoView({behavior: G.still() ? 'instant' : 'smooth'}); }}, num(c.k)))))), el('tbody', {}, rows.map(i => el('tr', {}, el('td', {}, T[i][0]), cols.map(c => { const r = c.o.indexOf(i) + 1; return el('td', {class: 'n', 'data-r': r}, r); })))))); }
+addEventListener('keydown', e => { if (e.key === 'Escape' && S.level !== 'map') go({level: S.level === 'word' ? 'words' : 'map'}); });
+G.watch(box, () => S.level === 'map' ? drawMap(shown || dist(S.m, S.k)) : S.level === 'words' ? drawWords() : drawWord());
+go({}); window.PAGE = {S, go, dist, T, Z};
+});
+</script></body></html>
