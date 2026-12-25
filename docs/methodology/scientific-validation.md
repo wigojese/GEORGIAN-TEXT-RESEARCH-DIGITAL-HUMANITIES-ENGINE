@@ -106,7 +106,7 @@ Script: `validation/repeat_runs.py`. Each stored analysis was repeated in a new 
 - After that, the newest run of each of the 20 methods: 20 of 20 the same.
 - With five other random seeds `authorship` gave the same answer five times for the one text tried, and `keywords` the same 11 words five times.
 
-All of this was one computer. Another processor was not tried.
+The table in `validation/results/` holds the second pass. All of this was one computer. Another processor was not tried.
 
 ## Time and memory
 
@@ -114,7 +114,7 @@ Script: `validation/speed.py`. Texts of 5,000 words cut from new prose, 4 proces
 
 | Step | 100 texts, 0.5 million words | 300 texts, 1.5 million | 1,000 texts, 5 million |
 |---|---|---|---|
-| import and division into words | 23 s | 70 s | 185 s |
+| import and division into words, four files at once | 23 s | 70 s | 185 s |
 | size of the database | 156 MB | 430 MB | 1.4 GB |
 | `words` | 10 s | 39 s | 138 s |
 | `lexis` | 4 s | 9 s | 40 s |
@@ -122,9 +122,9 @@ Script: `validation/speed.py`. Texts of 5,000 words cut from new prose, 4 proces
 | `style` | 5 s | 13 s | 45 s |
 | `keywords` | 10 s | 22 s | 104 s |
 | `topics` | 20 s | 46 s, 1.5 GB of memory | 127 s, 5.7 GB of memory |
-| `reuse` | 11 s, 0.8 GB | 67 s, 1.0 GB | REUSE1000 |
+| `reuse` | 11 s | 67 s, 1.0 GB | 516 s, 4.2 GB |
 
-Without a figure for memory the step stayed under 2.2 GB. On a computer with 8 GB, topics of a thousand texts may fail: take fewer texts at once.
+Without a figure for memory the step stayed under 2.2 GB. The figure for `reuse` with 1,000 texts was taken alone, after the first run had met a time limit. These texts are cut from one pool of prose and share much, so real texts should need less for it. On a computer with 8 GB, topics and shared passages of a thousand texts may fail: take fewer texts at once.
 
 ## Every module
 

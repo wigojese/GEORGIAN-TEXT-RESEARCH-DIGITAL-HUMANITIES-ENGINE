@@ -1,0 +1,28 @@
+texts,words,step,seconds,memory_mb
+100,500000,"import and word division, 4 at once",23.1,
+100,500000,"size of the database, MB",,156
+100,500000,words,9.7,460
+100,500000,lexis,3.9,375
+100,500000,word,3.7,372
+100,500000,style,4.9,389
+100,500000,keywords,9.9,751
+100,500000,topics,19.5,535
+100,500000,reuse,10.5,455
+300,1500000,"import and word division, 4 at once",69.5,
+300,1500000,"size of the database, MB",,430
+300,1500000,words,39.2,862
+300,1500000,lexis,9.3,661
+300,1500000,word,8.2,669
+300,1500000,style,12.5,750
+300,1500000,keywords,21.9,792
+300,1500000,topics,46.3,1461
+300,1500000,reuse,66.6,1043
+1000,5000000,"import and word division, 4 at once",185.2,
+1000,5000000,"size of the database, MB",,1380
+1000,5000000,words,137.8,2169
+1000,5000000,lexis,40.0,1729
+1000,5000000,word,30.2,1761
+1000,5000000,style,45.2,2084
+1000,5000000,keywords,103.5,2102
+1000,5000000,topics,126.9,5682
+1000,5000000,reuse,516.2,4178
