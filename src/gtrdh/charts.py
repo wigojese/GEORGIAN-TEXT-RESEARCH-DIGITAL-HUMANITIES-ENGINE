@@ -213,7 +213,7 @@ def graph(nodes, ties, label=""):
         place.append(nxt)
         left.remove(nxt)
     ring = nx.circular_layout(place)
-    r = min(240, 90 + 12 * n)
+    r = min(215, 90 + 12 * n)
     xy = {k: (WIDTH / 2 + r * x, r + 40 - r * y) for k, (x, y) in ring.items()}
     top, most, out = max((t[2] for t in ties), default=1), max(v[0] for v in nodes.values()) or 1, []
     for a, b, w, tip, cls in sorted(ties, key=lambda t: t[2]):
@@ -222,7 +222,7 @@ def graph(nodes, ties, label=""):
     for k, (size, tip, doc) in nodes.items():
         x, y = xy[k]
         q, side = 5 + 11 * sqrt(size / most), x - WIDTH / 2
-        name = cut(k, 170)
+        name = cut(k, 170 if abs(side) < 25 else WIDTH / 2 - abs(side) - q - 8)
         text = _t(x, y + (q + 15 if y > r + 40 else -q - 6), name, anchor="middle") if abs(side) < 25 else _t(x + (q + 5 if side > 0 else -q - 5), y + 4, name, anchor="start" if side > 0 else "end")
         out.append(_mark(tip, f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{q:.1f}" class="s1" fill="{FILL["s1"]}" stroke="{SURFACE}" stroke-width="2"/>' + text, doc))
     return _svg(2 * r + 84, out, label=label)
@@ -458,7 +458,7 @@ def _grammar(r):
 def _characters(r):
     rows, cut_ = _top(r["characters"], 20)
     names = [str(x) for x in r["facts"].get("unit_titles") or range(1, len(rows[0]["by_unit"]) + 1)]
-    yield "appearances", "სად ჩნდება პერსონაჟი", cut_ + "მუქი უჯრა მეტ ხსენებას ნიშნავს, ღია ნაცრისფერი არც ერთს. დათვლილია სახელები და წოდებები, ნაცვალსახელები არა.", "characters", heat(
+    yield "appearances", "სად ჩნდება პერსონაჟი", cut_ + "რაც უფრო მკვეთრია ლურჯი, მით მეტია ხსენება. ნაცრისფერ უჯრაში არც ერთი არ არის. დათვლილია სახელები და წოდებები, ნაცვალსახელები არა.", "characters", heat(
         [x["character"] for x in rows], names, [x["by_unit"] for x in rows], lambda i, j: f"{rows[i]['character']}, {names[j]}: {rows[i]['by_unit'][j]} ხსენება")
 
 

@@ -87,6 +87,6 @@ def show(conn, run_id: int, *, kinds=None, limit=50, offset=0, around=40) -> dic
         low, body = max(0, a - around), conn.execute("SELECT substr(body, %s, %s) FROM representation WHERE id=%s", (max(0, a - around) + 1, b - max(0, a - around) + around, layer[docs[s]][0])).fetchone()[0]
         left, right = " ".join(body[:a - low].split()), " ".join(body[b - low:].split())
         fits = full or len(body) <= most
-        out.append({"entry": e["entry"], "moved_to": e["moved_to"], "witness": s, "place": [a, b], "before": left if fits else None, "after": right if fits else None,
+        out.append({"entry": e["entry"], "moved_to": e["moved_to"], "witness": s, "witness_document": docs[s], "place": [a, b], "before": left if fits else None, "after": right if fits else None,
                     "readings": [{**x, "text": shown(x["text"], *min((layer[docs[w]][1:] for w in x["witnesses"]), key=lambda y: (y[0], y[1])))} for x in e["readings"]], "judgements": said.get(e["entry"], [])})
     return {"run": run_id, "witnesses": r["witnesses"], "facts": r["facts"], "total": len(rows), "entries": out}

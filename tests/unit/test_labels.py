@@ -31,3 +31,25 @@ def test_every_warning_written_in_the_program_has_a_translation():
             if labels.warning(s) == s:
                 missing.append(s)
     assert not missing
+
+
+def test_every_problem_of_a_file_is_told_in_georgian():
+    codes = set()
+    for f in Path("src/gtrdh").rglob("*.py"):
+        codes |= set(re.findall(r'(?:Problem|problem|note|_note)\(\s*"([a-z]+(?:-[a-z]+)+)"', f.read_text(encoding="utf-8")))
+    codes |= {"control-character", "replacement-character", "mixed-script-word", "no-text"}
+    assert len(codes) > 20 and not sorted(c for c in codes if c not in labels.PROBLEMS)
+
+
+def test_what_a_person_meets_in_the_interface_is_refused_in_georgian():
+    missing = []
+    for f in ("study", "places", "claims", "metadata", "importer", "characters/cast", "narrative/units", "themes/lists", "themes/links", "themes/topics", "editing/witnesses", "ingestion/api", "app/reader", "app/server", "reporting/build"):
+        for x in re.findall(r'(?:Refused|ImportRefused|ValueError)\(\s*(f?)"((?:[^"\\]|\\.)*)"', Path(f"src/gtrdh/{f}.py").read_text(encoding="utf-8")):
+            s = re.sub(r"\{(?:[^{}]|\{[^{}]*\})*\}", "7", x[1])
+            if s != "Mark 7: 7" and labels.refusal(s) == s:          # that one carries another message inside
+                missing.append(f"{f}: {s}")
+    assert not missing, "\n".join(missing)
+
+
+def test_a_message_inside_a_message_is_translated_too():
+    assert labels.refusal("Mark 3: An empty quotation names no place") == "3-ე ნიშანი: ციტატა ცარიელია."

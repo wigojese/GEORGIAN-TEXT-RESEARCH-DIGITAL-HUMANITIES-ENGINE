@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import secrets
 import sys
 from collections import Counter
 from dataclasses import asdict
@@ -418,6 +419,15 @@ def cmd_report(a):
     print("\n".join([f"Wrote {p}" for p in made] + ([f"This is a draft. Missing: {'; '.join(r.missing)}"] if r.draft else [])))
 
 
+def cmd_app(a):
+    if a.max_upload < 1:
+        raise Refused("The size limit is at least 1 MB")
+    from .app import server                           # the web libraries are needed only here
+    with db.connect() as c:
+        c.execute("SELECT 1 FROM document LIMIT 1")
+    server.serve(dsn=os.environ.get("GTRDH_DSN"), store=store(), by=a.by, port=a.port, own_copies=a.own_copies, max_upload=a.max_upload * 1_000_000, token=secrets.token_urlsafe(24))
+
+
 def cmd_guard(a):
     return guard.main(["--staged"] if a.staged else [])
 
@@ -522,6 +532,8 @@ def parser():
         ("review", "a person decides about a claim", (("claim",), {"type": int}), decision, note, by)))
     group("reading", cmd_reading, "check lemmas and forms by hand", (
         ("queue", "table of readings to check, frequent and doubtful first", doc, (("--each-place",), {"action": "store_true", "help": "one row for every place"}), (("--checked",), {"action": "store_true", "help": "also those already checked"})), ("apply", "store the checked table as a new set", doc, file, by, js)))
+    add("app", cmd_app, "the research interface in the browser, for this computer only", (("--port",), {"type": int, "default": 8017}), (("--own-copies",), {"action": "store_true", "help": "you hold these copies lawfully and read them on your own computer: show texts in full. Nothing more may leave the program"}),
+        (("--max-upload",), {"type": int, "default": 50, "help": "largest file in MB"}), by)
     m = s.add_parser("report", help="a report from stored runs and claims").add_subparsers(dest="action", required=True)
     m.add_parser("template", help="print an empty sheet").set_defaults(fn=cmd_report)
     q = m.add_parser("write", help="write the report; the ending of the name chooses the format: " + ", ".join(write.FORMATS))
