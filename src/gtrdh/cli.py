@@ -19,6 +19,7 @@ from .preprocessing import evaluate, profiles, tokenize
 from .runs import Refused
 from .store import FileStore, StoreError
 from .editing import apparatus, export, witnesses
+from .reporting import build, write
 from .themes import links, lists
 from .text import script_profile
 
@@ -403,8 +404,18 @@ def cmd_tei(a):
 
 def cmd_draw(a):
     with db.connect() as c:
-        drawing.write(c, a.run, a.out)
+        drawing.write(c, a.run, a.out, a.picture)
     print(f"Wrote {a.out}")
+
+
+def cmd_report(a):
+    if a.action == "template":
+        sys.stdout.write(build.TEMPLATE)
+        return
+    with db.connect() as c:
+        r = build.build(c, build.read(a.file), private=a.private)
+    made = write.write(r, a.out)
+    print("\n".join([f"Wrote {p}" for p in made] + ([f"This is a draft. Missing: {'; '.join(r.missing)}"] if r.draft else [])))
 
 
 def cmd_guard(a):
@@ -511,7 +522,14 @@ def parser():
         ("review", "a person decides about a claim", (("claim",), {"type": int}), decision, note, by)))
     group("reading", cmd_reading, "check lemmas and forms by hand", (
         ("queue", "table of readings to check, frequent and doubtful first", doc, (("--each-place",), {"action": "store_true", "help": "one row for every place"}), (("--checked",), {"action": "store_true", "help": "also those already checked"})), ("apply", "store the checked table as a new set", doc, file, by, js)))
-    add("draw", cmd_draw, "picture (SVG) of a 'narrative' or 'network' run", (("run",), {"type": int}), (("--out",), {"required": True, "type": Path}))
+    m = s.add_parser("report", help="a report from stored runs and claims").add_subparsers(dest="action", required=True)
+    m.add_parser("template", help="print an empty sheet").set_defaults(fn=cmd_report)
+    q = m.add_parser("write", help="write the report; the ending of the name chooses the format: " + ", ".join(write.FORMATS))
+    q.add_argument("file", type=Path)
+    q.add_argument("--out", required=True, type=Path)
+    q.add_argument("--private", action="store_true", help="for your own use, with numbers from texts whose rights record keeps them here")
+    q.set_defaults(fn=cmd_report)
+    add("draw", cmd_draw, "picture (SVG) of a finished analysis", (("run",), {"type": int}), (("--picture",), {"help": "which one, if the run has several"}), (("--out",), {"required": True, "type": Path}))
     add("provenance", cmd_provenance, "W3C PROV-JSON of a document", doc)
     add("verify", cmd_verify, "compare all files and texts with their fingerprints")
     add("guard", cmd_guard, "find private data and keys that git would publish", (("--staged",), {"action": "store_true"}))

@@ -5,7 +5,7 @@ from ..runs import Refused, recorded
 from ..texts import method
 from .reuse import folder
 
-KINDS = ("theme", "motif")
+KINDS = ("theme", "motif", "place")
 LIST = method("theme-list", "List of words for themes and motifs", "tested", "Which words are taken as traces of which theme or motif?", "words, beginnings of words, phrases", "the person who made the list knows the language of the period",
               "a word may mean something else in another century", "a theme without any of these words is not found; a word may stand there in another meaning")
 
@@ -19,12 +19,18 @@ def check(sheet: dict) -> list[dict]:
     out, seen = [], set()
     for e in entries:
         name = str(e.get("name") or "").strip()
-        if extra := set(e) - {"name", "kind", "words", "not", "meaning", "period", "source"}:
+        if extra := set(e) - {"name", "kind", "words", "not", "meaning", "period", "source", "at", "uncertainty"}:
             raise Refused(f"'{name}' has unknown fields: {', '.join(sorted(extra))}")
         if not name or name in seen:
             raise Refused(f"'{name}' stands twice in the list" if name else "An entry has no name")
         if e.get("kind", "theme") not in KINDS:
-            raise Refused(f"'{name}': kind is theme or motif")
+            raise Refused(f"'{name}': kind is theme, motif or place")
+        if "at" in e:
+            at = e["at"]
+            if e.get("kind") != "place" or not (isinstance(at, list) and len(at) == 2 and all(isinstance(v, (int, float)) for v in at) and -180 <= at[0] <= 180 and -90 <= at[1] <= 90):
+                raise Refused(f"'{name}': at is [longitude, latitude] of a place, in degrees")
+            if not e.get("source") or not e.get("uncertainty"):
+                raise Refused(f"'{name}': a position needs its source and how uncertain it is")
         if not e.get("words"):
             raise Refused(f"'{name}' has no words")
         for w in [*e["words"], *(e.get("not") or [])]:
@@ -86,8 +92,10 @@ name: ''
 guideline: ''        # how you chose the words, for which period, and what you leave out
 entries:
   - name: ''
-    kind: theme      # or motif
+    kind: theme      # or motif, or place
     words: []
     not: []          # words that begin the same way but mean something else
     meaning: ''
+# A place may have a position:   at: [44.72, 41.84]   (longitude, latitude), with source and uncertainty.
+# It is shown on a map and leaves as GeoJSON. The name of a place may mean another place in an old text.
 """

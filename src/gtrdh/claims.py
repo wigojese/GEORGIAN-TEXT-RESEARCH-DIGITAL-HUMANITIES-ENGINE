@@ -46,6 +46,12 @@ def bibliography() -> Path:
     return Path(os.environ.get("GTRDH_BIB") or Path(__file__).resolve().parents[2] / "docs/bibliography/gtr-dh.bib")
 
 
+def consulted(note: str) -> str:
+    """How far a source was read, from the note of its bibliography entry."""
+    words = re.search(r"Status: ([A-Z ]+)", note)
+    return {"READ IN PART": "part", "ABSTRACT READ": "abstract", "READ": "full"}.get(words[1].strip() if words else "", "metadata_only")
+
+
 def _publication(conn, key: str, bib) -> int:
     path = Path(bib or bibliography())
     entry = re.search(rf"^@\w+\{{{re.escape(key)},\n(.*?)^\}}", path.read_text(encoding="utf-8"), re.S | re.M) if path.exists() else None
@@ -53,8 +59,7 @@ def _publication(conn, key: str, bib) -> int:
         raise Refused(f"'{key}' is not in the bibliography {path.name}")
     get = lambda f: (re.search(rf"^\s*{f} = \{{+(.*?)\}}+,?$", entry[1], re.M) or [None, ""])[1]
     note = get("note")
-    words = re.search(r"Status: ([A-Z ]+)", note)
-    status = {"READ IN PART": "part", "ABSTRACT READ": "abstract", "READ": "full"}.get(words[1].strip() if words else "", "metadata_only")
+    status = consulted(note)
     if status == "metadata_only":
         raise Refused(f"'{key}' was not consulted, so it cannot support a claim. Read it first")
     return conn.execute("INSERT INTO publication (bib_key, csl, url, doi, consulted, locator_note) VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (bib_key) DO UPDATE SET consulted=excluded.consulted RETURNING id",

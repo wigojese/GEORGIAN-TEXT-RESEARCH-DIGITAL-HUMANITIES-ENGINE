@@ -49,7 +49,8 @@ def _themes(texts, p, seed) -> Output:
     for e in texts[0].wordlist:
         forms = Counter(o["form"] for o in places if o["entry"] == e["name"])
         d = lx.dispersion([c[e["name"]] for c in parts], sizes)
-        out.tables["entries"].append({"entry": e["name"], "kind": e["kind"], "count": total[e["name"]], "per_10k": lx.per_10k(total[e["name"]], n), "parts_with_it": d["range"], "dp_norm": d["dp_norm"], "different_forms": len(forms), "forms": dict(forms.most_common(12))})
+        out.tables["entries"].append({"entry": e["name"], "kind": e["kind"], "count": total[e["name"]], "per_10k": lx.per_10k(total[e["name"]], n), "parts_with_it": d["range"], "dp_norm": d["dp_norm"], "different_forms": len(forms), "forms": dict(forms.most_common(12)),
+                                      **({k: e[k] for k in ("at", "uncertainty", "source")} if e.get("at") else {})})
     # Together: stretches of all texts in a row. Chance slides one entry along the row, which keeps its clusters.
     sets, cast = [], []
     for t, os in zip(texts, found):

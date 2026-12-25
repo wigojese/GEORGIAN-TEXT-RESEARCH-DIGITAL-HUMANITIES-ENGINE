@@ -17,7 +17,8 @@ def test_words_beginnings_and_phrases_are_found_in_old_spelling_too():
 
 
 @pytest.mark.parametrize("change, message", [({"guideline": ""}, "guideline"), ({"entries": []}, "entries"), ({"entries": [{"name": "ა", "kind": "theme", "words": ["*"]}]}, "too short"),
-                                             ({"entries": [{"name": "ა", "kind": "mood", "words": ["აბგ"]}]}, "theme or motif"), ({"entries": [{"name": "ა", "kind": "theme", "words": ["აბგ"]}] * 2}, "twice")])
+                                             ({"entries": [{"name": "ა", "kind": "mood", "words": ["აბგ"]}]}, "motif or place"),
+                                             ({"entries": [{"name": "ა", "kind": "theme", "words": ["აბგ"], "at": [44.7, 41.8]}]}, "longitude"), ({"entries": [{"name": "ა", "kind": "place", "words": ["აბგ"], "at": [44.7, 41.8]}]}, "uncertain"), ({"entries": [{"name": "ა", "kind": "theme", "words": ["აბგ"]}] * 2}, "twice")])
 def test_a_list_says_what_it_means(change, message):
     with pytest.raises(Refused, match=message):
         lists.check({**SHEET, **change})
