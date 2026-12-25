@@ -1,6 +1,6 @@
 # Known limitations
 
-State of version 0.9.0. The figures behind these lines are in [scientific-validation.md](methodology/scientific-validation.md) and the pages named there.
+State of version 0.10.0. The figures behind these lines are in [scientific-validation.md](methodology/scientific-validation.md) and the pages named there.
 
 ## The weightiest
 
@@ -35,7 +35,7 @@ State of version 0.9.0. The figures behind these lines are in [scientific-valida
 
 | Feature | Why not now | What is missing | Instead | Deferred? |
 |---|---|---|---|---|
-| Metre, feet, stress, enjambment | schools of Georgian verse study disagree; stress is not written | verses marked by a specialist | references in the skill, reading by a person | yes, a good next step |
+| Feet, stress, enjambment, metres other than shairi | high and low shairi are called by word borders ([verse](methodology/verse.md), experimental); beyond that schools disagree and stress is not written | verses marked by a specialist | references in the skill, reading by a person | yes, a good next step |
 | Full syntax of old texts | parsers trained on modern texts reach 27-37% | a larger corrected treebank, a graphics card | parts of speech as drafts | yes |
 | Search by meaning, comparison across languages | tested, too weak | a model that knows older Georgian; aligned translations | shared wording, links by hand | yes |
 | Change of meaning over time | too little dated text for each century | a dated, licensed corpus of some million words | concordance and neighbours by period | yes |

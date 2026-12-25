@@ -3,6 +3,7 @@ import json
 import pytest
 
 from gtrdh.cli import main
+from tests.integration.test_study import add, nonce  # noqa: F401  (add is a fixture)
 
 
 def run(capsys, *args):
@@ -183,3 +184,28 @@ def test_reading_a_story_from_the_command_line(capsys, dsn, tmp_path, monkeypatc
     k = json.loads(out)["claim"]
     assert run(capsys, "claim", "review", k, "rejected", "--note", "არა")[0] == 0 and "rejected" in run(capsys, "claim", "list", "--document", doc)[1] and "ნინო გიორგის დაა" in run(capsys, "claim", "show", k)[1]
     assert run(capsys, "reading", "queue", doc)[0] == 2                       # no readings yet
+
+
+def test_a_story_sheet_can_be_printed_for_both_kinds(capsys):
+    from gtrdh.stories import build
+    for kind in build.KINDS:
+        code, out, _ = run(capsys, "story", "template", kind)
+        assert code == 0 and f"kind: {kind}" in out
+
+
+@pytest.mark.db
+def test_a_story_is_written_and_never_over_an_old_file(capsys, dsn, tmp_path, monkeypatch, conn, add):  # noqa: F811
+    import yaml
+
+    from gtrdh import study
+    from tests.unit.test_verse import HIGH, LOW
+    monkeypatch.setenv("GTRDH_DSN", dsn)
+    d = add("\n\n".join("\n".join(s) for s in ([*LOW[:3], f"მისგან {nonce()} ხელმწიფე"], HIGH)))
+    n = study.analyse(conn, "verse", documents=[d], by="T").run_id
+    conn.commit()
+    sheet, page = tmp_path / "s.yaml", tmp_path / "s.html"
+    sheet.write_text(yaml.safe_dump({"kind": "verse", "document": d, "runs": {"verse": n}, "title": "ცდა", "lead": "{stanzas}", "steps": []}, allow_unicode=True), encoding="utf-8")
+    assert run(capsys, "story", "write", sheet, "--out", page)[0] == 2 and not page.exists()          # closed text
+    assert run(capsys, "story", "write", sheet, "--out", page, "--private")[0] == 0
+    first = page.read_bytes()
+    assert first.startswith(b"<!DOCTYPE html>") and run(capsys, "story", "write", sheet, "--out", page, "--private")[0] == 2 and page.read_bytes() == first

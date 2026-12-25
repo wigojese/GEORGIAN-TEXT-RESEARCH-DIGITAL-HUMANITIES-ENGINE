@@ -380,6 +380,22 @@ def _phrases(r):
     yield "phrases", "განმეორებული ფრაზები", cut_ + "სვეტი ფრაზის ხმარებათა რაოდენობაა.", "phrases", bars([(x["phrase"], x["count"], f"{x['phrase']}: {x['count']}-ჯერ", None, None) for x in rows], left=300)
 
 
+VERSE = {"high": ("მაღალი შაირი", "s1"), "low": ("დაბალი შაირი", "s2"), "mixed": ("შერეული", "s3"), "other": ("სხვა", "s0")}
+
+
+def _verse(r):
+    rows, per = r["stanzas"], 60
+    w = WIDTH / per
+    cells = "".join(f'<rect class="{VERSE[x["kind"]][1]}" x="{_n(i % per * w)}" y="{26 + i // per * 15}" width="{_n(w - 1.5)}" height="12" fill="{FILL[VERSE[x["kind"]][1]]}" data-doc="{x["document"]}" data-at="{x["start"]}" data-tip="{escape(f"სტროფი {x['number']}: {VERSE[x['kind']][0]}, რითმა {x['rhyme'] or 'ვერ მოიძებნა'}")}"/>' for i, x in enumerate(rows))
+    key, at = "", 0
+    for k in dict.fromkeys(x["kind"] for x in rows):
+        name, c = VERSE[k]
+        key += f'<rect class="{c}" x="{at}" y="3" width="12" height="12" fill="{FILL[c]}"/><text x="{at + 18}" y="14" fill="{INK}">{name}</text>'
+        at += 40 + int(_wide(name))
+    h = 30 + ceil(len(rows) / per) * 15
+    yield "stanzas", "სტროფები რიგის მიხედვით", "ყოველი უჯრა ერთი სტროფია, ტექსტის რიგით, მარცხნიდან მარჯვნივ. ფერი აჩვენებს, სად მთავრდება სიტყვები სტრიქონის ნახევარში: მეოთხე მარცვლის შემდეგ თუ მესამის ან მეხუთის.", "stanzas", _svg(h, [key, cells], label="სტროფები რიგის მიხედვით")
+
+
 def _collocates(r):
     rows, cut_ = _top(sorted(r["collocates"], key=lambda x: -x["log_dice"]), 25)
     yield "collocates", f"„{r['facts'].get('word', '')}“ და მისი მეზობლები", cut_ + "logDice აჩვენებს, რამდენად ხშირად დგას ორი სიტყვა ერთად მათი საერთო სიხშირის ფონზე. უმაღლესი შესაძლო მნიშვნელობა 14-ია.", "collocates", bars(
@@ -534,7 +550,7 @@ def _collation(r):
         yield "along", "სად განსხვავდებიან", "თითო ხაზი ერთი განსხვავებაა მოწმის ტექსტში. ნაცრისფერი მხოლოდ მართლწერაა, ფერადი ფორმის, სიტყვის ან რიგის სხვაობა.", "entries", strips([(w, r["lengths"].get(ps[0][2]) or max(p[0] for p in ps) * 1.02, sorted(ps)) for w, ps in sorted(by.items())], left=60)
 
 
-DRAW = {"words": (_words, "words"), "word": (_word, "by_text"), "lexis": (_lexis, "texts"), "phrases": (_phrases, "phrases"), "collocates": (_collocates, "collocates"), "keywords": (_keywords, "keywords"), "style": (_style, "texts"), "authorship": (_authorship, "scores"), "rolling": (_rolling, "windows"), "speech": (_speech, "verbs"),
+DRAW = {"words": (_words, "words"), "word": (_word, "by_text"), "lexis": (_lexis, "texts"), "phrases": (_phrases, "phrases"), "verse": (_verse, "stanzas"), "collocates": (_collocates, "collocates"), "keywords": (_keywords, "keywords"), "style": (_style, "texts"), "authorship": (_authorship, "scores"), "rolling": (_rolling, "windows"), "speech": (_speech, "verbs"),
         "narrative": (_narrative, "units"), "divisions": (_divisions, None), "grammar": (_grammar, "grammar"), "characters": (_characters, "characters"), "network": (_network, "characters"), "themes": (_themes, "entries"), "topics": (_topics, "topics"), "reuse": (_reuse, "texts"), "likeness": (_likeness, "texts"), "collation": (_collation, "entries")}
 
 

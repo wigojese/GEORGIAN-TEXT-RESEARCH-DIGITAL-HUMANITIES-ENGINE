@@ -59,7 +59,7 @@ Your own reading of a passage is E, however sure it feels. It becomes F when a p
 
 ## What the program can do today
 
-Version 0.9.0 imports texts, divides them into words and sentences, adds readings, counts, compares, and helps a reader to mark structure and characters. Every analysis is stored as a run and can be repeated. Set the person's name once: `export GTRDH_BY="Name"`.
+Version 0.10.0 imports texts, divides them into words and sentences, adds readings, counts, compares, and helps a reader to mark structure and characters. Every analysis is stored as a run and can be repeated. Set the person's name once: `export GTRDH_BY="Name"`.
 
 | Command | Use |
 |---|---|
@@ -90,6 +90,7 @@ Version 0.9.0 imports texts, divides them into words and sentences, adds reading
 
 | Method | Answers | Label |
 |---|---|---|
+| `verse` | syllables, high or low shairi by word borders, rhyme, stanza by stanza | experimental |
 | `words`, `word`, `lexis`, `phrases`, `collocates` | how often, where, how evenly, with what | tested |
 | `keywords` | what sets a labelled group of texts apart | tested |
 | `style` | which texts are alike; distances, tree, stable groups | tested on prose of 1880 to 1930 |
@@ -114,7 +115,9 @@ A mark, relation or claim that you propose is kind E. Put `ai: {model: ..., prov
 
 A topic is not a theme and a shared passage is not a borrowing: name the first and give the second a direction only with a person's reason.
 
-Not there yet: verse module, search by meaning (tested, too weak), pronoun resolution, and recognition of narrators, levels or time order. Do not name or imitate commands for them. For a small count outside the program you may write a short script; show it, and label the result "ad hoc, not a validated module". A close reading with exact places is often the better offer.
+`gtrdh story template verse` (poems in shairi) or `voices` (prose) prints a sheet for a visual story, a page to scroll through; `gtrdh story write FILE --out PAGE.html` draws it. Write numbers as `{names}` so that they come from the runs. Write only what the numbers show.
+
+Not there yet: feet and stress in verse, search by meaning (tested, too weak), pronoun resolution, and recognition of narrators, levels or time order. Do not name or imitate commands for them. For a small count outside the program you may write a short script; show it, and label the result "ad hoc, not a validated module". A close reading with exact places is often the better offer.
 
 ## References
 

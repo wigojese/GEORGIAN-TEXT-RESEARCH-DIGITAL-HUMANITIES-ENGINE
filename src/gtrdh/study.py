@@ -15,6 +15,7 @@ from psycopg.types.json import Jsonb
 from .analysis import lexical as lx
 from .analysis import stats
 from .analysis import stylometry as st
+from .analysis import verse
 from .characters import analyses as characters
 from .editing import analyses as editing
 from .editing import witnesses
@@ -443,6 +444,30 @@ def _phrases(texts, p, seed) -> Output:
     return out
 
 
+def _verse(texts, p, seed) -> Output:
+    rows, lines, poem = [], Counter(), []
+    for t in texts:
+        for i, places in enumerate(verse.stanzas(t.body), 1):
+            s = [t.body[a:b] for a, b in places]
+            poem.append(s)
+            count = [verse.halves(x)[0] for x in s]
+            lines.update(count)
+            ending, n = verse.rhyme(s)
+            rows.append({"document": t.document, "number": i, "start": places[0][0], "end": places[-1][1], "syllables": count, "kind": verse.kind(s), "rhyme": ending, "rhyme_syllables": n})
+    if not rows:
+        raise Refused("No stanzas were found: the text has no blocks of two or more lines")
+    kinds, rhymes = Counter(r["kind"] for r in rows), Counter(r["rhyme"] for r in rows if r["rhyme"])
+    sixteen = lines[16] / lines.total()
+    out = Output({"stanzas": rows,
+                  "kinds": [{"kind": k, "stanzas": n, "share": n / len(rows), "rhyme_syllables": dict(sorted(Counter(r["rhyme_syllables"] for r in rows if r["kind"] == k).items()))} for k, n in kinds.most_common()],
+                  "rhymes": [{"rhyme": k, "stanzas": n} for k, n in rhymes.most_common(200)]},
+                 {"stanzas": len(rows), "lines": lines.total(), "share_of_16": sixteen, "different_rhymes": len(rhymes), **verse.agreement(poem, seed=seed)},
+                 ["Syllables, word borders and letters are counted. Stress and feet inside a word are not written and not guessed"])
+    if sixteen < 0.5:
+        out.warnings.append("Most lines do not have 16 syllables, so high and low shairi say nothing here")
+    return out
+
+
 def _collocates(texts, p, seed) -> Output:
     if not p["word"]:
         raise Refused("Say which word: --set word=...")
@@ -679,6 +704,8 @@ ANALYSES = {a.method.code: a for a in (
                 "the texts are divided into words and sentences alike", "length, genre, the editor's punctuation", "sentence length in old texts measures the editor's punctuation"), _lexis, {"window": 500, "division": 0}),
     Analysis(_m("phrases", "Repeated phrases", "tested", "Which word sequences return?", "sequences inside one sentence and their count", "exact repetition matters", "formulas of the genre", "changed or interrupted repetition is not found"),
              _phrases, {"unit": "form", "shortest": 3, "longest": 8, "min_count": 2, "division": 0}),
+    Analysis(_m("verse", "Syllables, shairi and rhyme", "experimental", "How are the stanzas built?", "syllables of a line, word borders after the 3rd, 4th and 5th syllable of each half, letters that end all lines",
+                "one vowel letter is one syllable; lines and stanzas stand as in the edition", "the editor's lines, hyphens and spelling", "made for shairi of 16 syllables; stress is not written; rhyme by letters misses near rhymes"), _verse, {}, needs=("body",)),
     Analysis(_m("collocates", "Words that go together", "tested", "Which words stand near this word more often than expected?", "joint count, expected count, logDice, mutual information, log-likelihood",
                 "words near each other within a sentence are related", "topic, repeated formulas", "log-likelihood treats words as independent and is shown for orientation only"), _collocates,
              {"word": "", "unit": "form", "any_spelling": False, "span": 5, "min_count": 3, "division": 0}),

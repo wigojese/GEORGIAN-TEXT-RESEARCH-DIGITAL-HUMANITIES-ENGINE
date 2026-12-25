@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0 (2026-12-25)
+
+- Visual stories: `gtrdh story` draws a page to scroll through from stored runs of one work. Two kinds, `verse` for poems in shairi and `voices` for prose. Numbers in the text come from the runs; a number that no run gives is refused.
+- Method `verse` (experimental): syllables, high and low shairi by word borders, rhyme, comparison with chance.
+
 ## 0.9.0 (2026-12-25)
 
 For trial use. It is not 1.0, because no specialist has checked a sample and nobody but its makers has used it.

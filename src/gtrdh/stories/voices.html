@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ka"><head><meta charset="utf-8">
+<title>[[TITLE]]</title>
+<meta name="claude:search" content="ქართული პროზის ვიზუალური ისტორია: სადაც პერსონაჟები ლაპარაკობენ, იქ მთა იზრდება, სადაც დუმან, ვაკეა. გვერდი ჩამოსასქროლია, ბოლოს ტექსტის ნებისმიერი ადგილის გახსნა შეიძლება. Scrollytelling data essay about a Georgian prose work.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>[[FONTS]]
+:root{color-scheme:light dark;--g:light-dark(#ff8570,#10143a);--ink:light-dark(#171c4d,#ffe3da);--hill:light-dark(#1f2768,#ff8570);--far:light-dark(#b4497a,#5a3170);--snow:light-dark(#fff,#fff);--c0:light-dark(#fff,#fff);--c1:light-dark(#1f2768,#8fb8ff);--c2:light-dark(#8c1d3f,#ffc93d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--g);color:var(--ink);font:17px/1.6 "Story Sans","Noto Sans Georgian",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Story Serif","Noto Serif Georgian",serif;font-weight:900;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,7vw,84px)}h2{font-size:clamp(23px,2.6vw,33px)}
+p{margin:12px 0 0;max-width:38em}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+:focus-visible{outline:3px solid var(--snow);outline-offset:-3px}
+.hero{height:min(100svh,900px);display:flex;flex-direction:column}
+.hero div{padding:clamp(28px,6vh,70px) max(5vw,16px) 0}
+.hero canvas{flex:1;min-height:0;height:auto}
+.wide{padding:clamp(48px,8vw,100px) max(5vw,16px)}
+.scrolly{position:relative;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:4vw;padding-left:max(5vw,16px)}
+.stage{position:sticky;top:0;height:100svh;grid-column:2;grid-row:1}
+.steps{grid-column:1;grid-row:1}
+.step{min-height:100svh;display:flex;align-items:center}
+.map{height:min(60svh,480px);margin:22px calc(-1*max(5vw,16px)) 0;cursor:crosshair}
+#one{min-height:7em;margin-top:18px}#one b{font-family:"Story Serif",serif;font-size:clamp(20px,2.4vw,28px);line-height:1.3;display:block}
+footer{background:var(--hill);color:var(--g);font-size:15px}footer h2{font-size:23px}
+@media(max-width:860px){.scrolly{display:block;padding:0}.stage{height:56svh;background:var(--g);z-index:2}.step{min-height:78svh;align-items:flex-start;padding:22px 16px 0}.step:last-child{min-height:50svh}}
+</style></head><body>
+<header class="hero"><div><h1>[[TITLE]]</h1><p>[[LEAD]]</p></div><canvas id="top" role="img" aria-label="ტექსტი მარცხნიდან მარჯვნივ. მთის სიმაღლე პერსონაჟების მეტყველების წილია"></canvas></header>
+<main>
+<section class="scrolly"><div class="stage"><canvas id="stage" role="img" aria-label="მეტყველების მთა, რომელიც ტექსტის მიხედვით იცვლება"></canvas></div><div class="steps">[[STEPS]]</div></section>
+<section class="wide" id="explore"><h2>გაიარეთ ტექსტი</h2><p>გადაატარეთ ან დააჭირეთ მთას და ნახავთ, რომელი აბზაცი დგას იმ ადგილას. კლავიატურით: ისრები.</p><div class="map"><canvas id="map" tabindex="0" role="application" aria-label="ტექსტის რუკა. ისრებით გადადით აბზაციდან აბზაცზე" aria-describedby="one"></canvas></div><div id="one" aria-live="polite"></div></section>
+</main>
+<footer class="wide"><h2>როგორ დაითვალა</h2><p>ნაწარმოები: [[WORK]]. მთის სიმაღლე აჩვენებს, რა წილი უჭირავს პირდაპირ მეტყველებას ამ ადგილის გარშემო 80 სიტყვაში. მეტყველებას პროგრამა ბრჭყალებითა და ტირეებით ცნობს. სახელი მხოლოდ მაშინ ითვლება, როცა ტექსტში წერია, ნაცვალსახელი არა.</p><p>[[LIMITS]]</p><p>ანალიზები: [[RUNS]]. [[PRIVATE]]</p></footer>
+<script type="application/json" id="data">[[DATA]]</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),N=D.words,$=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches
+const css=v=>{const e=document.createElement('i');e.style.color=`var(--${v})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c}
+let C={};const colours=()=>{for(const k of['g','ink','hill','far','snow','c0','c1','c2'])C[k]=css(k)};colours()
+const spoken=new Float32Array(N+1);for(const[a,b]of D.speech)for(let i=a;i<b;i++)spoken[i]=1
+const near=r=>{const sum=new Float64Array(N+1);for(let i=0;i<N;i++)sum[i+1]=sum[i]+spoken[i];return i=>{const a=Math.max(0,i-r),b=Math.min(N,i+r);return b>a?(sum[b]-sum[a])/(b-a):0}}
+const ridge=near(40),far=near(160)
+const long=Math.max(...D.sentences.map(s=>s[1])),nf=x=>String(Math.round(x*10)/10).replace('.',',')
+const chapterAt=i=>D.chapters.findIndex(c=>i>=c.from&&i<c.to)
+// a view: the stretch of words in sight, and how strongly each layer shows
+const full={a:0,b:N,hill:1,names:0,words:0,sentences:0,focus:-1}
+function sight(st){const[k,n]=st.scene.split(':');if(k=='chapter'){const c=D.chapters[n-1],m=(c.to-c.from)*.12;return{...full,a:c.from-m,b:c.to+m,focus:n-1,words:D.entries.length?1:0}}
+  return{...full,[k]:1,hill:k=='all'?1:.9}}
+function board(cv,first,over){const g=cv.getContext('2d');let W=0,H=0,now=first(),raf=0,st=null
+  const X=i=>(i-now.a)/(now.b-now.a)*W
+  const range=(f,top,ground,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(-2,ground);for(let x=-2;x<=W+2;x+=2){const i=Math.round(now.a+x/W*(now.b-now.a));g.lineTo(x,ground-(i<0||i>N?0:f(i))*top)}g.lineTo(W+2,ground);g.fill()}
+  const rows=(items,names,strength,ground,colour)=>{if(strength<.02)return;const small=W<620,h=(H-ground-14)/names.length
+    names.forEach((n,k)=>{const y=ground+14+k*h;g.globalAlpha=strength;g.fillStyle=C.ink;g.font=`700 ${small?14:17}px "Story Sans",sans-serif`;g.textAlign='left';g.fillText(`${n}`,16,y+15);g.globalAlpha=strength*.25;g.fillRect(0,y+h*.62,W,1.5)
+      g.globalAlpha=strength;g.fillStyle=C[colour(k)];for(const[i,m]of items)if(m==k){const x=X(i);g.beginPath();g.arc(x,y+h*.62,small?4:6,0,7);g.fill()}})}
+  const paint=()=>{g.clearRect(0,0,W,H);const small=W<620,ground=H*(over?.92:cv.id=='top'?.93:.6),top=ground*(cv.id=='top'?.92:.8)
+    g.globalAlpha=.75*now.hill;range(far,top*1.06,ground,C.far);g.globalAlpha=now.hill;range(ridge,top,ground,C.hill)
+    g.globalAlpha=1;g.fillStyle=C.ink;g.fillRect(0,ground,W,2.5)
+    // snow lies where at least three words in four are spoken
+    g.globalAlpha=now.hill;g.fillStyle=C.snow;for(let x=0;x<W;x+=2){const s=ridge(Math.round(now.a+x/W*(now.b-now.a)));if(s>.75){const y=ground-s*top;g.fillRect(x,y,2.2,(s-.72)*top*(.8+.5*Math.sin(x*.35)*Math.sin(x*.11)))}}
+    g.font=`700 ${small?13:16}px "Story Sans",sans-serif`;g.textAlign='center'
+    D.chapters.forEach((c,k)=>{const a=X(c.from),b=X(c.to);g.globalAlpha=now.focus<0||now.focus==k?1:.35;g.fillStyle=C.ink;if(k)g.fillRect(a,ground-(cv.id=='top'?0:8),2,cv.id=='top'?H:14);const x=(Math.max(0,a)+Math.min(W,b))/2;if(b-a>18&&b>10&&a<W-10&&(now.names+now.words+now.sentences<.3||cv.id!='stage'))g.fillText(c.title,x,ground+(cv.id=='stage'?26:H*.055+6))})
+    if(cv.id=='stage'){const s=st||{}
+      const show=(all,k)=>s.show?.length?s.show.filter(n=>all.includes(n)):all
+      if(D.names.length){const n=show(D.names).slice(0,5);rows(D.mentions.map(([i,m])=>[i,n.indexOf(D.names[m])]),n,now.names,ground,k=>'c'+k%3)}
+      if(D.entries.length){const n=show(D.entries).slice(0,4);rows(D.marks.map(([i,m])=>[i,n.indexOf(D.entries[m])]),n,now.words,ground,k=>k?'c0':'c1')}
+      if(now.sentences>.02){const h=(H-ground-20)/long;g.fillStyle=C.snow;for(const[i,n]of D.sentences){g.globalAlpha=now.sentences;const x=X(i);g.fillRect(x,ground+4,Math.max(1,n/(now.b-now.a)*W-.6),n*h)}}}
+    if(over)over(g,X,ground,top,H);g.globalAlpha=1}
+  const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);paint()}
+  const go=(v,s)=>{const from={...now},t0=performance.now();st=s;cancelAnimationFrame(raf);if(calm){now=v;paint();return}
+    const tick=t=>{const u=Math.min(1,(t-t0)/1100),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;now={...v};for(const k of['a','b','hill','names','words','sentences'])now[k]=from[k]+(v[k]-from[k])*e;paint();if(u<1)raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+  new ResizeObserver(size).observe(cv);return{go,paint,word:x=>Math.round(now.a+x/W*(now.b-now.a))}}
+const boards=[board($('top'),()=>full)]
+const steps=[...document.querySelectorAll('.step')],stage=board($('stage'),()=>D.steps.length?sight(D.steps[0]):full);boards.push(stage)
+let shown=-1;const follow=()=>{const y=innerHeight*(innerWidth>860?.55:.72);let k=0;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<y)k=i});if(steps.length&&k!=shown){shown=k;stage.go(sight(D.steps[k]),D.steps[k])}}
+addEventListener('scroll',follow,{passive:true});follow()
+let pick=0
+const map=board($('map'),()=>full,(g,X,ground,top)=>{const[a,b]=D.paragraphs[pick]||[0,0],x=X((a+b)/2);g.globalAlpha=1;g.fillStyle=C.snow;g.fillRect(X(a),ground,Math.max(4,X(b)-X(a)),8);g.fillRect(x-1,12,2,ground-12);g.beginPath();g.arc(x,12,7,0,7);g.fill()});boards.push(map)
+const open=i=>{pick=Math.max(0,Math.min(D.paragraphs.length-1,i));const[a,b,s]=D.paragraphs[pick]||[0,0,''],o=$('one'),add=(t,x)=>{const e=document.createElement(t);e.textContent=x;o.append(e)};o.replaceChildren()
+  let k=0;for(let j=a;j<b;j++)k+=spoken[j];const c=D.chapters[chapterAt(a)];add('b',s+(s.length>88?'…':''));add('div',`${c?`თავი ${c.title}. `:''}${b-a} სიტყვა, აქედან ${k} წარმოთქმული.`);map.paint()}
+const find=e=>{const i=map.word(e.clientX-$('map').getBoundingClientRect().left);let k=D.paragraphs.findIndex(p=>i<p[1]);open(k<0?D.paragraphs.length-1:k)}
+$('map').onclick=find;$('map').onpointermove=e=>{if(e.pointerType=='mouse')find(e)};$('map').onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1,ArrowUp:-10,ArrowDown:10}[e.key];if(k){e.preventDefault();open(pick+k)}}
+open(Math.min(3,D.paragraphs.length-1))
+const repaint=()=>{colours();boards.forEach(b=>b.paint())}
+new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',repaint);document.fonts?.ready.then(repaint)
+}</script></body></html>

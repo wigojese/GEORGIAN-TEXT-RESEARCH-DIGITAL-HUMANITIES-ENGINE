@@ -242,3 +242,18 @@ def test_layers_can_be_compared(conn, add):
     assert r["changes"][0] == {"rule": "mkhedruli", "original": "ႣႠ", "normalized": "და", "original_place": [0, 2], "place": [0, 2]} and r["total"] == 1
     hidden = preprocess.compare_layers(conn, add("ႣႠ " + nonce(), period="old", normalize="historical-letters", snippet_chars=0))
     assert hidden["changes"][0]["original"] is None
+
+
+def test_verse_is_measured_stanza_by_stanza_and_prose_is_refused(conn, add):
+    from tests.unit.test_verse import HIGH, LOW
+    body = "\n\n".join(f"{i + 1}\n" + "\n".join(HIGH if i % 3 else LOW) for i in range(9)) + "\n\n" + nonce()
+    d = add(body, title="ლექსი")
+    r = study.analyse(conn, "verse", documents=[d], by="T")
+    first, second = r.tables["stanzas"][:2]
+    assert (first["kind"], first["rhyme"], first["syllables"]) == ("low", "ერითა", [16, 16, 16, 16]) and second["kind"] == "high"
+    assert body[first["start"]:].startswith(LOW[0]) and first["number"] == 1
+    assert r.facts["stanzas"] == 9 and r.facts["one_kind"] == 1.0 and r.facts["by_chance"] < 0.5
+    assert {x["kind"]: x["stanzas"] for x in r.tables["kinds"]} == {"high": 6, "low": 3}
+    assert r.tables["rhymes"][0]["rhyme"] == "ილი" and r.tables["rhymes"][0]["stanzas"] == 6
+    with pytest.raises(Refused, match="No stanzas"):
+        study.analyse(conn, "verse", documents=[add("ერთი აბზაცი პროზისა. " + nonce())], by="T")

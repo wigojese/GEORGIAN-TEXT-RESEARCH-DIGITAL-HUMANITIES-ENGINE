@@ -21,6 +21,7 @@ from .runs import Refused
 from .store import FileStore, StoreError
 from .editing import apparatus, export, witnesses
 from .reporting import build, write
+from .stories import build as story
 from .themes import links, lists
 from .text import script_profile
 
@@ -419,6 +420,17 @@ def cmd_report(a):
     print("\n".join([f"Wrote {p}" for p in made] + ([f"This is a draft. Missing: {'; '.join(r.missing)}"] if r.draft else [])))
 
 
+def cmd_story(a):
+    if a.action == "template":
+        sys.stdout.write(story.TEMPLATES[a.kind])
+        return
+    with db.connect() as c:
+        page = story.write(c, story.read(a.file), private=a.private)
+    with open(a.out, "x", encoding="utf-8") as f:
+        f.write(page)
+    print(f"Wrote {a.out}. It opens in any browser and loads nothing from outside")
+
+
 def cmd_delete(a):
     with db.connect() as c:
         p = deletion.plan(c, a.document)
@@ -555,6 +567,15 @@ def parser():
     q.add_argument("--out", required=True, type=Path)
     q.add_argument("--private", action="store_true", help="for your own use, with numbers from texts whose rights record keeps them here")
     q.set_defaults(fn=cmd_report)
+    m = s.add_parser("story", help="a visual story of one work, a page to scroll through").add_subparsers(dest="action", required=True)
+    q = m.add_parser("template", help="print an empty sheet: verse for poems in shairi, voices for prose")
+    q.add_argument("kind", choices=list(story.KINDS))
+    q.set_defaults(fn=cmd_story)
+    q = m.add_parser("write", help="write the page from stored runs")
+    q.add_argument("file", type=Path)
+    q.add_argument("--out", required=True, type=Path)
+    q.add_argument("--private", action="store_true", help="for your own use, from a text whose rights record keeps its numbers here")
+    q.set_defaults(fn=cmd_story)
     add("draw", cmd_draw, "picture (SVG) of a finished analysis", (("run",), {"type": int}), (("--picture",), {"help": "which one, if the run has several"}), (("--out",), {"required": True, "type": Path}))
     add("provenance", cmd_provenance, "W3C PROV-JSON of a document", doc)
     add("verify", cmd_verify, "compare all files and texts with their fingerprints")

@@ -197,3 +197,9 @@ Topics moved by 1.6e-15 with another number of computing threads. A repeat is ca
 
 ## 63. The version is 0.9, not 1.0
 All planned phases are built, tested and measured. 1.0 waits for two things that the authors of a program cannot do themselves: an independent reader's check, and use by researchers on their own computers.
+
+## 64. Shairi is called by word borders, not by stress
+Stress is not written, and schools place it differently. Word borders are in the text. The label stays "experimental" until a specialist has marked stanzas to compare with.
+
+## 65. A visual story is one file with templates by kind of work
+Each kind of page is drawn by hand for one property (rhythm of a poem, voices of a prose work), because a general chart page would say little about a work. The sheet holds the words of a person, the runs give the numbers. Fonts are inside the file, so the page needs no network and tells no server who reads it. Alternative: a chart library with a general page, rejected for weight and sameness.
