@@ -148,7 +148,7 @@ def _network(texts, p, seed) -> Output:
     if len(ranks) < 2:
         out.warnings.append("Only one definition of 'together' was used. Try a second: the picture may depend on it")
     if any(g["random_at_least"] is not None and g["random_at_least"] > 0.05 for g in out.tables["groups"]):
-        out.warnings.append("The groups are no clearer than in random networks of the same shape: do not interpret them")
+        out.warnings.append("The groups are no clearer than when everybody's places are slid along the text at random: do not interpret them")
     return out
 
 

@@ -52,20 +52,23 @@ def measures(units: list[set], resamples=200, seed=0) -> dict:
 
 
 def groups(units: list[set], seed=0, random_networks=200) -> dict:
-    """Groups of the network, beside the modularity that networks with the same number of ties per person reach by chance."""
+    """Groups of the network, beside the modularity reached when everybody's places are slid along the text at random."""
     g = graph(units)
     if g.number_of_edges() < 3:
         return {"groups": [], "modularity": None, "random_mean": None, "random_at_least": None}
-    found = nx.community.greedy_modularity_communities(g, weight="weight")
-    q, rng, chance = nx.community.modularity(g, found, weight="weight"), np.random.default_rng(seed), []
-    weights = [d for *_, d in g.edges(data="weight")]
+
+    def split(net):
+        found = nx.community.greedy_modularity_communities(net, weight="weight")
+        return found, nx.community.modularity(net, found, weight="weight")
+    found, q = split(g)
+    rng, chance, n = np.random.default_rng(seed), [], len(units)
+    where = {x: [i for i, u in enumerate(units) if x in u] for x in g}
     for _ in range(random_networks):
-        h = nx.Graph(g.edges())
-        try:
-            nx.double_edge_swap(h, 2 * h.number_of_edges(), 100 * h.number_of_edges(), seed=int(rng.integers(2 ** 31)))
-        except nx.NetworkXException:                   # too few ties to change partners: only the weights move
-            pass
-        for (a, b), w in zip(list(h.edges()), rng.permutation(weights)):
-            h[a][b]["weight"] = int(w)
-        chance.append(nx.community.modularity(h, nx.community.greedy_modularity_communities(h, weight="weight"), weight="weight"))
-    return {"groups": [sorted(c) for c in found], "modularity": q, "random_mean": float(np.mean(chance)), "random_at_least": float(np.mean(np.array(chance) >= q))}
+        slid: list[set] = [set() for _ in units]
+        for x, places in where.items():
+            by = int(rng.integers(n))
+            for i in places:
+                slid[(i + by) % n].add(x)
+        h = graph(slid)
+        chance.append(split(h)[1] if h.number_of_edges() else 0.0)
+    return {"groups": [sorted(c) for c in found], "modularity": q, "random_mean": float(np.mean(chance)), "random_at_least": float(np.mean(np.array(chance) >= q - 1e-12))}

@@ -34,3 +34,11 @@ def test_groups_are_shown_next_to_a_random_network():
 
 def test_nobody_together_is_an_answer():
     assert nw.pairs([{"ა"}, {"ბ"}]) == [] and nw.measures([{"ა"}, {"ბ"}], resamples=5, seed=1)["characters"][0]["degree"] == 0
+
+
+def test_circles_around_one_main_person_are_compared_fairly():
+    """A hero travels: home, one circle, another circle. The hero's many ties must not hide the circles."""
+    circle = lambda *who: [{"გმირი", a, b} for a in who for b in who if a < b] + [{"გმირი", a} for a in who]
+    units = circle("ა", "ბ", "გ") * 3 + circle("დ", "ე", "ვ") * 3 + [{"გმირი"}] * 20
+    g = nw.groups(units, seed=1, random_networks=99)
+    assert g["modularity"] > g["random_mean"] and g["random_at_least"] < 0.5 and any({"დ", "ე", "ვ"} <= set(x) for x in g["groups"])

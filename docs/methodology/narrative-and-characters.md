@@ -54,7 +54,7 @@ Missed are above all biblical names, which occur in every comparison corpus, and
 - A form shared by two persons is counted for neither.
 - Chance is measured by sliding one person's places along the text, which keeps their clustering. One long scene is therefore one observation.
 - Ranks are drawn again over units. Neighbouring units are not independent, so the ranges are too narrow.
-- Groups come with the modularity of random networks of the same shape.
+- Groups come with the modularity reached when everybody's places are slid at random. A first version shuffled ties instead; it called every network with one main person meaningless and was replaced. In Samanishvili's Stepmother the three groups match the home and the two journeys of the hero, yet 49 percent of the slid texts give groups as clear, so the program tells the reader not to interpret them.
 - In Eliso the order of three main characters turns round between paragraphs and stretches of 100 words (rank correlation -0.5). In Samanishvili's Stepmother it holds (0.97).
 
 ## Not done, and why
