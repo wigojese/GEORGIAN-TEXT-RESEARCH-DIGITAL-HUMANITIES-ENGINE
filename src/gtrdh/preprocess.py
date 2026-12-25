@@ -111,6 +111,26 @@ def normalize_document(conn, document_id: int, profile: str, *, by: str, layer=N
     return NormalizedLayer(run.id, rid, source_layer, name, changed, r.problems)
 
 
+def compare_layers(conn, document_id: int, *, layer=None, variant=None, limit=200) -> dict:
+    """Every place where a derived layer differs from the layer it was made from, and by which rule."""
+    rid, name, var, body = find_layer(conn, document_id, layer, variant)
+    parent = conn.execute("SELECT p.id, p.layer::text, p.variant, p.body FROM representation r JOIN representation p ON p.id=r.derived_from_id WHERE r.id=%s", (rid,)).fetchone()
+    if parent is None:
+        raise Refused(f"The layer {name}/{var} is not made from another one. Run: gtrdh normalize {document_id} --profile NAME")
+    full, snippet = conn.execute("SELECT x.may_show_full, x.snippet_chars FROM document d JOIN rights_record x ON x.id=d.rights_id WHERE d.id=%s", (document_id,)).fetchone()
+    places = []
+    for s, e, ps, pe, rule in conn.execute("SELECT start_pos, end_pos, parent_start, parent_end, rule FROM representation_alignment WHERE representation_id=%s AND rule IS NOT NULL AND rule<>'copy' ORDER BY ord", (rid,)):
+        if places and places[-1][4] == rule and places[-1][1] == s and places[-1][3] == ps:          # neighbouring letters of one word
+            places[-1][1], places[-1][3] = e, pe
+        else:
+            places.append([s, e, ps, pe, rule])
+    total, out = len(places), []
+    for s, e, ps, pe, rule in places[:limit]:
+        show = full or max(e - s, pe - ps) <= snippet
+        out.append({"rule": rule, "original": parent[3][ps:pe] if show else None, "normalized": body[s:e] if show else None, "original_place": [ps, pe], "place": [s, e]})
+    return {"layer": f"{name}/{var}", "made_from": f"{parent[1]}/{parent[2]}", "total": total, "changes": out}
+
+
 def _carry_segments(conn, source, target, positions, run_id):
     """Pages, paragraphs, verse lines and editorial marks of the source, at their new places."""
     sets = conn.execute("SELECT id, scheme, scheme_version, origin::text, is_draft FROM segment_set WHERE representation_id=%s AND origin='A_source' ORDER BY id", (source,)).fetchall()

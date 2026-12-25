@@ -58,3 +58,81 @@ def test_import_refuses_a_record_with_unknown_fields(capsys, dsn, tmp_path, monk
     (tmp_path / "m.yaml").write_text("metadata: {title: {status: known, value: X, source: s}, autor: {status: unknown}}\nrights: {basis: b, checked_on: 2026-12-25}\n")
     code, _, err = run(capsys, "import", tmp_path / "a.txt", "--record", tmp_path / "m.yaml", "--by", "T")
     assert code == 2 and "autor" in err
+
+
+@pytest.fixture
+def imported(capsys, dsn, tmp_path, monkeypatch, record):
+    import yaml
+    monkeypatch.setenv("GTRDH_DSN", dsn)
+    monkeypatch.setenv("GTRDH_STORE", str(tmp_path / "store"))
+    monkeypatch.setenv("GTRDH_BY", "Tester")
+    run(capsys, "db", "migrate")
+
+    def go(text, **rights):
+        import uuid
+        p = tmp_path / f"{uuid.uuid4().hex}.txt"
+        p.write_text(text, encoding="utf-8")
+        record["rights"].update(checked_on="2026-12-25", **rights)
+        (tmp_path / "m.yaml").write_text(yaml.safe_dump(record, allow_unicode=True), encoding="utf-8")
+        return json.loads(run(capsys, "import", p, "--record", tmp_path / "m.yaml", "--json")[1])["document_id"]
+    return go
+
+
+@pytest.mark.db
+def test_from_text_to_counts(capsys, imported, tmp_path):
+    import uuid
+    d = imported(f"ႣႠ კაცი მოვიდა. და წავიდა კაცი. {uuid.uuid4().hex}", may_show_full=True, may_export_derived=True)
+    assert "mkhedruli" in run(capsys, "normalize", d, "--profile", "historical-letters")[1]
+    assert "ႣႠ" in run(capsys, "compare", d)[1]
+    code, out, err = run(capsys, "tokenize", d, "--period", "old")
+    assert code == 0 and "3 sentences" in out, err
+    code, out, err = run(capsys, "analyse", "words", "--documents", d, "--json", "--csv", tmp_path / "w.csv")
+    r = json.loads(out)
+    assert code == 0 and {"word": "და", "count": 2}.items() <= r["tables"]["words"][0].items() and (tmp_path / "w.csv").exists()
+    assert "კაცი" in run(capsys, "analyse", "word", "--documents", d, "--set", "word=კაცი")[1]
+    assert "same numbers" in run(capsys, "run", "repeat", r["run_id"])[1]
+    assert json.loads(run(capsys, "run", "show", r["run_id"])[1])["card"]["limits"]
+    out = run(capsys, "concordance", "კაცი", "--documents", d)[1]
+    assert out.count("კაცი") >= 2 and "2 " in out
+    assert "words" in run(capsys, "show", d)[1] and "georgian-historical" in run(capsys, "show", d)[1]
+
+
+@pytest.mark.db
+def test_corpus_commands(capsys, imported):
+    import uuid
+    name = f"c{uuid.uuid4().hex[:8]}"
+    d = imported(f"კაცი მოვიდა. {name}")
+    run(capsys, "tokenize", d, "--period", "modern")
+    assert run(capsys, "corpus", "create", name, "--purpose", "p", "--frame", "f")[0] == 0
+    assert run(capsys, "corpus", "add", name, d, "--label", "author=X", "--label", "genre=prose")[0] == 0
+    assert "author" in run(capsys, "corpus", "freeze", name)[1]
+    assert run(capsys, "corpus", "add", name, d)[0] == 2
+    assert "author=X" in run(capsys, "corpus", "show", name)[1]
+    assert run(capsys, "corpus", "new-version", name)[0] == 0
+    code, _, err = run(capsys, "analyse", "style", "--corpus", name, "--corpus-version", "1")
+    assert code == 2 and "three texts" in err
+
+
+@pytest.mark.db
+def test_analysis_errors_are_one_line(capsys, imported):
+    import uuid
+    d = imported(f"კაცი {uuid.uuid4().hex}")
+    assert "tokenize" in run(capsys, "analyse", "words", "--documents", d)[2]
+    run(capsys, "tokenize", d, "--period", "modern")
+    assert "a number" in run(capsys, "analyse", "lexis", "--documents", d, "--set", "window=abc")[2]
+    code, _, err = run(capsys, "annotate", d, "--udpipe", "some-model", "--convention", "x")
+    assert code == 2 and "external service" in err and err.count("\n") == 1
+
+
+def test_who_works_must_be_named(capsys, monkeypatch, tmp_path):
+    monkeypatch.delenv("GTRDH_BY", raising=False)
+    with pytest.raises(SystemExit):
+        main(["tokenize", "1", "--period", "old"])
+    assert "--by" in capsys.readouterr().err
+
+
+def test_methods_and_profiles_need_no_database(capsys, tmp_path):
+    assert "authorship" in run(capsys, "methods")[1] and "historical-letters" in run(capsys, "profiles")[1]
+    f = tmp_path / "t.conllu"
+    f.write_text("1\tკაცი\t_\t_\t_\t_\t_\t_\t_\t_\n2\t.\t_\t_\t_\t_\t_\t_\t_\t_\n\n", encoding="utf-8")
+    assert json.loads(run(capsys, "borders", f, "--period", "old", "--json")[1])["words"]["f1"] == 1

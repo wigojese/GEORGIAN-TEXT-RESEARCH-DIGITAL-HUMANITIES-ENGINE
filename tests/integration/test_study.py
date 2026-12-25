@@ -172,3 +172,46 @@ def test_a_table_leaves_only_with_permission(conn, add, tmp_path):
 def test_every_analysis_has_a_complete_method_card():
     for code, a in study.ANALYSES.items():
         assert all(a.method.card.values()) and a.method.code == code and json.dumps(a.defaults)
+
+
+def test_a_word_profile_gives_its_readings_and_how_sure_they_are(conn, add, tmp_path):
+    d = add("კაცი კაცისა ვიდა " + nonce(), period="old")
+    f = tmp_path / "t.conllu"
+    f.write_text("1\tკაცი\tკაცი\tNOUN\t_\tCase=Nom\t0\troot\t_\t_\n\n", encoding="utf-8")
+    assert study.analyse(conn, "word", documents=[d], by="T", params={"word": "კაცი"}).facts["readings"] == []
+    preprocess.annotate_attested(conn, d, [f], convention="t", by="T")
+    r = study.analyse(conn, "word", documents=[d], by="T", params={"word": "კაცი"})
+    assert r.facts["readings"] == [{"lemma": "კაცი", "upos": "NOUN", "feats": {"Case": "Nom"}, "basis": "attested", "draft": True, "count": 1}]
+
+
+def test_repeat_uses_the_lemmas_of_the_first_run(conn, add, tmp_path):
+    d = add("კაცი კაცისა " + nonce(), period="old")
+    a, b = tmp_path / "a.conllu", tmp_path / "b.conllu"
+    a.write_text("1\tკაცი\tკაცი\tNOUN\t_\t_\t0\troot\t_\t_\n\n", encoding="utf-8")
+    b.write_text("1\tკაცი\tსხუაჲ\tNOUN\t_\t_\t0\troot\t_\t_\n\n", encoding="utf-8")
+    preprocess.annotate_attested(conn, d, [a], convention="t", by="T")
+    first = study.analyse(conn, "words", documents=[d], by="T", params={"unit": "lemma"})
+    preprocess.annotate_attested(conn, d, [b], convention="t", by="T")
+    assert study.repeat(conn, first.run_id, by="T").same
+    assert study.analyse(conn, "words", documents=[d], by="T", params={"unit": "lemma"}).tables != first.tables
+
+
+def test_one_division_of_a_text_can_be_studied_alone(conn, store, tmp_path, record):
+    p = tmp_path / "d.xml"
+    n = nonce()
+    p.write_text(f'<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader/><text><body><div><p>ერთი ერთი {n}</p></div><div><p>ორი ერთი</p></div></body></text></TEI>', encoding="utf-8")
+    d = import_file(conn, store, p, ImportRecord.model_validate(record), by="T").document_id
+    preprocess.tokenize_document(conn, d, "modern", by="T")
+    r = study.analyse(conn, "word", documents=[d], by="T", params={"word": "ერთი"})
+    assert r.facts["by_part"] == [2, 1]
+    assert study.analyse(conn, "word", documents=[d], by="T", params={"word": "ერთი", "division": 2}).facts["count"] == 1
+    with pytest.raises(Refused, match="2 divisions"):
+        study.analyse(conn, "word", documents=[d], by="T", params={"word": "ერთი", "division": 3})
+
+
+def test_layers_can_be_compared(conn, add):
+    d = add("ႣႠ კაცი " + nonce(), period="old", normalize="historical-letters", snippet_chars=30)
+    r = preprocess.compare_layers(conn, d)
+    assert r["changes"][0] == {"rule": "mkhedruli", "original": "ႣႠ", "normalized": "და", "original_place": [0, 2], "place": [0, 2]} and r["total"] == 1
+    hidden = preprocess.compare_layers(conn, add("ႣႠ " + nonce(), period="old", normalize="historical-letters", snippet_chars=0))
+    assert hidden["changes"][0]["original"] is None

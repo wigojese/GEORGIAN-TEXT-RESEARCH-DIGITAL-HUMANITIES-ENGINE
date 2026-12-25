@@ -32,6 +32,7 @@ class Word:
     end: int
     sentence: int
     lemma: str | None = None
+    reading: tuple | None = None       # (part of speech, features, basis)
 
 
 @dataclass
@@ -52,6 +53,7 @@ class Text:
     snippet: int
     draft: bool = False
     unread: int = 0
+    annotation: int | None = None
 
     def series(self, unit="form") -> list[str]:
         return [w.form for w in self.words] if unit == "form" else [w.lemma for w in self.words if w.lemma]
@@ -145,27 +147,35 @@ def corpus_freeze(conn, name: str):
 
 # ---------- reading texts ----------
 
-def load(conn, tokenization: int, *, labels=None, role=None, lemmas=False) -> Text:
+def load(conn, tokenization: int, *, labels=None, role=None, lemmas="no", annotation=None, division=0) -> Text:
+    """lemmas: no, needed, or if-any. annotation: a given set of analyses; otherwise a checked set if there is one, else the newest draft. division: one part of the text only."""
     rid, stage, doc, title, layer, variant, full, snippet = conn.execute("""SELECT z.representation_id, z.stage, d.id, d.title, r.layer::text, r.variant, x.may_show_full, x.snippet_chars FROM tokenization z
         JOIN representation r ON r.id=z.representation_id JOIN document_version v ON v.id=r.document_version_id JOIN document d ON d.id=v.document_id JOIN rights_record x ON x.id=d.rights_id WHERE z.id=%s""", (tokenization,)).fetchone()
-    reading, draft = {}, False
-    if lemmas:
-        row = conn.execute("SELECT id, is_draft FROM annotation_set WHERE tokenization_id=%s ORDER BY is_draft, id DESC LIMIT 1", (tokenization,)).fetchone()
-        if row is None:
+    reading, draft, aset = {}, False, None
+    if lemmas != "no":
+        row = conn.execute("SELECT id, is_draft FROM annotation_set WHERE tokenization_id=%s AND (%s::bigint IS NULL OR id=%s) ORDER BY is_draft, id DESC LIMIT 1", (tokenization, annotation, annotation)).fetchone()
+        if row is None and lemmas == "needed":
             raise Refused(f"Document {doc} has no lemmas. Run: gtrdh annotate {doc}")
-        draft = row[1]
-        # A written word with two parts counts under its first part, as the others are clitics and particles.
-        reading = dict(conn.execute("SELECT a.token_id, l.lemma FROM token_analysis a JOIN lemma l ON l.id=a.lemma_id WHERE a.annotation_set_id=%s AND a.part=1 AND a.alternative=1", (row[0],)))
+        if row:
+            aset, draft = row
+            # A written word with two parts counts under its first part, as the others are clitics and particles.
+            reading = {t: (l, (u, f, b)) for t, l, u, f, b in conn.execute("SELECT a.token_id, l.lemma, a.upos, a.feats, a.basis FROM token_analysis a LEFT JOIN lemma l ON l.id=a.lemma_id WHERE a.annotation_set_id=%s AND a.part=1 AND a.alternative=1", (aset,))}
     words, marks = [], Counter()
     order: dict[int, int] = {}
+    parts = [r[0] for r in conn.execute("SELECT DISTINCT g.start_pos FROM segment g JOIN segment_set s ON s.id=g.segment_set_id WHERE g.representation_id=%s AND s.origin='A_source' AND g.kind='division' ORDER BY 1", (rid,))]
+    if division and not 1 <= division <= len(parts):
+        raise Refused(f"Document {doc} has {len(parts)} divisions")
+    low, high = (parts[division - 1], parts[division] if division < len(parts) else float("inf")) if division else (0, float("inf"))
     for tid, form, kind, s, e, sid in conn.execute("SELECT id, form, kind, start_pos, end_pos, sentence_id FROM token WHERE tokenization_id=%s ORDER BY ord", (tokenization,)):
         k = order.setdefault(sid, len(order))
+        if not low <= s < high:
+            continue
         if kind == "word":
-            words.append(Word(form.translate(BRACKETS), s, e, k, reading.get(tid)))
+            words.append(Word(form.translate(BRACKETS), s, e, k, *reading.get(tid, (None, None))))
         elif kind == "punctuation":
             marks[form] += 1
-    parts = [r[0] for r in conn.execute("SELECT DISTINCT g.start_pos FROM segment g JOIN segment_set s ON s.id=g.segment_set_id WHERE g.representation_id=%s AND s.origin='A_source' AND g.kind='division' ORDER BY 1", (rid,))]
-    return Text(doc, rid, tokenization, title, stage, f"{layer}/{variant}", labels or {}, role, words, len(order), marks, parts, full, snippet, draft, sum(w.lemma is None for w in words) if lemmas else 0)
+    return Text(doc, rid, tokenization, title, stage, f"{layer}/{variant}", labels or {}, role, words, len(order), marks, [] if division else parts, full, snippet, draft,
+                sum(w.lemma is None for w in words) if lemmas == "needed" else 0, aset)
 
 
 def _targets(conn, documents, corpus, version):
@@ -188,6 +198,12 @@ def analyse(conn, code: str, *, by: str, documents=None, corpus=None, version=No
     if unknown:
         raise Refused(f"Unknown setting: {', '.join(sorted(unknown))}. Known: {', '.join(a.defaults)}")
     p = {**a.defaults, **(params or {})}
+    for k, v in p.items():                             # settings from the command line are text
+        kind = type(a.defaults[k])
+        try:
+            p[k] = v if isinstance(v, kind) and not (kind is int and isinstance(v, bool)) else {"true": True, "false": False}[str(v).lower()] if kind is bool else kind(v)
+        except (ValueError, KeyError) as e:
+            raise Refused(f"{k} must be {'true or false' if kind is bool else 'a number'}, not '{v}'") from e
     if _repeat:
         targets, vid, repeats = _repeat
     else:
@@ -201,15 +217,17 @@ def analyse(conn, code: str, *, by: str, documents=None, corpus=None, version=No
                    == conn.execute("SELECT r.document_version_id FROM tokenization z JOIN representation r ON r.id=z.representation_id WHERE z.id=%s", (tz,)).fetchone() for t, *_ in targets):
                 raise Refused("The disputed text is part of the comparison corpus")
             targets = targets + [(tz, {}, "disputed")]
-    texts = [load(conn, t, labels=l, role=r, lemmas=p.get("unit") == "lemma") for t, l, r in targets]
+        targets = [(*t, None) for t in targets]
+    lemmas = "needed" if p.get("unit") == "lemma" else "if-any" if code == "word" else "no"
+    texts = [load(conn, t, labels=l, role=r, lemmas=lemmas, annotation=s, division=p.get("division", 0)) for t, l, r, s in targets]
     if not any(t.words for t in texts):
         raise Refused("There are no words to count")
-    with recorded(conn, a.method, f"{a.method.question} Texts: {len(texts)}", by=by, parameters={"settings": p, "targets": [[t, l, r] for t, l, r in targets]}, inputs=[t.representation for t in texts],
+    with recorded(conn, a.method, f"{a.method.question} Texts: {len(texts)}", by=by, parameters={"settings": p, "targets": [[t.tokenization, t.labels, t.role, t.annotation] for t in texts]}, inputs=[t.representation for t in texts],
                   corpus_version=vid, seed=seed, repeats=repeats, packages=PACKAGES) as run:
         out: Output = a.run(texts, p, seed)
         if len({t.layer.split("/")[0] for t in texts}) > 1:
             out.warnings.append("The texts are not on the same layer: " + ", ".join(sorted({t.layer for t in texts})) + ". Differences may come from editing")
-        if any(t.draft for t in texts):
+        if any(t.draft for t in texts) and (lemmas == "needed" or out.facts.get("readings")):
             out.warnings.append("Lemmas come from a draft analysis that no person has checked")
         if n := sum(t.unread for t in texts):
             out.warnings.append(f"{n} words have no lemma and are left out")
@@ -289,13 +307,13 @@ def _to_original(conn, representation, spans):
     return spans
 
 
-def concordance(conn, query: str, *, documents=None, corpus=None, version=None, context=8, any_spelling=False, starts_with=False, lemma=False, limit=1000) -> dict:
+def concordance(conn, query: str, *, documents=None, corpus=None, version=None, context=8, any_spelling=False, starts_with=False, lemma=False, division=0, limit=1000) -> dict:
     targets, _ = _targets(conn, documents, corpus, version)
     fold = _fold(any_spelling)
     wanted = fold(query.translate(BRACKETS))
     lines, total, hidden = [], 0, False
     for tz, labels, _ in targets:
-        t = load(conn, tz, labels=labels, lemmas=lemma)
+        t = load(conn, tz, labels=labels, lemmas="needed" if lemma else "no", division=division)
         value = lambda w: fold((w.lemma or "") if lemma else w.form)
         hits = [i for i, w in enumerate(t.words) if (value(w).startswith(wanted) if starts_with else value(w) == wanted)]
         total += len(hits)
@@ -370,17 +388,19 @@ def _words(texts, p, seed) -> Output:
 def _word(texts, p, seed) -> Output:
     fold = _fold(p["any_spelling"])
     if not p["word"]:
-        raise Refused("Say which word")
-    wanted, rows, n, forms = fold(p["word"]), [], 0, Counter()
+        raise Refused("Say which word: --set word=...")
+    wanted, rows, n, forms, readings = fold(p["word"]), [], 0, Counter(), Counter()
     for t in texts:
         hits = [w for w in t.words if fold(w.form if p["unit"] == "form" else w.lemma or "") == wanted]
         forms.update(w.form for w in hits)
+        readings.update((w.lemma, w.reading[0], json.dumps(w.reading[1] or {}, ensure_ascii=False, sort_keys=True), w.reading[2], t.draft) for w in hits if w.reading)
         n += len(hits)
         rows.append({"document": t.document, "title": t.title, "period": t.stage, "count": len(hits), "words": len(t.words), "per_10k": lx.per_10k(len(hits), len(t.words)),
                      "first": hits[0].start if hits else None, "last": hits[-1].start if hits else None, "places": [w.start for w in hits]})
     parts, what = _parts(texts, p["unit"])
     d = lx.dispersion([sum(fold(w) == wanted for w in x) for x in parts], [len(x) for x in parts])
-    out = Output({"by_text": rows}, {"word": p["word"], "count": n, "per_10k": lx.per_10k(n, sum(len(t.words) for t in texts)), "forms": dict(forms.most_common()), "dispersion": d, "parts": what,
+    out = Output({"by_text": rows}, {"word": p["word"], "count": n, "per_10k": lx.per_10k(n, sum(len(t.words) for t in texts)), "forms": dict(forms.most_common()),
+                                     "readings": [{"lemma": l, "upos": u, "feats": json.loads(f), "basis": b, "draft": d, "count": c} for (l, u, f, b, d), c in readings.most_common()], "dispersion": d, "parts": what,
                                      "by_part": [sum(fold(w) == wanted for w in x) for x in parts]})
     if not n:
         out.warnings.append("The word does not occur here. In a small sample that means little")
@@ -416,7 +436,7 @@ def _phrases(texts, p, seed) -> Output:
 
 def _collocates(texts, p, seed) -> Output:
     if not p["word"]:
-        raise Refused("Say which word")
+        raise Refused("Say which word: --set word=...")
     fold = _fold(p["any_spelling"])
     sents = [s for t in texts for s in t.by_sentence(p["unit"])]
     node = {w for s in sents for w in s if fold(w) == fold(p["word"])}
@@ -551,7 +571,7 @@ def _authorship(texts, p, seed) -> Output:
         usable = loo["p"] is not None and loo["p"] < 0.05 and cal["same_author_right"] > cal["different_author_wrong"]
         s = st.impostors(counts, labels, test, n=size, metric=metric, iterations=p["iterations"], culling=p["culling"], seed=seed)
         v, who = st.verdict(s, cal)
-        d = st._nearest(counts, list(range(len(known))), test, size, metric, p["culling"], None)
+        d = st.nearest_distances(counts, test, n=size, metric=metric, culling=p["culling"])
         nearest = {a: float(min(x for x, l in zip(d, labels) if l == a)) for a in sorted(set(labels))}
         checks.append({"features": name, "known_texts": loo["texts"], "known_texts_right": loo["correct"], "accuracy": loo["accuracy"], "mean_by_author": loo["mean_by_author"], "largest_author_share": loo["majority_share"], "p": loo["p"],
                        **{k: cal[k] for k in ("lower", "upper", "same_author_right", "same_author_wrong", "different_author_right", "different_author_wrong")}, "usable": usable, "result": v, "candidates": who})
@@ -635,16 +655,16 @@ def _m(code, name, maturity, question, variables, assumptions, confounders, limi
 FEATURES = "words:1:200"
 ANALYSES = {a.method.code: a for a in (
     Analysis(_m("words", "Word list with dispersion", "tested", "How often does each word occur and how evenly?", "count, frequency per 10,000 words, parts with the word, DP, DPnorm",
-                "written forms are counted as they stand", "spelling, edition, topic", "forms of one word are apart unless lemmas are counted; dispersion depends on the parts chosen"), _words, {"unit": "form", "min_count": 1}),
+                "written forms are counted as they stand", "spelling, edition, topic", "forms of one word are apart unless lemmas are counted; dispersion depends on the parts chosen"), _words, {"unit": "form", "min_count": 1, "division": 0}),
     Analysis(_m("word", "One word in all texts", "tested", "Where and how often does this word occur?", "count, frequency per 10,000 words, places", "the search form covers the spellings meant", "spelling, edition", "homonyms are not told apart"),
-             _word, {"word": "", "unit": "form", "any_spelling": False}),
+             _word, {"word": "", "unit": "form", "any_spelling": False, "division": 0}),
     Analysis(_m("lexis", "Vocabulary, word and sentence length", "tested", "How varied is the vocabulary and how long are words and sentences?", "types, hapax, moving-average type-token ratio, Yule's K, lengths, punctuation",
-                "the texts are divided into words and sentences alike", "length, genre, the editor's punctuation", "sentence length in old texts measures the editor's punctuation"), _lexis, {"window": 500}),
+                "the texts are divided into words and sentences alike", "length, genre, the editor's punctuation", "sentence length in old texts measures the editor's punctuation"), _lexis, {"window": 500, "division": 0}),
     Analysis(_m("phrases", "Repeated phrases", "tested", "Which word sequences return?", "sequences inside one sentence and their count", "exact repetition matters", "formulas of the genre", "changed or interrupted repetition is not found"),
-             _phrases, {"unit": "form", "shortest": 3, "longest": 8, "min_count": 2}),
+             _phrases, {"unit": "form", "shortest": 3, "longest": 8, "min_count": 2, "division": 0}),
     Analysis(_m("collocates", "Words that go together", "tested", "Which words stand near this word more often than expected?", "joint count, expected count, logDice, mutual information, log-likelihood",
                 "words near each other within a sentence are related", "topic, repeated formulas", "log-likelihood treats words as independent and is shown for orientation only"), _collocates,
-             {"word": "", "unit": "form", "any_spelling": False, "span": 5, "min_count": 3}),
+             {"word": "", "unit": "form", "any_spelling": False, "span": 5, "min_count": 3, "division": 0}),
     Analysis(_m("keywords", "Words that set a group apart", "tested", "Which words are typical of one group of texts against the others?", "Zeta, difference of frequencies with interval, permutation test on texts, Holm correction",
                 "texts are independent observations", "topic, genre, several texts by one author", "with few texts it only describes"), _keywords,
              {"label": "author", "target": "", "unit": "form", "one_vote_per": "", "segment": 1000, "min_texts": 3, "permutations": 9999, "limit": 500}),

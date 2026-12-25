@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 
 import numpy as np
+from scipy import sparse
 from scipy.cluster import hierarchy
 from scipy.spatial.distance import squareform
 
@@ -22,6 +23,32 @@ def features(words, kind: str, n: int = 1) -> Counter:
     raise ValueError(f"Unknown feature kind '{kind}'. Use words or characters")
 
 
+class Pool:
+    """Counts of many texts, so that a feature list for any part of them is found quickly."""
+
+    def __init__(self, counts):
+        self.names = sorted(set().union(*counts))
+        place = {f: i for i, f in enumerate(self.names)}
+        ends = np.cumsum([0] + [len(c) for c in counts])
+        self.counts = sparse.csr_matrix((np.fromiter((v for c in counts for v in c.values()), float), np.fromiter((place[f] for c in counts for f in c), int), ends), shape=(len(counts), len(place)))
+        self.present = self.counts.copy()
+        self.present.data = (self.present.data > 0).astype(float)
+        self.sums = np.maximum(np.asarray(self.counts.sum(1)).ravel(), 1)
+
+    def choose(self, texts, n, culling=0.0, only=None) -> np.ndarray:
+        """The n most frequent features of these texts, equal counts in the order of the alphabet."""
+        total, df = (np.asarray(m[texts].sum(0)).ravel() for m in (self.counts, self.present))
+        good = (df > 0) & (df >= culling * len(texts))
+        if only is not None:
+            good &= np.array([f in only for f in self.names], bool)
+        i = np.flatnonzero(good)
+        return i[np.argsort(-total[i], kind="stable")][:n]
+
+    def values(self, texts, chosen) -> np.ndarray:
+        """texts x features, percent of all features of the text"""
+        return 100 * self.counts[texts][:, chosen].toarray() / self.sums[texts][:, None]
+
+
 @dataclass
 class Table:
     features: list[str]
@@ -30,12 +57,9 @@ class Table:
     @classmethod
     def build(cls, counts, n: int, *, culling: float = 0.0, only=None) -> "Table":
         """The n most frequent features of these texts. culling: least share of texts that must have a feature. only: a given word list."""
-        total, df = Counter(), Counter()
-        for c in counts:
-            total.update(c)
-            df.update(c.keys())
-        names = sorted((f for f in total if df[f] >= culling * len(counts) and (only is None or f in only)), key=lambda f: (-total[f], f))[:n]
-        return cls(names, rows(counts, names))
+        pool, every = Pool(counts), list(range(len(counts)))
+        chosen = pool.choose(every, n, culling, only)
+        return cls([pool.names[i] for i in chosen], pool.values(every, chosen))
 
 
 def rows(counts, names) -> np.ndarray:
@@ -136,23 +160,31 @@ def principal_components(x, components=2) -> dict:
 
 # ---------- known authors ----------
 
-def _nearest(counts, train, test, n, metric, culling, only):
-    """Features, means and spreads come from the training texts alone."""
-    t = Table.build([counts[i] for i in train], n, culling=culling, only=only)
-    s = Scale.fit(t.values, metric)
-    return between(s.apply(rows([test], t.features)), s.apply(t.values), metric)[0]
+def _scaled(pool, train, test, n, metric, culling, only):
+    """Scaled training rows and the scaled test row. Features, means and spreads come from the training texts alone."""
+    chosen = pool.choose(train, n, culling, only)
+    x = pool.values(train, chosen)
+    s = Scale.fit(x, metric)
+    return s.apply(x), s.apply(pool.values([test], chosen))
+
+
+def nearest_distances(counts, test, *, n, metric, culling=0.0, only=None) -> np.ndarray:
+    """Distance of one text to each of the known texts."""
+    z, t = _scaled(Pool([*counts, test]), list(range(len(counts))), len(counts), n, metric, culling, only)
+    return between(t, z, metric)[0]
 
 
 def leave_one_out(counts, labels, *, n, metric, groups=None, culling=0.0, only=None, permutations=999, seed=0) -> dict:
     """Each text is given to the author of its nearest other text. Texts of the same group (one work) are left out together."""
     groups = list(range(len(counts))) if groups is None else groups
-    order, testable, alone = [], [], set()
+    pool, order, testable, alone = Pool(counts), [], [], set()
     for i in range(len(counts)):
         train = [j for j in range(len(counts)) if groups[j] != groups[i]]
         if labels[i] not in {labels[j] for j in train}:
             alone.add(labels[i])
             continue
-        d = _nearest(counts, train, counts[i], n, metric, culling, only)
+        z, t = _scaled(pool, train, i, n, metric, culling, only)
+        d = between(t, z, metric)[0]
         k = int(np.argmin(d))
         other = [x for x, j in zip(d, train) if labels[j] != labels[train[k]]]
         testable.append(i)
@@ -198,9 +230,8 @@ def impostors(counts, labels, test, *, n, metric, iterations=100, share=0.5, cul
     """The general impostors method. The scores are shares of rounds won, not probabilities of authorship."""
     if len(set(labels)) < 2:
         raise ValueError("At least two authors are needed: a candidate and somebody who did not write the text")
-    t = Table.build(counts, n, culling=culling, only=only)
-    s = Scale.fit(t.values, metric)
-    return _impostor_scores(s.apply(t.values), labels, s.apply(rows([test], t.features)), metric, iterations, np.random.default_rng(seed), share)
+    z, t = _scaled(Pool([*counts, test]), list(range(len(counts))), len(counts), n, metric, culling, only)
+    return _impostor_scores(z, labels, t, metric, iterations, np.random.default_rng(seed), share)
 
 
 def _c_at_1(same, different, lower, upper):
@@ -224,13 +255,14 @@ def calibrate(counts, labels, *, n, metric, groups=None, iterations=100, share=0
     The error rates come from authors who took no part in setting the limits.
     """
     groups = list(range(len(counts))) if groups is None else groups
-    cases = []                                         # (author, candidate, score)
+    pool, cases = Pool(counts), []                     # (author, candidate, score)
     for i in range(len(counts)):
         train = [j for j in range(len(counts)) if groups[j] != groups[i]]
         lab = [labels[j] for j in train]
         if labels[i] not in lab or len(set(lab)) < 2:
             continue
-        s = impostors([counts[j] for j in train], lab, counts[i], n=n, metric=metric, iterations=iterations, share=share, culling=culling, only=only, seed=seed + i)
+        z, t = _scaled(pool, train, i, n, metric, culling, only)
+        s = _impostor_scores(z, lab, t, metric, iterations, np.random.default_rng(seed + i), share)
         cases += [(labels[i], c, v) for c, v in s.items()]
     if not cases:
         raise ValueError("No author has two texts from different works, so nothing can be calibrated")

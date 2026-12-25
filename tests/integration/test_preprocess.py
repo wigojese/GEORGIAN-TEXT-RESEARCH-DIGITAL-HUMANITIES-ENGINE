@@ -1,4 +1,5 @@
 import json
+import uuid
 
 import pytest
 
@@ -159,3 +160,14 @@ def test_provenance_shows_the_whole_chain(conn, imported, unique):
     p = provenance.export(conn, doc.document_id)
     assert f"gtrdh:run/{n.run_id}" in p["activity"]
     assert any(v == {"prov:activity": f"gtrdh:run/{n.run_id}", "prov:entity": f"gtrdh:representation/{doc.main_representation_id}"} for v in p["used"].values())
+
+
+def test_a_whole_book_is_divided_in_seconds(conn, store, tmp_path, record):
+    import time
+    p = tmp_path / "book.txt"
+    p.write_text(" ".join(f"სიტყვა{'აბგდ'[i % 4]} – „თქვა\u201d." for i in range(25_000)) + uuid.uuid4().hex, encoding="utf-8")
+    start = time.monotonic()
+    d = import_file(conn, store, p, ImportRecord.model_validate(record), by="T").document_id
+    preprocess.normalize_document(conn, d, "modern", by="T")
+    assert preprocess.tokenize_document(conn, d, "modern", by="T").words >= 50_000
+    assert time.monotonic() - start < 20

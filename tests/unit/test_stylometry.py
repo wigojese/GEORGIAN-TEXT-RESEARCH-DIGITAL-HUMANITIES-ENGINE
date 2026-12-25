@@ -1,4 +1,5 @@
 import random
+from collections import Counter
 
 import numpy as np
 import pytest
@@ -150,3 +151,27 @@ def test_rolling_windows_see_where_the_hand_changes(corpus):
     text = author(rng, habits[0], 6000) + author(rng, habits[1], 6000)
     r = st.rolling(counts, labels, text, lambda w: st.features(w, "words"), n=20, metric="delta", window=2000, step=1000)
     assert r[0]["nearest"] == "X" and r[-1]["nearest"] == "Y" and r[0]["start_word"] == 0 and r[-1]["end_word"] == 12000
+
+
+STYLO = {  # upper triangles from R 4.3.3 with stylo 0.7.71: dist.delta, dist.wurzburg, dist.eder, dist.argamon; stats::dist for manhattan
+    "delta": [1.085244881685, 0.959264387467, 1.156756911287, 1.765457512513, 1.101502397145, 1.026503715413, 1.655043214223, 0.885569375839, 1.032947000036, 0.926587001403],
+    "cosine-delta": [1.014529234446, 0.931094676963, 1.365925442475, 1.72236197001, 1.441553785881, 1.280880665063, 1.436780608738, 1.274921494302, 1.095378429714, 0.846420365769],
+    "eder": [7.042290626816, 5.257182295886, 6.36040829118, 9.79354496114, 5.856483543716, 4.8206918361, 8.590686167461, 4.612991130438, 6.280799472891, 5.122942462737],
+    "quadratic-delta": [0.49641235305, 0.408576242698, 0.488205581166, 0.695293738584, 0.484518245195, 0.459707060742, 0.621970594725, 0.362190964784, 0.471296609687, 0.422638658486],
+    "manhattan": [11.82, 10.47, 13.18, 21.43, 11.79, 11.68, 19.41, 10.47, 12.52, 11.85],
+}
+
+
+@pytest.mark.parametrize("metric", list(STYLO))
+def test_distances_agree_with_the_r_package_stylo(metric):
+    x = np.array([[5.93, 2.27, 1.15, 0.18, 0.78, 1.98, 1.33, 0.64], [2.37, 3.23, 1.7, 2.47, 1.44, 5.62, 1.37, 0.76], [3.09, 1.79, 0.71, 2.05, 1.16, 1.7, 4.22, 1.93], [1.42, 2.54, 1.4, 1.98, 2.73, 0.32, 0.71, 2.76], [0.14, 2.13, 4.68, 2.17, 4.22, 1.23, 4.92, 2.84]])
+    assert st.distances(x, metric)[np.triu_indices(5, 1)] == pytest.approx(STYLO[metric], abs=1e-9)
+
+
+def test_a_feature_list_for_some_texts_ignores_the_others():
+    counts = [Counter("აააბ"), Counter("ბბგ"), Counter("დდდდდდ")]
+    pool = st.Pool(counts)
+    chosen = pool.choose([0, 1], 3)
+    t = st.Table.build(counts[:2], 3)
+    assert [pool.names[i] for i in chosen] == t.features == ["ა", "ბ", "გ"] and np.allclose(pool.values([0, 1], chosen), t.values)
+    assert np.allclose(pool.values([2], chosen), 0)

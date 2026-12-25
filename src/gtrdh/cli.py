@@ -11,8 +11,10 @@ import psycopg
 import yaml
 from pydantic import TypeAdapter, ValidationError
 
-from . import __version__, db, guard, importer, metadata, provenance
+from . import __version__, db, guard, importer, metadata, preprocess, provenance, study
 from .ingestion import ImportRefused, extract
+from .preprocessing import evaluate, profiles, tokenize
+from .runs import Refused
 from .store import FileStore, StoreError
 from .text import script_profile
 
@@ -71,9 +73,12 @@ def cmd_show(a):
             raise ImportRefused(f"There is no document {a.document}")
         meta = c.execute("SELECT property, value->>'status', value->'value', certainty, source_note, date_from, date_to FROM document_metadata WHERE subject_id=%s ORDER BY id", (a.document,)).fetchall()
         layers = c.execute("SELECT v.version_no, r.id, r.layer::text, r.variant, length(r.body), f.sha256 FROM document_version v JOIN source_file f ON f.id=v.source_file_id LEFT JOIN representation r ON r.document_version_id=v.id WHERE v.document_id=%s ORDER BY 1, 2", (a.document,)).fetchall()
+        divided = c.execute("SELECT z.id, r.layer::text, r.variant, z.rules, z.stage, (SELECT count(*) FROM token t WHERE t.tokenization_id=z.id AND t.kind='word'), (SELECT json_agg(json_build_object('id', a.id, 'lemmas_by', a.lemma_convention, 'origin', a.origin, 'draft', a.is_draft) ORDER BY a.id) FROM annotation_set a WHERE a.tokenization_id=z.id)"
+                            " FROM tokenization z JOIN representation r ON r.id=z.representation_id JOIN document_version v ON v.id=r.document_version_id WHERE v.document_id=%s ORDER BY z.id", (a.document,)).fetchall()
         problems = c.execute("SELECT v.version_no, p.severity, p.code, p.cases, p.message, p.start_pos, p.page FROM import_problem p JOIN document_version v ON v.run_id=p.run_id WHERE v.document_id=%s ORDER BY p.id", (a.document,)).fetchall()
     d = {"id": a.document, "title": row[0], "rights": row[1], "metadata": [dict(zip(("field", "status", "value", "certainty", "source", "from", "to"), m)) for m in meta],
          "layers": [dict(zip(("version", "representation_id", "layer", "variant", "characters", "file_sha256"), l)) for l in layers],
+         "word_divisions": [dict(zip(("id", "layer", "variant", "rules", "period", "words", "analyses"), z)) for z in divided],
          "problems": [dict(zip(("version", "severity", "code", "count", "message", "start", "page"), p)) for p in problems]}
     recorded = {m["field"] for m in d["metadata"]}
     d["fields_not_looked_at"] = [f for f in metadata.FIELDS if f not in recorded]
@@ -82,6 +87,7 @@ def cmd_show(a):
         span = f" [{m['from']} to {m['to']}]" if m["from"] is not None or m["to"] is not None else ""
         lines.append(f"  {m['field']}: {m['value'] if m['value'] is not None else '-'}{span} ({m['status']}, {m['certainty']}; source: {m['source'] or '-'})")
     lines += ["  not looked at: " + ", ".join(d["fields_not_looked_at"]), "Layers:"] + [f"  version {l['version']}: {l['layer']}/{l['variant']}, {l['characters']} characters, id {l['representation_id']}" for l in d["layers"]]
+    lines += ["Words and sentences:"] + ([f"  {z['layer']}/{z['variant']}: {z['words']} words by {z['rules']} ({z['period']}), id {z['id']}; analyses: {', '.join(x['lemmas_by'] + (' (draft)' if x['draft'] else '') for x in z['analyses'] or []) or 'none'}" for z in d["word_divisions"]] or ["  not divided yet"])
     emit(d, a.json, lines + ["Problems:"] + ([problem_line(p) for p in d["problems"]] or ["  none noted"]))
 
 
@@ -135,6 +141,122 @@ def cmd_verify(a):
     return 1 if found else 0
 
 
+def cmd_profiles(a):
+    print("\n".join(f"{p.name} (version {p.version}, layer {p.layer}, for {', '.join(p.stages)}): {p.purpose}\n" + "\n".join(f"  {r.id}: {r.note}" for r in p.rules) for p in profiles.BUILT_IN.values()))
+
+
+def cmd_normalize(a):
+    with db.connect() as c:
+        r = preprocess.normalize_document(c, a.document, a.profile, by=a.by, layer=a.layer, variant=a.variant)
+    emit(asdict(r), a.json, [f"New layer {r.variant} from the {r.source_layer} layer, run {r.run_id}. The source layer is unchanged"] + ([f"  {x['rule']}: {x['count']}" for x in r.changes] or ["  nothing needed changing"]) + [problem_line(asdict(p)) for p in r.problems])
+
+
+def cmd_compare(a):
+    with db.connect() as c:
+        r = preprocess.compare_layers(c, a.document, layer=a.layer, variant=a.variant, limit=a.limit)
+    emit(r, a.json, [f"{r['layer']}, made from {r['made_from']}: {r['total']} place(s) differ, {len(r['changes'])} shown"] + [f"  {x['original_place'][0]}\t{x['original'] if x['original'] is not None else '(not shown)'}\t{x['normalized'] if x['normalized'] is not None else ''}\t{x['rule']}" for x in r["changes"]])
+
+
+def cmd_tokenize(a):
+    with db.connect() as c:
+        r = preprocess.tokenize_document(c, a.document, a.period, by=a.by, layer=a.layer, variant=a.variant, colon_ends=a.colon_ends)
+    emit(asdict(r), a.json, [f"{r.words} words and {r.sentences} sentences on layer {r.layer}, run {r.run_id}"])
+
+
+def cmd_borders(a):
+    r = evaluate.evaluate(a.file.read_text(encoding="utf-8"), a.period, join_split_words=a.join_split_words, colon_ends=a.colon_ends)
+    f = lambda v: "-" if v is None else f"{v:.4f}"
+    emit(r, a.json, [f"{k}: precision {f(r[k]['precision'])}, recall {f(r[k]['recall'])}, F1 {f(r[k]['f1'])}, {r[k]['gold']} in the treebank" for k in ("tokens", "words", "sentences")])
+
+
+def cmd_annotate(a):
+    with db.connect() as c:
+        if a.treebank:
+            if not a.period:
+                raise Refused("Give the period of the treebank: --period old|middle|new|modern")
+            r = preprocess.annotate_from_treebank(c, store(), a.document, a.period, convention=a.convention, by=a.by, join_split_words=a.join_split_words)
+        elif a.forms:
+            r = preprocess.annotate_attested(c, a.document, a.forms, convention=a.convention, by=a.by, guess=not a.no_guess)
+        else:
+            r = preprocess.annotate_udpipe(c, a.document, a.udpipe, convention=a.convention, by=a.by)
+    emit(asdict(r), a.json, [f"{r.words} words, {r.without_reading} without a reading, run {r.run_id}. {r.details}"] + ([] if a.treebank else ["These readings are a draft until a person checks them"]))
+
+
+def cmd_corpus(a):
+    with db.connect() as c:
+        if a.action == "create":
+            study.corpus_create(c, a.name, purpose=a.purpose, sampling_frame=a.frame)
+            print(f"Corpus {a.name}, version 1, is open")
+        elif a.action == "add":
+            labels = pairs(a.label)
+            for d in a.documents:
+                study.corpus_add(c, a.name, d, role=a.role, labels=labels, layer=a.layer, variant=a.variant)
+            print(f"Added {len(a.documents)} text(s) to {a.name}")
+        elif a.action == "freeze":
+            print(json.dumps(study.corpus_freeze(c, a.name), ensure_ascii=False, indent=2))
+        elif a.action == "new-version":
+            print(f"{a.name}, version {study.corpus_new_version(c, a.name)}, is open")
+        else:
+            vid, version, frozen = study.corpus_version(c, a.name, a.corpus_version)
+            members = study.corpus_members(c, vid)
+            emit({"name": a.name, "version": version, "frozen": frozen, "texts": members}, a.json, [f"{a.name}, version {version}, {'frozen ' + str(frozen.date()) if frozen else 'open'}"]
+                 + [f"  {m['document']}\t{m['title']}\t{m['words']} words\t{m['role']}\t{', '.join(f'{k}={v}' for k, v in (m['labels'] or {}).items())}" for m in members])
+
+
+def pairs(items) -> dict:
+    out = {}
+    for x in items or []:
+        k, eq, v = x.partition("=")
+        if not eq or not k:
+            raise Refused(f"Write name=value, not '{x}'")
+        out[k] = v
+    return out
+
+
+def cell(v):
+    if isinstance(v, float):
+        return f"{v:.4g}"
+    if isinstance(v, (dict, list)):
+        s = json.dumps(v, ensure_ascii=False, default=str)
+        return s if len(s) <= 160 else s[:157] + "..."
+    return "-" if v is None else str(v)
+
+
+def cmd_methods(a):
+    print("\n".join(f"{c}: {x.method.name} ({x.method.maturity}). {x.method.question}\n  settings: {', '.join(f'{k}={v}' for k, v in x.defaults.items())}\n  limits: {x.method.card['limits']}" for c, x in study.ANALYSES.items()))
+
+
+def cmd_analyse(a):
+    with db.connect() as c:
+        r = study.analyse(c, a.method, by=a.by, documents=a.documents, corpus=a.corpus, version=a.corpus_version, disputed=a.disputed, params=pairs(a.set), seed=a.seed)
+        if a.csv:
+            study.export_csv(c, r.run_id, a.csv)
+    lines = [f"Run {r.run_id}"] + [f"{k}: {cell(v)}" for k, v in r.facts.items()]
+    for name, rows in r.tables.items():
+        lines += ["", f"{name}: {len(rows)} row(s)" + (f", first {a.limit}. All: gtrdh run show {r.run_id}" if len(rows) > a.limit else "")]
+        if rows:
+            head = list(dict.fromkeys(k for x in rows for k in x))
+            lines += ["\t".join(head)] + ["\t".join(cell(x.get(k)) for k in head) for x in rows[:a.limit]]
+    emit({"run_id": r.run_id, "facts": r.facts, "tables": r.tables, "warnings": r.warnings}, a.json, lines + ([""] + ["Note: " + w for w in r.warnings] if r.warnings else []))
+
+
+def cmd_concordance(a):
+    with db.connect() as c:
+        r = study.concordance(c, a.word, documents=a.documents, corpus=a.corpus, version=a.corpus_version, context=a.context, any_spelling=a.any_spelling, starts_with=a.starts_with, lemma=a.lemma, division=a.division, limit=a.limit)
+    one = lambda s: " ".join((s or "").split())
+    emit(r, a.json, [f"{r['total']} place(s), {len(r['lines'])} shown"] + [f"{x['document']}:{x['place'][0]}\t{one(x['left']):>60}  [{x['match'] if x['match'] is not None else 'not shown'}]  {one(x['right'])}" for x in r["lines"]] + ([r["note"]] if r["note"] else []))
+
+
+def cmd_run(a):
+    with db.connect() as c:
+        if a.action == "show":
+            print(json.dumps(study.show_run(c, a.run), ensure_ascii=False, indent=2, default=str))
+        else:
+            r = study.repeat(c, a.run, by=a.by)
+            print(f"Run {r.run_id} repeats run {a.run}: " + ("the same numbers" if r.same else "the numbers DIFFER"))
+            return 0 if r.same else 1
+
+
 def cmd_guard(a):
     return guard.main(["--staged"] if a.staged else [])
 
@@ -153,7 +275,7 @@ def parser():
     js = (("--json",), {"action": "store_true", "help": "machine-readable output"})
     doc = (("document",), {"type": int})
     file = (("file",), {"type": Path})
-    by = (("--by",), {"required": True, "help": "who does this"})
+    by = (("--by",), {"required": not os.environ.get("GTRDH_BY"), "default": os.environ.get("GTRDH_BY"), "help": "who does this. Default: the variable GTRDH_BY"})
     reading = [(("--encoding",), {"help": "for text files that are not UTF-8"}), (("--text-field",), {"help": "column or key that holds the text"}),
                (("--legacy-acadnusx",), {"action": "store_true", "help": "you confirm that this text file is Georgian in the AcadNusx encoding"})]
     add("inspect", cmd_inspect, "read a file and report, without a database and without saving", file, js, *reading)
@@ -169,8 +291,43 @@ def parser():
     q = m.add_parser("set", help="record new statements about a document")
     q.add_argument("document", type=int)
     q.add_argument("file", type=Path)
-    q.add_argument("--by", required=True)
+    q.add_argument(*by[0], **by[1])
     q.set_defaults(fn=cmd_metadata)
+    layer, variant = (("--layer",), {"choices": ["diplomatic", "corrected", "normalized", "analytical"]}), (("--variant",), {})
+    period, join, colon = (("--period",), {"choices": list(tokenize.RULES), "required": True}), (("--join-split-words",), {"action": "store_true", "help": "the treebank splits endings from words"}), (("--colon-ends",), {"action": "store_true", "help": "a colon ends a sentence"})
+    add("profiles", cmd_profiles, "normalization profiles and their rules")
+    add("normalize", cmd_normalize, "add a normalized layer; the source stays as it is", doc, (("--profile",), {"required": True, "help": "a built-in name or a YAML file"}), layer, variant, by, js)
+    add("compare", cmd_compare, "where a normalized layer differs from its source", doc, layer, variant, (("--limit",), {"type": int, "default": 200}), js)
+    add("tokenize", cmd_tokenize, "divide a text into words and sentences", doc, period, layer, variant, colon, by, js)
+    add("borders", cmd_borders, "compare our word and sentence borders with a treebank file", file, period, join, colon, js)
+    q = add("annotate", cmd_annotate, "lemmas, parts of speech and features", doc, (("--convention",), {"required": True, "help": "whose dictionary forms, e.g. UD_Old_Georgian-GLC"}), (("--period",), {"choices": list(tokenize.RULES)}), join,
+            (("--no-guess",), {"action": "store_true", "help": "with --forms: only words that occur in the treebank"}), by, js)
+    g = q.add_mutually_exclusive_group(required=True)
+    g.add_argument("--treebank", action="store_true", help="the document itself is a treebank")
+    g.add_argument("--forms", nargs="+", type=Path, help="treebank files to take readings from")
+    g.add_argument("--udpipe", metavar="MODEL", help="send the text to the UDPipe web service; its rights record must allow this")
+    m = s.add_parser("corpus", help="collections of texts for comparison").add_subparsers(dest="action", required=True)
+    for action, help_, *args in (("create", "open a new corpus", (("--purpose",), {"required": True}), (("--frame",), {"required": True, "help": "what the texts were chosen from and how"})),
+                                 ("add", "add texts", (("documents",), {"type": int, "nargs": "+"}), (("--label",), {"action": "append", "help": "author=..., work=..., genre=..., period=..."}), (("--role",), {"default": "reference"}), layer, variant),
+                                 ("freeze", "close this version; analyses need this"), ("new-version", "open a copy for changes"), ("show", "texts and labels", (("--corpus-version",), {}), js)):
+        q = m.add_parser(action, help=help_)
+        q.add_argument("name")
+        q.set_defaults(fn=cmd_corpus)
+        for names, kw in args:
+            q.add_argument(*names, **kw)
+    where = [(("--documents",), {"type": int, "nargs": "+"}), (("--corpus",), {}), (("--corpus-version",), {})]
+    add("methods", cmd_methods, "analyses, their settings and limits")
+    add("analyse", cmd_analyse, "count, compare, test; every analysis is recorded", (("method",), {"choices": list(study.ANALYSES)}), *where, (("--disputed",), {"type": int, "help": "document to compare with the corpus"}), (("--set",), {"action": "append", "metavar": "NAME=VALUE"}),
+        (("--seed",), {"type": int, "default": 20261225}), (("--limit",), {"type": int, "default": 30, "help": "rows to print"}), (("--csv",), {"type": Path, "help": "also write the first table to a new file"}), by, js)
+    add("concordance", cmd_concordance, "a word in its places", (("word",), {}), *where, (("--context",), {"type": int, "default": 8, "help": "words on each side"}), (("--any-spelling",), {"action": "store_true", "help": "also old spellings of the same word"}), (("--starts-with",), {"action": "store_true"}),
+        (("--lemma",), {"action": "store_true"}), (("--division",), {"type": int, "default": 0}), (("--limit",), {"type": int, "default": 100}), js)
+    m = s.add_parser("run", help="recorded analyses").add_subparsers(dest="action", required=True)
+    for action, extra in (("show", []), ("repeat", [by])):
+        q = m.add_parser(action)
+        q.add_argument("run", type=int)
+        q.set_defaults(fn=cmd_run)
+        for names, kw in extra:
+            q.add_argument(*names, **kw)
     add("provenance", cmd_provenance, "W3C PROV-JSON of a document", doc)
     add("verify", cmd_verify, "compare all files and texts with their fingerprints")
     add("guard", cmd_guard, "find private data and keys that git would publish", (("--staged",), {"action": "store_true"}))
@@ -183,8 +340,10 @@ def main(argv=None) -> int:
         return a.fn(a) or 0
     except ValidationError as e:
         message = "; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors())
-    except (ImportRefused, StoreError, LookupError, OSError, ValueError, yaml.YAMLError) as e:
+    except (ImportRefused, Refused, StoreError, LookupError, OSError, ValueError, yaml.YAMLError) as e:
         message = " ".join(str(e).split())
+    except (psycopg.errors.RaiseException, psycopg.errors.CheckViolation, psycopg.errors.ForeignKeyViolation, psycopg.errors.InvalidTextRepresentation) as e:
+        message = " ".join(e.diag.message_primary.split())
     except psycopg.errors.UndefinedTable:
         message = "The database is not prepared. Run: gtrdh db migrate"
     except psycopg.OperationalError as e:

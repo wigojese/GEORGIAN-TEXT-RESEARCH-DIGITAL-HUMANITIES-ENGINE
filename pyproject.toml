@@ -4,16 +4,18 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gtrdh"
-version = "0.1.0"
+version = "0.2.0"
 description = "Georgian Text Research & Digital Humanities Engine: evidence-linked analysis of Georgian texts"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [
   "lxml>=6.0",
+  "numpy>=2.0",
   "psycopg[binary]>=3.2",
   "pydantic>=2.10",
   "pypdfium2>=5.0",
   "pyyaml>=6.0",
+  "scipy>=1.14",
 ]
 
 [project.optional-dependencies]
