@@ -2,7 +2,7 @@
 
 A research tool for Old, Middle, New and Modern Georgian texts. Every number and every statement in it leads back to a passage, a recorded run or a publication that was read.
 
-**State: 0.10.0, for trial use.** The software runs and its methods are measured, but no specialist has checked its judgements yet, so it is not called scientifically complete: [known limitations](docs/known-limitations.md). Texts can be imported, described, searched, counted and compared. Direct speech, narrative units, characters and their networks can be studied together with a reader. Themes, motifs and shared passages can be followed through a corpus. Witnesses of a text can be compared word by word and written as TEI. All of this can be used from a Georgian interface in the browser, and reports come out as Word, PDF, HTML, Markdown, TEI or JSON. One work can also be shown as a visual story, a page to scroll through.
+**State: 0.12.0, for trial use.** The software runs and its methods are measured, but no specialist has checked its judgements yet, so it is not called scientifically complete: [known limitations](docs/known-limitations.md). Texts can be imported, described, searched, counted and compared. Direct speech, narrative units, characters and their networks can be studied together with a reader. Themes, motifs and shared passages can be followed through a corpus. Witnesses of a text can be compared word by word and written as TEI. All of this can be used from a Georgian interface in the browser, and reports come out as Word, PDF, HTML, Markdown, TEI or JSON. One work can also be shown as a visual story, a page to scroll through.
 
 | Phase | Part | State |
 |---|---|---|
@@ -18,7 +18,7 @@ A research tool for Old, Middle, New and Modern Georgian texts. Every number and
 | 12 | Interface with 26 sections, pictures, reports, backup and deletion | done; tried in one browser, not yet with other users |
 | 13 | Scientific validation: unseen works, trials with nothing to find, three periods of the language, two copies of one work, repetition, speed | done, [results](docs/methodology/scientific-validation.md); an independent reader is still missing |
 | 14 | Installation, guides, methodology, models, data sets, limitations | done; licence and publication are open |
-| 15 | Visual stories of single works; shairi and rhyme | two kinds of page; the [verse method](docs/methodology/verse.md) is experimental |
+| 15 | Visual stories of single works; shairi and rhyme | findings with figures, for verse and prose; the [verse method](docs/methodology/verse.md) is experimental |
 
 ## Start
 

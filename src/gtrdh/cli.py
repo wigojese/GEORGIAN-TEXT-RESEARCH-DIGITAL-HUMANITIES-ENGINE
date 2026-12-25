@@ -568,7 +568,7 @@ def parser():
     q.add_argument("--private", action="store_true", help="for your own use, with numbers from texts whose rights record keeps them here")
     q.set_defaults(fn=cmd_report)
     m = s.add_parser("story", help="a visual story of one work, a page to scroll through").add_subparsers(dest="action", required=True)
-    q = m.add_parser("template", help="print an empty sheet: verse for poems in shairi, voices for prose")
+    q = m.add_parser("template", help="print an empty sheet: verse for poems in shairi, prose for prose")
     q.add_argument("kind", choices=list(story.KINDS))
     q.set_defaults(fn=cmd_story)
     q = m.add_parser("write", help="write the page from stored runs")
