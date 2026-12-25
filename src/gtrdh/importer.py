@@ -3,18 +3,17 @@
 The run is written first and separately, so a failed import stays visible. Everything else is one transaction.
 """
 import hashlib
-import platform
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from psycopg.types.json import Jsonb
 
-from . import __version__
+from . import __version__, runs
 from .ingestion import ImportRefused, extract
 from .ingestion.api import DEFAULT_MAX_BYTES
 from .metadata import ImportRecord, MetaField, check_fields
+from .runs import agent
 from .store import FileStore, StoreError
 
 METHOD_CARD = {
@@ -49,19 +48,8 @@ def _one(conn, sql, *args):
     return conn.execute(sql, args).fetchone()[0]
 
 
-def agent(conn, name: str, kind="person") -> int:
-    row = conn.execute("SELECT id FROM agent WHERE preferred_name=%s AND kind=%s ORDER BY id LIMIT 1", (name, kind)).fetchone()
-    return row[0] if row else _one(conn, "INSERT INTO agent (kind, preferred_name) VALUES (%s,%s) RETURNING id", kind, name)
-
-
 def environment() -> dict:
-    out = {"gtrdh": __version__, "python": platform.python_version()}
-    for p in ("lxml", "pypdfium2", "psycopg"):
-        try:
-            out[p] = version(p)
-        except PackageNotFoundError:
-            out[p] = "unknown"
-    return out
+    return runs.environment(("lxml", "pypdfium2", "psycopg"))
 
 
 def _start_run(conn, who, path, sha, options) -> int:

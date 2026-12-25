@@ -31,7 +31,7 @@ def one(conn, q, *a):
 
 
 def test_migrations_run_once(conn):
-    assert db.migrate(conn) == [] and one(conn, "SELECT count(*) FROM schema_migration")[0] == 2
+    assert db.migrate(conn) == [] and one(conn, "SELECT count(*) FROM schema_migration")[0] == len(db.migration_files())
 
 
 def test_original_text_and_file_come_back_unchanged(conn, store, txt, rec):

@@ -32,8 +32,12 @@ def refused(conn, needle, sql, *args):
 
 def test_words_and_quotations_must_match_the_text(conn, text):
     rep, one = text
-    one("INSERT INTO token (representation_id, ord, start_pos, end_pos, form) VALUES (%s, 1, 0, 6, 'ძალითა')", rep)
-    refused(conn, "does not match", "INSERT INTO token (representation_id, ord, start_pos, end_pos, form) VALUES (%s, 2, 1, 7, 'ძალითა')", rep)
+    run = one("SELECT run_id FROM representation WHERE id = %s", rep)
+    division = one("INSERT INTO segment_set (representation_id, scheme, scheme_version, origin, run_id) VALUES (%s, 's', '1', 'B_measurement', %s) RETURNING id", rep, run)
+    tz = one("INSERT INTO tokenization (representation_id, rules, rules_version, stage, sentence_set_id, run_id) VALUES (%s, 'r', '1', 'old', %s, %s) RETURNING id", rep, division, run)
+    one("INSERT INTO token (tokenization_id, kind, representation_id, ord, start_pos, end_pos, form) VALUES (%s, 'word', %s, 1, 0, 6, 'ძალითა')", tz, rep)
+    refused(conn, "does not match", "INSERT INTO token (tokenization_id, kind, representation_id, ord, start_pos, end_pos, form) VALUES (%s, 'word', %s, 2, 1, 7, 'ძალითა')", tz, rep)
+    refused(conn, "takes no new results", "INSERT INTO run_result (run_id, origin, kind) VALUES (%s, 'B_measurement', 'x')", run)
     one("INSERT INTO evidence (kind, representation_id, start_pos, end_pos, quote) VALUES ('text_span', %s, 7, 10, 'მით')", rep)
     refused(conn, "does not match the source", "INSERT INTO evidence (kind, representation_id, start_pos, end_pos, quote) VALUES ('text_span', %s, 7, 10, 'იგი')", rep)
 

@@ -3,14 +3,14 @@ from pathlib import Path
 
 from .. import text as text_checks
 from ..problems import Problem
-from . import docx, epub, markup, pdf, plain, tei
+from . import conllu, docx, epub, markup, pdf, plain, tei
 from .model import Extraction, ImportRefused
 
 DEFAULT_MAX_BYTES = 200_000_000
 IMAGES = {b"\x89PNG\r\n\x1a\n": "image/png", b"\xff\xd8\xff": "image/jpeg", b"II*\x00": "image/tiff", b"MM\x00*": "image/tiff",
           b"\x00\x00\x00\x0cjP  ": "image/jp2"}
 SUFFIXES = {".txt": "text", ".md": "markdown", ".markdown": "markdown", ".html": "html", ".htm": "html", ".xhtml": "html", ".csv": "csv", ".tsv": "csv",
-            ".json": "json", ".jsonl": "json", ".xml": "xml", ".tei": "xml", ".docx": "docx", ".doc": "doc", ".pdf": "pdf", ".epub": "epub",
+            ".json": "json", ".jsonl": "json", ".xml": "xml", ".tei": "xml", ".conllu": "conllu", ".docx": "docx", ".doc": "doc", ".pdf": "pdf", ".epub": "epub",
             ".png": "image", ".jpg": "image", ".jpeg": "image", ".tif": "image", ".tiff": "image", ".jp2": "image", ".webp": "image"}
 
 
@@ -58,6 +58,8 @@ def extract(path, *, encoding: str | None = None, text_field: str | None = None,
         x = markup.read_html(data, encoding)
     elif kind == "xml":
         x = tei.read_xml(data)
+    elif kind == "conllu":
+        x = conllu.read_conllu(data)
     elif kind == "docx":
         x = docx.read_docx(data, max_bytes)
     elif kind == "doc":
