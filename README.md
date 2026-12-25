@@ -2,7 +2,7 @@
 
 A research tool for Old, Middle, New and Modern Georgian texts. Every number and every statement in it leads back to a passage, a recorded run or a publication that was read.
 
-**State: 0.2.0, early.** Texts can be imported, described, divided into words and sentences, searched, counted and compared. Plot, characters, themes and manuscripts cannot be analysed yet.
+**State: 0.3.0, early.** Texts can be imported, described, searched, counted and compared. Direct speech, narrative units, characters and their networks can be studied together with a reader. Themes, text reuse and manuscripts cannot be analysed yet.
 
 | Phase | Part | State |
 |---|---|---|
@@ -11,7 +11,9 @@ A research tool for Old, Middle, New and Modern Georgian texts. Every number and
 | 5 | Import, metadata, provenance, storage | done |
 | 6 | Unicode handling, normalization, words, sentences, morphology | done; lemmas and grammar of Old and Middle Georgian are drafts, [measured](docs/methodology/preprocessing.md) |
 | 7 | Frequencies, concordance, word statistics, stylometry, comparison | done; tested on prose of 1880 to 1930, [measured](docs/methodology/analysis-validation.md) |
-| 8-11 | Narrative, characters, themes, text reuse, manuscripts | not started |
+| 8 | Narrative and grammar: speech, borders, narrative map, reader marks, corrected readings, claims with evidence | done; what is recognised and what is not is [measured](docs/methodology/narrative-and-characters.md) |
+| 9 | Characters: names, register, relations with passages, networks, change over the text | done; pronouns are not resolved |
+| 10-11 | Themes, text reuse, manuscripts | not started |
 | 12-14 | Interface, validation, release | not started |
 
 ## Start
@@ -30,7 +32,7 @@ gtrdh tokenize 1 --period modern --by "Your name"
 gtrdh analyse words --documents 1 --by "Your name"
 ```
 
-Guides: [import](docs/user-guides/import.md), [analysis](docs/user-guides/analysis.md).
+Guides: [import](docs/user-guides/import.md), [analysis](docs/user-guides/analysis.md), [narrative and characters](docs/user-guides/narrative-and-characters.md).
 
 ## What it will not do
 
@@ -45,7 +47,7 @@ Guides: [import](docs/user-guides/import.md), [analysis](docs/user-guides/analys
 - `.claude/skills/georgian-text-research/` the skill for Claude Code
 - `docs/architecture/` design, `docs/decisions/` why it is so, `docs/methodology/` rules of reading
 - `validation/` tests on real texts with all results
-- `docs/bibliography/` 229 works with a note on how much of each was read
+- `docs/bibliography/` 230 works with a note on how much of each was read
 - `docs/research/pilot-selection.md` proposed pilot texts
 
 ## Licence

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 (2026-12-25)
+
+- Direct speech by quotation marks, dashes and the particle -ო, with reporting verbs and, where named, the speaker.
+- Headings of a text and, apart from them, proposed borders with reasons, measured on 47 works.
+- Map of the narration by chapters or other units; pictures as SVG.
+- Marks by readers in twelve schemes or an own one; comparison of two readings.
+- Lemmas and forms corrected in a table; the draft and every change are kept.
+- Claims with evidence, limits and other explanations, reviewed by a person; words of a language model are marked.
+- Characters: candidates for names, register, mentions with case, open titles, relations with passages and review, networks for two definitions of "together", change over the text.
+- Grammar counts that show what is unknown.
+- One work of a Markdown collection can be imported alone (`--section`). Backslash escapes no longer split words.
+- Import of long files with many paragraphs is much faster.
+
 ## 0.2.0 (2026-12-25)
 
 - Normalization profiles as separate layers, with every changed place traceable; own profiles in YAML.

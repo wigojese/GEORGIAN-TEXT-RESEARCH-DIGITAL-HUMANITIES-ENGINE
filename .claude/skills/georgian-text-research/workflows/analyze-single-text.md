@@ -8,12 +8,13 @@ Use for one work, one chapter or one poem. If the question is about its place am
 - `gtrdh tokenize ID --period new`, then `gtrdh analyse words --documents ID` for frequency and dispersion, `gtrdh analyse lexis --documents ID` for vocabulary, word and sentence length and punctuation
 - `gtrdh analyse phrases --documents ID` for repeated phrases, `gtrdh concordance WORD --documents ID` for passages
 - one chapter alone: `--set division=3`, if the file marks chapters
+- `gtrdh analyse speech --documents ID` and `gtrdh analyse narrative --documents ID` for direct speech and a map by chapters; for structure and characters go to their workflows
 - close reading with exact places through `gtrdh text ID --start N --end M`
 - for verse: syllables and word breaks counted by a short script that is shown
 
 ## Needs a module that does not exist yet
 
-Scenes, characters, themes. Lemmas and grammar exist as drafts from `gtrdh annotate`; for Old and Middle Georgian they must be corrected before they are counted.
+Themes. Lemmas and grammar exist as drafts from `gtrdh annotate`; for Old and Middle Georgian correct them first with `gtrdh reading queue ID`.
 
 ## Steps
 

@@ -56,7 +56,7 @@ def test_named_commands_and_options_exist():
             words = line.split()
             assert words[0] in sub, (f.name, line)
             p = sub[words[0]]
-            if words[0] in ("metadata", "corpus", "run") and len(words) > 1:
+            if p._subparsers and len(words) > 1:
                 p = p._subparsers._group_actions[0].choices[words[1]]
             known = {o for a in p._actions for o in a.option_strings}
             for o in re.findall(r"(?<!\S)--[a-z-]+", line.split("#")[0]):
@@ -74,7 +74,7 @@ def test_the_skill_describes_this_version_and_all_analyses():
 
 def test_only_works_that_were_read_are_cited():
     bib = dict(re.findall(r"@\w+\{([\w-]+),.*?note = \{Status: ([A-Z ,]+)", text(ROOT / "docs/bibliography/gtr-dh.bib"), re.S))
-    assert len(bib) == 229
+    assert len(bib) == 230
     cited = {(f.name, k) for f in FILES for k in re.findall(r"\[@([\w-]+)", text(f))}
     assert len({k for _, k in cited}) > 25
     for f, k in cited:

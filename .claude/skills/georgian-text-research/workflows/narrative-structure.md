@@ -2,11 +2,16 @@
 
 ## Can be done now
 
-A division of the text into scenes, levels and speech by reading, with start and end of each part. Use the positions from `gtrdh text ID --start N --end M`.
+- `gtrdh analyse speech --documents ID` for direct speech, `gtrdh analyse narrative --documents ID` for a map by chapters
+- `gtrdh analyse divisions --documents ID` for headings and proposed borders; two of three proposals miss, so read each place
+- `gtrdh units template ID --scheme tempo`, fill in, `gtrdh units add ID FILE`; schemes for parts, tempo, order, levels, narrator, perspective, speech, events, plot and others
+- `gtrdh units compare SET SET` for the agreement of two readers
+- the marks on the map: `gtrdh analyse narrative --documents ID --set marks=SET,SET`; as units: `--set units=set:SET`
+- the interpretation: `gtrdh claim add FILE`
 
 ## Needs a module that does not exist yet
 
-Storing segments of several annotators, computing agreement, comparing structures between texts. Automatic recognition of scenes or events is not planned for Old Georgian until it is tested.
+Recognition of scenes, narrators, levels, order in time, free indirect speech and events. A cue word is a place to read, not an analepsis. Comparing the structures of several texts in one step.
 
 ## Steps
 

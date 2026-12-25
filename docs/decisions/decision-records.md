@@ -101,3 +101,33 @@ The impostors score alone named somebody in up to 79 percent of the trials in wh
 
 ## 31. The concordance is not a run
 It shows passages and measures nothing. All other analyses are runs.
+
+## 32. Program marks and reader marks never share a set
+Headings are source, proposed borders are a guess, a reader's division belongs to its reader. All three can be shown side by side. Alternative: one division with corrections, rejected because nobody could tell later who decided what.
+
+## 33. Marks, registers, readings and claims are entered as files
+A person fills in a YAML file or a table and enters it. Places are named by quotation, and a quotation that occurs twice is refused. Alternative: commands for each mark, rejected as slow and hard to check. The interface of Phase 12 will write the same data.
+
+## 34. Nothing entered is changed; a new version is added
+A set of marks, a register and a checked set of readings are each stored once. An analysis notes which one it used, so an old network can be repeated after the register was corrected.
+
+## 35. Borders are proposed with learned weights, but with visible reasons
+Six simple signals with weights from a logistic regression, tested without the author. Each proposal shows what each signal gave. A language model was not tried, because the texts may not leave.
+
+## 36. Speakers are named only from the reporting clause
+Turns are not given out by alternation. Precision was preferred to coverage, and the share of turns without a speaker is always printed.
+
+## 37. A person writes the register of characters
+The program proposes names and finds the places of names in the register. Fully automatic characters were rejected: Georgian writes no capitals, and a wrong merging of two persons spoils everything after it.
+
+## 38. A shared title belongs to nobody
+"The king" may be two men. Such a place keeps its candidates and is left out of all counts.
+
+## 39. Being together is a measurement, a relation is a statement
+Co-occurrence stays in the results of a run. The table of relations accepts only named kinds with a passage; "together" is not among them, and the database refuses to confirm a relation without evidence and without a recorded review.
+
+## 40. Two definitions of "together" by default
+The order of characters may turn round with the unit. The program prints both and their agreement.
+
+## 41. Chance for pairs by shifting along the text
+A test that treats paragraphs as independent makes one long scene look like many meetings. Sliding one person's places keeps the clusters. Alternative: hypergeometric test, rejected for that reason.

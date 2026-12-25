@@ -31,6 +31,8 @@ These studies are on German prose. For Old Georgian the needed syntax analysis i
 
 You may be one of the readers, as kind E. You do not replace the second person.
 
+The program stores marks under these schemes and computes agreement word by word and at borders: see [narrative structure](../workflows/narrative-structure.md). Borders can also be proposed from a change of vocabulary, as in TextTiling [@nar-hearst-1997]; on 47 Georgian works about one proposal in three met a chapter heading.
+
 ## Limits
 
 - Free indirect speech is hard for people and for programs [@nar-piper-2021].

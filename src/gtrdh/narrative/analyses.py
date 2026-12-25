@@ -73,7 +73,7 @@ def _divisions(texts, p, seed) -> Output:
     t = texts[0]
     r = divisions.propose(t.body, count=p["count"])
     out = Output({"headings": [{"heading": t.body[s:e], "start": s} for s, e in divisions.headings(t.body)], "proposed": r["borders"]}, {"paragraphs": r["paragraphs"], "origin_of_headings": "the text", "origin_of_proposed": "the program"},
-                 ["Proposed borders are a guess: on 46 works a third of them met a chapter of the author when the number of chapters was known"])
+                 ["Proposed borders are a guess: on 47 works about one in three met a chapter heading of the text"])
     if r["note"]:
         out.warnings.append(r["note"])
     return out

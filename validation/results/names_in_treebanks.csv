@@ -1,0 +1,8 @@
+file,words,names_3_times_or_more,of_these_found,candidates,candidates_that_are_names,names_among_first_30
+ka_glc-test.conllu,9283,7,0,97,3,0
+ka_gnc-test.conllu,10426,40,23,77,26,20
+ka_gnc-train.conllu,11516,20,13,79,15,9
+oge_glc-test.conllu,12562,25,6,70,7,3
+oge_glc-train.conllu,17234,20,7,104,12,8
+oge_midglauro-test.conllu,5928,12,4,22,3,3
+oge_oglauro-test.conllu,11411,38,14,61,23,13

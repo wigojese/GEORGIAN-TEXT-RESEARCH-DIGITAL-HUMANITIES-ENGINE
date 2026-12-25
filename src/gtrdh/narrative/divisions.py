@@ -1,7 +1,7 @@
 """Where a text is divided: headings the text itself has, and borders a program proposes.
 
 The two are never mixed. A heading is part of the source; a proposed border is a guess with its reasons.
-The weights come from a logistic regression on 46 works whose authors marked their chapters (validation/borders.py).
+The weights come from a logistic regression on 47 works with chapter headings (validation/chapter_borders.py).
 """
 import re
 
@@ -18,7 +18,7 @@ BACKWARD = ("ის", "იგი", "ეს", "ამ", "მან", "იმა�
 STOP = frozenset("""ამას ამის ამათ ამან იმას იმის იმან იმათ მათ მისი მისს მისთვის თავის თავისი თქვენ ჩვენ ჩვენი თქვენი ჩემი შენი ჩემს შენს როგორც როგორ როცა როდესაც სადაც რომელიც რომელსაც რომლის რამდენი
  მაგრამ მხოლოდ თითქოს რადგან ვიდრე სანამ აღარ კიდევ უკვე ისევ მაინც მეტი უფრო ძალიან ყველა ყოველ ყოველი იყო იყვნენ არის იქნება ჰქონდა აქვს უნდა შეიძლება უთხრა ჰკითხა თქვა ერთი ერთმა ერთს მეორე ასეთი ისეთი
  რაღაც ვიღაც არაფერი არავინ სხვა ახლა მერე შემდეგ მაშინ თავი თითონ თვითონ თუმცა ხოლო რომელი რომელმან ესე ესრეთ ვითარცა რამეთუ რათა უკუე ამისა მისსა მისა თჳსა ჩუენ თქუენ იგინი მათი მათსა""".split())
-WEIGHTS = {"overlap": 0.82, "narrator": 0.67, "vocabulary": 0.72, "length": 0.67, "time": 0.22, "deixis": 0.22}
+WEIGHTS = {"overlap": 0.84, "narrator": 0.66, "vocabulary": 0.71, "length": 0.67, "time": 0.22, "deixis": 0.22}
 REASONS = {"overlap": "little in common with the paragraphs before", "narrator": "the narrator speaks after a break", "vocabulary": "new vocabulary", "length": "a long paragraph", "time": "time expression", "deixis": "does not begin with a word that points back"}
 CUTOFF = 1.5
 

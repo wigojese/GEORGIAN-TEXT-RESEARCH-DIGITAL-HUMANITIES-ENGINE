@@ -264,6 +264,8 @@ The structure in the specification is kept with two changes: Python code lives i
 
 ## 14. What was checked
 
+Phases 8 and 9: speech, borders, names and speakers on uploaded Georgian literature and treebanks. Numbers, limits and the list of features that were left out are in `docs/methodology/narrative-and-characters.md`. The program notes in every run which marks, register and readings it used.
+
 Phases 6 and 7: borders of words and sentences and readings against five treebanks, distances against stylo, attribution on 108 stories of 11 known authors. The first run on novels showed that the database read the whole text again for each word; the checks were rewritten. The first attribution rule failed when the true author was missing and was replaced. Numbers are in `docs/methodology/`, scripts and all results in `validation/`.
 
 Phase 5, on real files: 501 inscriptions and nine Word files in an old font were imported; the integrity check found no difference afterwards. The first run exposed a wrong alignment between the two TEI layers, refused by the database and then corrected. Details are in the two methodology files. The automatic tests are in `tests/`.
