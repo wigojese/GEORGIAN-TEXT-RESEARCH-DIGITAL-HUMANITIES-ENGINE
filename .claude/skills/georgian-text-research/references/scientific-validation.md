@@ -8,7 +8,7 @@
 
 A label holds for one period and one kind of text. Good results on modern Georgian say nothing about the tenth century.
 
-At present the import of files is tested. No method of analysis has a label.
+The program prints the label of each analysis with `gtrdh methods`. Counting is tested against values worked out by hand. `style` is tested on stories of 1880 to 1930 only. `authorship` and `rolling` are experimental. Nothing is validated in the sense of this table yet.
 
 ## Known-answer problems
 

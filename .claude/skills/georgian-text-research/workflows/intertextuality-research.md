@@ -3,12 +3,13 @@
 ## Can be done now
 
 - compare two passages placed side by side, with positions
-- search exact strings in imported texts by a shown script
+- search a phrase word by word with `gtrdh concordance WORD --corpus NAME --any-spelling`
+- `gtrdh analyse phrases --corpus NAME` finds exact phrases that return in the corpus, also between texts; open them with the concordance to see where
 - check a suspected Bible quotation against a named Georgian edition or version that you opened
 
 ## Needs a module that does not exist yet
 
-Automatic search for shared word sequences, near matches and similar meaning.
+Search for near matches and for similar meaning, with a baseline for common wording.
 
 ## Steps
 

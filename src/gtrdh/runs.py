@@ -78,10 +78,10 @@ def recorded(conn, method: Method, question: str, *, by: str, parameters=None, i
     try:
         yield run
         extra = {**run.notes, **({"warnings": run.warnings} if run.warnings else {})}
-        conn.execute("UPDATE analysis_run SET status='succeeded', finished_at=now(), parameters = parameters || %s WHERE id=%s", (Jsonb(extra), run_id))
+        conn.execute("UPDATE analysis_run SET status='succeeded', finished_at=clock_timestamp(), parameters = parameters || %s WHERE id=%s", (Jsonb(extra), run_id))
         conn.commit()
     except BaseException as e:
         conn.rollback()
-        conn.execute("UPDATE analysis_run SET status='failed', error=%s, finished_at=now() WHERE id=%s", (f"{type(e).__name__}: {e}", run_id))
+        conn.execute("UPDATE analysis_run SET status='failed', error=%s, finished_at=clock_timestamp() WHERE id=%s", (f"{type(e).__name__}: {e}", run_id))
         conn.commit()
         raise

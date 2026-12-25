@@ -77,3 +77,27 @@ Correction to record 15 and to the first design, which said that the border of l
 
 ## 23. The skill cites only what was read
 A test compares every citation in the skill with the reading status in the bibliography. Works known by abstract carry the word "abstract".
+
+## 24. A text may be divided into words in several ways
+Each division is kept with its rules, version and period, and analyses hang on one division. Alternative: one division per layer, rejected because a better tokenizer would silently change old results.
+
+## 25. The search layer is not a text to quote or count
+Old spellings are folded together only for finding words. No command chooses this layer by itself.
+
+## 26. Readings from attested forms before a trained model
+For Old Georgian a look-up in the open treebanks gave better lemmas than the available models, needs no graphics card, and says for each word whether it was seen or guessed. Alternative: train a tagger, deferred until corrected data exist.
+
+## 27. A corpus is frozen with its word divisions
+Otherwise a new tokenization would change a finished comparison. Labels are free, because each study differs, but the program warns about the usual confounders.
+
+## 28. Eder's Delta as in stylo
+The weights follow stylo 0.7.71 and not the shorter formula sometimes given, so that results can be compared with published work done in R.
+
+## 29. Key words: Zeta for order, whole texts for the test
+Log-likelihood is shown and not used for a decision, because it treats each word as independent.
+
+## 30. Attribution limits are set per corpus and tried without the true author
+The impostors score alone named somebody in up to 79 percent of the trials in which the author was missing. The limits now cover score and distance and may give at most 5 percent of known texts to a wrong author; error rates come from authors held out. If they are above 10 percent, the feature set is not used. Alternative: fixed limits from the literature, rejected because corpora differ and none is Georgian.
+
+## 31. The concordance is not a run
+It shows passages and measures nothing. All other analyses are runs.

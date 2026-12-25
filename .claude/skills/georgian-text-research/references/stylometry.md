@@ -28,6 +28,16 @@ The study closest to Old Georgian hagiography worked on one medieval French manu
 
 Language matters: performance varied between corpora of different languages and with corpus make-up [@sty-schoch-2024]. We found no published test of Delta on Georgian. That means not found by us; it is not proof that none exists.
 
+## Our own test on Georgian
+
+25 December 2026: 108 stories by 11 authors, about 1880 to 1930, from Georgian Wikisource, edition not named. Full tables: `docs/methodology/analysis-validation.md`.
+
+- Nearest author right with Cosine Delta: 85 to 97 percent for whole texts, 81 to 94 for 2,000 words, 63 to 83 for 1,000, depending on the features.
+- With the true author taken out, the usual impostors score alone still named somebody in 14 to 79 percent of the trials. `gtrdh analyse authorship` therefore also limits the distance and tests both cases on the corpus at hand.
+- Our distances equal those of `stylo` 0.7.71 on the same table.
+
+This says nothing about Old or Middle Georgian, verse, or translations.
+
 ## What may be said
 
 "Consistent with candidate A among those tested", "inconsistent with all", or "undecided". A distance is not a probability. "The author is A" is never a result of stylometry alone.

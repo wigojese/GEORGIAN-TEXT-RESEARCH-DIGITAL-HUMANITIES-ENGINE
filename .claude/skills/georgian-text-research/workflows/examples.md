@@ -16,7 +16,7 @@ The person attached a Word file.
 ## 2. Authorship: "Did the same person write both chronicles?"
 
 1. Check conditions first. Suppose both chronicles are edited in the same series, and there is one certain text by the candidate.
-2. Answer: "This cannot be decided by style statistics now. One certain text is not enough, and the programs for it do not exist yet in this project. What can be done today is to collect what manuscripts and scholars say."
+2. Answer: "This cannot be decided by style statistics now. One certain text is not enough: the program asks for at least two works by two authors and a third author as control, and it was never tested on Old Georgian. What can be done today is to collect what manuscripts and scholars say."
 3. Offer the way: certain texts needed, control authors, and what a negative result would look like.
 4. Do not add "but my impression is".
 

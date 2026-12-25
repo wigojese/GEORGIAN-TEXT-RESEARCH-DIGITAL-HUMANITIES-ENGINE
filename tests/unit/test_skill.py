@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from gtrdh import cli
+from gtrdh import __version__, cli, study
 
 ROOT = Path(__file__).parents[2]
 SKILL = ROOT / ".claude/skills/georgian-text-research"
@@ -56,13 +56,20 @@ def test_named_commands_and_options_exist():
             words = line.split()
             assert words[0] in sub, (f.name, line)
             p = sub[words[0]]
-            if words[0] == "metadata" and len(words) > 1:
+            if words[0] in ("metadata", "corpus", "run") and len(words) > 1:
                 p = p._subparsers._group_actions[0].choices[words[1]]
             known = {o for a in p._actions for o in a.option_strings}
             for o in re.findall(r"(?<!\S)--[a-z-]+", line.split("#")[0]):
                 assert o in known, (f.name, line)
             found += 1
     assert found > 10
+
+
+def test_the_skill_describes_this_version_and_all_analyses():
+    s = text(SKILL / "SKILL.md")
+    assert f"Version {__version__} " in s
+    for name in study.ANALYSES:
+        assert re.search(rf"`gtrdh analyse [^`]*\b{name}\b|`{name}`", s), name
 
 
 def test_only_works_that_were_read_are_cited():

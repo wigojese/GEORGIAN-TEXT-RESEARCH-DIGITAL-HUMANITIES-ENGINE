@@ -559,6 +559,8 @@ def _authorship(texts, p, seed) -> Output:
     enough = {a for a in set(labels) if len({w for w, l in zip(works, labels) if l == a}) >= 2}
     if len(enough) < 2 or len(set(labels)) < 3:
         raise Refused("Too few comparison texts: at least two authors with two works each, and a third author as control")
+    if len(known) < 20:
+        warnings.append(f"With {len(known)} known texts an error rate of 5 percent cannot be shown")
     if len(set(labels)) < 5:
         warnings.append("Fewer than five authors: a stranger can easily look like one of them")
     metric, sets, scores_rows, checks = _metric(p), parse_features(p["features"]), [], []
@@ -568,17 +570,16 @@ def _authorship(texts, p, seed) -> Output:
         counts, test = [st.features(t.series(), kind, n) for t in known], st.features(disputed.series(), kind, n)
         loo = st.leave_one_out(counts, labels, n=size, metric=metric, groups=works, culling=p["culling"], permutations=p["permutations"], seed=seed)
         cal = st.calibrate(counts, labels, n=size, metric=metric, groups=works, iterations=p["iterations"], culling=p["culling"], seed=seed)
-        usable = loo["p"] is not None and loo["p"] < 0.05 and cal["same_author_right"] > cal["different_author_wrong"]
-        s = st.impostors(counts, labels, test, n=size, metric=metric, iterations=p["iterations"], culling=p["culling"], seed=seed)
+        # Only the error rates on authors who took no part in setting the limits decide whether the method may speak here.
+        usable = loo["p"] is not None and loo["p"] < 0.05 and cal["known_named_right"] >= 0.5 and cal["known_named_wrong"] <= 0.1 and cal["strangers_named"] <= 0.1
+        s = st.compare(counts, labels, test, n=size, metric=metric, iterations=p["iterations"], culling=p["culling"], seed=seed)
         v, who = st.verdict(s, cal)
-        d = st.nearest_distances(counts, test, n=size, metric=metric, culling=p["culling"])
-        nearest = {a: float(min(x for x, l in zip(d, labels) if l == a)) for a in sorted(set(labels))}
-        checks.append({"features": name, "known_texts": loo["texts"], "known_texts_right": loo["correct"], "accuracy": loo["accuracy"], "mean_by_author": loo["mean_by_author"], "largest_author_share": loo["majority_share"], "p": loo["p"],
-                       **{k: cal[k] for k in ("lower", "upper", "same_author_right", "same_author_wrong", "different_author_right", "different_author_wrong")}, "usable": usable, "result": v, "candidates": who})
-        scores_rows += [{"features": name, "author": a, "score": s[a], "nearest_distance": nearest[a]} for a in sorted(s, key=lambda a: (-s[a], a))]
+        checks.append({"features": name, "result": v, "candidates": who, "usable": usable, "known_texts": loo["texts"], "nearest_author_right": loo["accuracy"], "mean_by_author": loo["mean_by_author"], "largest_author_share": loo["majority_share"], "p": loo["p"],
+                       **{k: v for k, v in cal.items() if k != "known_texts"}})
+        scores_rows += [{"features": name, "author": a, "share_of_rounds_won": s[a]["share"], "nearest_distance": s[a]["distance"]} for a in sorted(s, key=lambda a: (-s[a]["share"], s[a]["distance"], a))]
     good = [c for c in checks if c["usable"]]
     if not good:
-        outcome, who, why = "undecided", [], "The method does not recognise the known authors in this corpus, so it may not be applied to the disputed text."
+        outcome, who, why = "undecided", [], "On the known texts of this corpus the method misses too many authors or names authors for strangers too often, so it may not be applied here."
     elif all(c["result"] == "consistent" for c in good) and len({c["candidates"][0] for c in good}) == 1 and len(good) == len(checks):
         outcome, who, why = "consistent", good[0]["candidates"], "All feature sets point to the same candidate."
     elif all(c["result"] == "inconsistent" for c in good):
@@ -598,10 +599,10 @@ def _authorship(texts, p, seed) -> Output:
                   {"outcome": outcome, "candidates": who, "statement": statement + " This depends on the quality and coverage of the reference corpus.", "reason": why,
                    "all_candidates": sorted(set(labels)), "comparison_corpus": [{"document": t.document, "title": t.title, "author": t.labels["author"], "words": len(t.words)} for t in known],
                    "disputed": {"document": disputed.document, "title": disputed.title, "words": len(disputed.words)}, "features": [c["features"] for c in checks],
-                   "algorithms": [st.METRICS[metric], "nearest neighbour, whole works left out", "general impostors with limits set on known texts"],
-                   "validation": "Known works left out one at a time; error rates of the limits come from authors who took no part in setting them.",
+                   "algorithms": [st.METRICS[metric], "nearest neighbour, whole works left out", "general impostors, with limits for the score and the distance set on known texts"],
+                   "validation": "Every known text was tried twice, with its author among the candidates and without. The error rates come from authors who took no part in setting the limits.",
                    "alternative_explanations": ["same genre, topic or time", "the same editor, publisher or copyist", "a translator's or a school's manner", "an author who is not in the corpus", "imitation"],
-                   "limitations": ["Scores are shares of rounds won, not probabilities.", f"{len(set(labels))} authors and {len(known)} texts are a small corpus.", "Nothing here weighs external evidence: manuscripts, colophons, testimonies."]}, warnings)
+                   "limitations": ["Scores are shares of rounds won and distances, not probabilities.", "Somebody always stands nearest. Whether the author is in the corpus at all cannot be known from the text.", f"{len(set(labels))} authors and {len(known)} texts are a small corpus.", "Nothing here weighs external evidence: manuscripts, colophons, testimonies."]}, warnings)
 
 
 def _evidence(known, labels, disputed, sets, author, top=15):
@@ -673,7 +674,7 @@ ANALYSES = {a.method.code: a for a in (
              {"features": FEATURES, "distance": "cosine-delta", "linkage": "average", "culling": 0.0, "sample": 0, "label": "author"}),
     Analysis(_m("authorship", "Comparison of a disputed text with known authors", "experimental", "With which known author, if any, is the text consistent?", "impostors scores, nearest distances, results on known texts",
                 "the true author may be missing; known texts are certainly by their authors", "genre, period, edition, translation, imitation", "conditional on the corpus; not tested on Old Georgian"), _authorship,
-             {"features": "words:1:200,characters:3:500", "distance": "cosine-delta", "culling": 0.0, "iterations": 100, "permutations": 999}, "C_inference"),
+             {"features": "words:1:200,words:1:500", "distance": "cosine-delta", "culling": 0.0, "iterations": 100, "permutations": 999}, "C_inference"),
     Analysis(_m("rolling", "Nearest author window by window", "experimental", "Does the nearest author change inside the text?", "distances of each window", "a change of hand is longer than a window", "change of topic, scene or speaker",
                 "neighbouring windows overlap and are not independent"), _rolling, {"features": FEATURES, "distance": "cosine-delta", "culling": 0.0, "window": 3000, "step": 500}),
 )}

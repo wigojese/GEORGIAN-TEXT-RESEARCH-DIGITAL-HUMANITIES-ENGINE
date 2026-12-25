@@ -2,14 +2,16 @@
 
 ## Can be done now
 
-- import all texts and compare their records with `gtrdh show ID --json`
-- check that layers and spelling are alike with `gtrdh inspect FILE --json`
-- compare parallel passages by close reading
-- small counts by a shown script, equal samples, labelled ad hoc
+- compare the records with `gtrdh show ID --json`: same layer, spelling, edition, genre?
+- build a corpus with labels for everything in which the texts differ (`gtrdh corpus add NAME ID --label genre=story`) and freeze it
+- `gtrdh analyse style --corpus NAME`: distances, tree, groups that survive other settings. Three texts at least
+- `gtrdh analyse keywords --corpus NAME --set label=genre --set target=story`: distinctive words, with a test if there are enough texts
+- `gtrdh analyse lexis --documents ID ID`: compare `mattr`, not `ttr`, if lengths differ
+- equal samples: `--set sample=2000`
 
 ## Needs a module that does not exist yet
 
-Distinctive words with tests, distances, clusters, alignment of versions.
+Alignment of two versions of one text, comparison of plots and themes.
 
 ## Steps
 

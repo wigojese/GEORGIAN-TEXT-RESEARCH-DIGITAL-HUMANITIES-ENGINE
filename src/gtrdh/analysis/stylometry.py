@@ -168,12 +168,6 @@ def _scaled(pool, train, test, n, metric, culling, only):
     return s.apply(x), s.apply(pool.values([test], chosen))
 
 
-def nearest_distances(counts, test, *, n, metric, culling=0.0, only=None) -> np.ndarray:
-    """Distance of one text to each of the known texts."""
-    z, t = _scaled(Pool([*counts, test]), list(range(len(counts))), len(counts), n, metric, culling, only)
-    return between(t, z, metric)[0]
-
-
 def leave_one_out(counts, labels, *, n, metric, groups=None, culling=0.0, only=None, permutations=999, seed=0) -> dict:
     """Each text is given to the author of its nearest other text. Texts of the same group (one work) are left out together."""
     groups = list(range(len(counts))) if groups is None else groups
@@ -226,69 +220,86 @@ def _impostor_scores(z_train, labels, z_test, metric, iterations, rng, share):
     return {c: s / iterations for c, s in score.items()}
 
 
-def impostors(counts, labels, test, *, n, metric, iterations=100, share=0.5, culling=0.0, only=None, seed=0) -> dict[str, float]:
-    """The general impostors method. The scores are shares of rounds won, not probabilities of authorship."""
+def _scores(pool, train, test, labels, n, metric, iterations, share, culling, only, seed) -> dict[str, dict]:
+    z, t = _scaled(pool, train, test, n, metric, culling, only)
+    won, d = _impostor_scores(z, labels, t, metric, iterations, np.random.default_rng(seed), share), between(t, z, metric)[0]
+    return {c: {"share": won[c], "distance": float(min(x for x, l in zip(d, labels) if l == c))} for c in won}
+
+
+def compare(counts, labels, test, *, n, metric, iterations=100, share=0.5, culling=0.0, only=None, seed=0) -> dict[str, dict]:
+    """For each author: the share of rounds won against the others (general impostors method) and the distance of the nearest text. Neither is a probability."""
     if len(set(labels)) < 2:
         raise ValueError("At least two authors are needed: a candidate and somebody who did not write the text")
-    z, t = _scaled(Pool([*counts, test]), list(range(len(counts))), len(counts), n, metric, culling, only)
-    return _impostor_scores(z, labels, t, metric, iterations, np.random.default_rng(seed), share)
+    return _scores(Pool([*counts, test]), list(range(len(counts))), len(counts), labels, n, metric, iterations, share, culling, only, seed)
 
 
-def _c_at_1(same, different, lower, upper):
-    """Share of right answers, where an unanswered case counts as much as the answered ones do on average (Peñas and Rodrigo's c@1)."""
-    n = len(same) + len(different)
-    right = sum(s >= upper for s in same) + sum(s <= lower for s in different)
-    open_ = sum(lower < s < upper for s in same + different)
-    return (right + right / n * open_) / n
+ALLOWED = 0.05                         # share of known texts that the limits may give to a wrong author
 
 
-def _thresholds(same, different):
-    grid = [i / 20 for i in range(21)]
-    # Each kind of case weighs the same, though there are many more wrong candidates than right ones.
-    k = max(1, round(len(different) / max(len(same), 1)))
-    return max(((_c_at_1(same * k, different, lo, hi), lo, hi) for lo in grid for hi in grid if lo < hi), key=lambda x: (x[0], x[2] - x[1], x[2]))
+def limits_from(cases) -> dict:
+    """Limits for naming an author, set on texts of known authors.
+
+    Each text is tried twice: with other works of its author among the candidates, and without. The second trial matters most, because
+    somebody always stands nearest, also when the true author is missing. Limits that name a wrong author in more than 5 percent of either
+    trial are not considered; among the others those are taken that name most true authors.
+    """
+    names = sorted({c for x in cases for k in ("present", "absent") for c in x[k] or {}})
+    def table(kind):
+        rows = [x for x in cases if x[kind]]
+        get = lambda what, missing: np.array([[x[kind].get(c, {}).get(what, missing) for c in names] for x in rows]).reshape(len(rows), len(names))
+        return get("share", -1.0), get("distance", np.inf), np.array([[x["author"] == c for c in names] for x in rows], bool).reshape(len(rows), len(names))
+    (ps, pd, own), (as_, ad, _) = table("present"), table("absent")
+    true = np.sort(pd[own])
+    best = (0, 0, 0, 0)
+    out = {"share": 1.0, "near": 0.0, "far": float(true[min(len(true) - 1, int(np.ceil(0.95 * len(true))) - 1)])}
+    for share in [i / 20 for i in range(10, 21)]:
+        for near in np.unique(true):
+            p, a = (ps >= share) & (pd <= near), (as_ >= share) & (ad <= near)
+            wrong, strangers = int((p & ~own).any(1).sum()), int(a.any(1).sum())
+            if wrong > ALLOWED * len(ps) or strangers > ALLOWED * len(as_):
+                continue
+            key = (int((p[own] & ~(p & ~own).any(1)).sum()), -wrong - strangers, share, -near)
+            if key[0] and key > best:
+                best, out = key, out | {"share": share, "near": float(near)}
+    return out
+
+
+def verdict(scores, limits) -> tuple[str, list[str]]:
+    """consistent with one author, inconsistent with all, or undecided (with the authors that stay possible)."""
+    order = sorted(scores, key=lambda c: (-scores[c]["share"], scores[c]["distance"], c))
+    named = [c for c in order if scores[c]["share"] >= limits["share"] and scores[c]["distance"] <= limits["near"]]
+    if named:
+        return ("consistent" if len(named) == 1 else "undecided"), named
+    possible = [c for c in order if scores[c]["distance"] <= limits["far"]]
+    return ("undecided", possible) if possible else ("inconsistent", [])
 
 
 def calibrate(counts, labels, *, n, metric, groups=None, iterations=100, share=0.5, culling=0.0, only=None, seed=0) -> dict:
-    """Find the limits below which a candidate is rejected and above which a text is called consistent, on texts of known authors.
-
-    The error rates come from authors who took no part in setting the limits.
-    """
+    """Limits for this corpus, and how often they err. The error rates come from authors who took no part in setting the limits."""
     groups = list(range(len(counts))) if groups is None else groups
-    pool, cases = Pool(counts), []                     # (author, candidate, score)
+    pool, cases = Pool(counts), []
     for i in range(len(counts)):
         train = [j for j in range(len(counts)) if groups[j] != groups[i]]
-        lab = [labels[j] for j in train]
-        if labels[i] not in lab or len(set(lab)) < 2:
-            continue
-        z, t = _scaled(pool, train, i, n, metric, culling, only)
-        s = _impostor_scores(z, lab, t, metric, iterations, np.random.default_rng(seed + i), share)
-        cases += [(labels[i], c, v) for c, v in s.items()]
-    if not cases:
-        raise ValueError("No author has two texts from different works, so nothing can be calibrated")
-    split = lambda rows: ([v for a, c, v in rows if a == c], [v for a, c, v in rows if a != c])
-    score, lower, upper = _thresholds(*split(cases))
+        trials = {"present": train if labels[i] in {labels[j] for j in train} else [], "absent": [j for j in train if labels[j] != labels[i]]}
+        cases.append({"author": labels[i]} | {k: _scores(pool, t, i, [labels[j] for j in t], n, metric, iterations, share, culling, only, seed + i) if len({labels[j] for j in t}) > 1 else None for k, t in trials.items()})
+    if not any(c["present"] for c in cases) or len(set(labels)) < 3:
+        raise ValueError("At least three authors are needed, one of them with two works")
     tally = Counter()
-    for held in sorted({a for a, *_ in cases}):
-        rest = [x for x in cases if x[0] != held]
-        lo, hi = _thresholds(*split(rest))[1:] if split(rest)[0] else (lower, upper)
-        for a, c, v in cases:
-            if a == held:
-                tally["same" if a == c else "different", "yes" if v >= hi else "no" if v <= lo else "open"] += 1
-    same, diff = (sum(tally[k, x] for x in ("yes", "no", "open")) for k in ("same", "different"))
-    return {"lower": lower, "upper": upper, "c_at_1": score, "same_author_cases": same, "different_author_cases": diff,
-            "same_author_right": tally["same", "yes"] / same, "same_author_wrong": tally["same", "no"] / same, "different_author_right": tally["different", "no"] / diff, "different_author_wrong": tally["different", "yes"] / diff}
-
-
-def verdict(scores, calibration) -> tuple[str, list[str]]:
-    """consistent with one candidate, inconsistent with all, or undecided."""
-    high = sorted((c for c, s in scores.items() if s >= calibration["upper"]), key=lambda c: (-scores[c], c))
-    middle = sorted((c for c, s in scores.items() if calibration["lower"] < s < calibration["upper"]), key=lambda c: (-scores[c], c))
-    if len(high) == 1:
-        return "consistent", high
-    if not high and not middle:
-        return "inconsistent", []
-    return "undecided", high or middle
+    for held in sorted(set(labels)):
+        rest = [c for c in cases if c["author"] != held]
+        if not any(c["present"] for c in rest):
+            continue
+        limits = limits_from(rest)
+        for c in cases:
+            if c["author"] == held:
+                for k in ("present", "absent"):
+                    if c[k]:
+                        v, who = verdict(c[k], limits)
+                        tally[k] += 1
+                        tally[k, "right" if v == "consistent" and who == [held] else "wrong" if v == "consistent" else v] += 1
+    rate = lambda k, x: tally[k, x] / tally[k] if tally[k] else None
+    return limits_from(cases) | {"known_texts": tally["present"], "known_named_right": rate("present", "right"), "known_named_wrong": rate("present", "wrong"), "known_undecided": rate("present", "undecided"), "known_rejected": rate("present", "inconsistent"),
+                                 "stranger_texts": tally["absent"], "strangers_named": rate("absent", "wrong"), "strangers_undecided": rate("absent", "undecided"), "strangers_rejected": rate("absent", "inconsistent")}
 
 
 def rolling(counts, labels, words, extract, *, n, metric, window=5000, step=1000, culling=0.0, only=None) -> list[dict]:

@@ -96,7 +96,7 @@ def import_file(conn, store: FileStore, path, record: ImportRecord | None, *, by
         return result
     except Exception as e:
         conn.rollback()
-        conn.execute("UPDATE analysis_run SET status='failed', error=%s, finished_at=now() WHERE id=%s", (f"{type(e).__name__}: {e}", run))
+        conn.execute("UPDATE analysis_run SET status='failed', error=%s, finished_at=clock_timestamp() WHERE id=%s", (f"{type(e).__name__}: {e}", run))
         conn.commit()
         if isinstance(e, ImportRefused):
             raise ImportFailed(str(e), run) from e
@@ -179,7 +179,7 @@ def _write(conn, stored, path, record, x, run, by, document_id, change_note, ret
     for p in x.problems:
         conn.execute("INSERT INTO import_problem (run_id, representation_id, code, severity, message, start_pos, end_pos, page, cases) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
                      (run, main, p.code, p.severity, p.message, p.start, p.end, p.page, p.count))
-    conn.execute("UPDATE analysis_run SET status='succeeded', finished_at=now(), parameters = parameters || %s WHERE id=%s",
+    conn.execute("UPDATE analysis_run SET status='succeeded', finished_at=clock_timestamp(), parameters = parameters || %s WHERE id=%s",
                  (Jsonb({**x.parameters, "reader": x.kind, "hints_in_file": x.hints}), run))
     return Imported(doc, ver, no, run, stored.sha256, main, len(x.problems))
 

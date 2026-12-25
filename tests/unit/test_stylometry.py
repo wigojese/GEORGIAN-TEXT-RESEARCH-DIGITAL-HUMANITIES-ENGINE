@@ -96,25 +96,39 @@ def test_impostors_recognise_the_author_and_reject_a_stranger(corpus):
     rng = random.Random(50)
     stranger = st.features(author(rng, [rng.uniform(1, 4) for _ in range(20)]), "words")
     cal = st.calibrate(counts, labels, n=20, metric="delta", iterations=60, seed=1)
-    assert cal["same_author_right"] >= 0.8 and cal["lower"] <= cal["upper"]
-    known = st.impostors(counts[1:], labels[1:], counts[0], n=20, metric="delta", iterations=60, seed=1)
-    assert max(known, key=known.get) == "X" and st.verdict(known, cal) == ("consistent", ["X"])
-    s = st.impostors(counts, labels, stranger, n=20, metric="delta", iterations=60, seed=1)
+    assert cal["known_named_right"] >= 0.7 and cal["strangers_named"] <= 0.1
+    known = st.compare(counts[1:], labels[1:], counts[0], n=20, metric="delta", iterations=60, seed=1)
+    assert max(known, key=lambda a: known[a]["share"]) == "X" and st.verdict(known, cal) == ("consistent", ["X"])
+    s = st.compare(counts, labels, stranger, n=20, metric="delta", iterations=60, seed=1)
     assert st.verdict(s, cal)[0] in ("inconsistent", "undecided")
+
+
+def test_limits_hold_back_when_strangers_look_alike():
+    # The true author always wins every round, but so does somebody else when the author is missing, and at the same distance.
+    case = lambda right, d: {"author": right, "present": {"A": {"share": float(right == "A"), "distance": d}, "B": {"share": float(right == "B"), "distance": d}, "C": {"share": 0.0, "distance": 2.0}},
+                             "absent": {("B" if right == "A" else "A"): {"share": 1.0, "distance": d}, "C": {"share": 0.0, "distance": 2.0}}}
+    cases = [case("A", 0.5), case("B", 0.5)] * 10
+    limits = st.limits_from(cases)
+    assert st.verdict(cases[0]["present"], limits)[0] != "consistent"
+    for c in cases:                                    # now strangers stand farther away than the true author
+        for v in c["absent"].values():
+            v["distance"] += 0.4
+    limits = st.limits_from(cases)
+    assert st.verdict(cases[0]["present"], limits) == ("consistent", ["A"]) and st.verdict(cases[0]["absent"], limits)[0] == "inconsistent"
 
 
 def test_the_same_seed_gives_the_same_scores(corpus):
     counts, labels = corpus
-    a, b = (st.impostors(counts[1:], labels[1:], counts[0], n=20, metric="delta", iterations=30, seed=7) for _ in range(2))
+    a, b = (st.compare(counts[1:], labels[1:], counts[0], n=20, metric="delta", iterations=30, seed=7) for _ in range(2))
     assert a == b
 
 
 def test_verdict_names():
-    cal = {"lower": 0.3, "upper": 0.7}
-    assert st.verdict({"A": 0.9, "B": 0.1}, cal) == ("consistent", ["A"])
-    assert st.verdict({"A": 0.2, "B": 0.1}, cal) == ("inconsistent", [])
-    assert st.verdict({"A": 0.5, "B": 0.1}, cal) == ("undecided", ["A"])
-    assert st.verdict({"A": 0.9, "B": 0.8}, cal) == ("undecided", ["A", "B"])
+    cal, v = {"share": 0.7, "near": 1.0, "far": 1.3}, lambda **k: st.verdict({a: {"share": s, "distance": d} for a, (s, d) in k.items()}, cal)
+    assert v(A=(0.9, 0.8), B=(0.1, 1.2)) == ("consistent", ["A"])
+    assert v(A=(0.9, 1.1), B=(0.1, 1.2)) == ("undecided", ["A", "B"])
+    assert v(A=(1.0, 1.5), B=(0.1, 1.6)) == ("inconsistent", [])
+    assert v(A=(0.9, 0.8), B=(0.8, 0.9)) == ("undecided", ["A", "B"])
 
 
 def test_clusters_and_tree(corpus):

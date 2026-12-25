@@ -1,0 +1,11 @@
+features,texts,distance,largest_difference,largest_distance
+words:1:200,108,delta,1.6e-15,1.479
+words:1:200,108,cosine-delta,6.7e-16,1.378
+words:1:200,108,eder,2.0e-13,156.6
+words:1:200,108,quadratic-delta,9.7e-17,0.153
+words:1:200,108,manhattan,9.2e-14,36.26
+characters:3:2000,108,delta,4.7e-15,1.379
+characters:3:2000,108,cosine-delta,3.0e-15,1.257
+characters:3:2000,108,eder,6.4e-12,1423
+characters:3:2000,108,quadratic-delta,7.6e-17,0.04448
+characters:3:2000,108,manhattan,2.2e-12,68.44

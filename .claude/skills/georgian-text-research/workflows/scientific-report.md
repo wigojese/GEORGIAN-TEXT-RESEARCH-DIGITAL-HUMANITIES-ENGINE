@@ -2,11 +2,11 @@
 
 ## Can be done now
 
-A report in Markdown from what was found, with origin of the texts from `gtrdh show ID --json` and `gtrdh provenance ID`.
+A report in Markdown from what was found, with the origin of the texts from `gtrdh show ID --json` and `gtrdh provenance ID`, and each number with its run: `gtrdh run show RUN` gives method, settings, versions, warnings and limits. `gtrdh run repeat RUN` shows that the numbers come out again. Tables: `--csv FILE`.
 
 ## Needs a module that does not exist yet
 
-Reports built from stored runs, export to TEI, GraphML and GeoJSON.
+Reports written from stored runs, charts, export to TEI, GraphML and GeoJSON.
 
 ## Steps
 

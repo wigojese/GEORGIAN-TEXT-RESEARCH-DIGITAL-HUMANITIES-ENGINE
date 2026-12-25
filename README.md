@@ -2,15 +2,16 @@
 
 A research tool for Old, Middle, New and Modern Georgian texts. Every number and every statement in it leads back to a passage, a recorded run or a publication that was read.
 
-**State: 0.1.0, early.** Texts can be imported, described and kept. Nothing can be analysed yet.
+**State: 0.2.0, early.** Texts can be imported, described, divided into words and sentences, searched, counted and compared. Plot, characters, themes and manuscripts cannot be analysed yet.
 
 | Phase | Part | State |
 |---|---|---|
 | 0-3 | Environment, literature, resources, architecture | done |
 | 4 | Claude skill `georgian-text-research` | written; Claude Code loads it, structure tested. Whether Claude picks it by itself for the right questions is not tested |
 | 5 | Import, metadata, provenance, storage | done |
-| 6 | Unicode handling, normalization, tokens, morphology | not started |
-| 7-11 | Word statistics, stylometry, narrative, characters, themes, text reuse, manuscripts | not started |
+| 6 | Unicode handling, normalization, words, sentences, morphology | done; lemmas and grammar of Old and Middle Georgian are drafts, [measured](docs/methodology/preprocessing.md) |
+| 7 | Frequencies, concordance, word statistics, stylometry, comparison | done; tested on prose of 1880 to 1930, [measured](docs/methodology/analysis-validation.md) |
+| 8-11 | Narrative, characters, themes, text reuse, manuscripts | not started |
 | 12-14 | Interface, validation, release | not started |
 
 ## Start
@@ -25,14 +26,17 @@ gtrdh db migrate
 gtrdh inspect data/sample/sample.txt       # looks at a file, saves nothing
 gtrdh import data/sample/sample.txt --record data/sample/sample.yaml --by "Your name"
 gtrdh show 1
+gtrdh tokenize 1 --period modern --by "Your name"
+gtrdh analyse words --documents 1 --by "Your name"
 ```
 
-The guide is [docs/user-guides/import.md](docs/user-guides/import.md).
+Guides: [import](docs/user-guides/import.md), [analysis](docs/user-guides/analysis.md).
 
 ## What it will not do
 
 - Change an original. Files are stored once under their SHA-256 value; corrected and decoded texts are separate layers that point back to it by position.
 - Guess. An unknown encoding, an unverified font or an uncertain author is reported, not filled in.
+- Name an author with certainty. The attribution check has three answers, one of them "undecided", and it measures its own errors on your known texts first.
 - Publish texts. Imported files go to `~/.local/share/gtrdh/store`, outside this public repository. Each text has a rights record, and what the record does not allow is refused.
 
 ## Where things are
@@ -40,6 +44,7 @@ The guide is [docs/user-guides/import.md](docs/user-guides/import.md).
 - `src/gtrdh/` the program, `migrations/` the database, `tests/` the tests
 - `.claude/skills/georgian-text-research/` the skill for Claude Code
 - `docs/architecture/` design, `docs/decisions/` why it is so, `docs/methodology/` rules of reading
+- `validation/` tests on real texts with all results
 - `docs/bibliography/` 229 works with a note on how much of each was read
 - `docs/research/pilot-selection.md` proposed pilot texts
 

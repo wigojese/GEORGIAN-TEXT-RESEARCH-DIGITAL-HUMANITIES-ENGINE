@@ -5,12 +5,15 @@ The outcome is one of three: consistent with a candidate among those tested, inc
 ## Can be done now
 
 - collect external evidence: attributions in manuscripts, colophons, mentions, the history of the attribution
-- record rival attributions side by side: a `disputed` author with one source per statement, through `gtrdh metadata set ID YAML --by NAME`
+- record rival attributions side by side: a `disputed` author with one source per statement, through `gtrdh metadata set ID YAML`
 - check whether a stylometric study is possible at all (step 3)
+- freeze a corpus of certain texts with labels `author`, `work`, `genre`, `period`, `edition`, then `gtrdh analyse style --corpus NAME` to see whether known authors come apart
+- `gtrdh analyse authorship --corpus NAME --disputed ID`: tests the known texts first, then the disputed one
+- `gtrdh analyse rolling --corpus NAME --disputed ID` when a second hand is suspected inside a text
 
 ## Needs a module that does not exist yet
 
-Delta and other distances, control corpus, verification, stability tests. Do not replace them with an impression of style.
+Comparison of grammar and sentence structure, tests on Old and Middle Georgian, verse. Do not replace them with an impression of style.
 
 ## Steps
 
@@ -22,6 +25,8 @@ Delta and other distances, control corpus, verification, stability tests. Do not
 6. Run several feature sets separately on the disputed text, with the control authors.
 7. Ask what else would give the same picture: genre, commissioner, translator, editor, copyist, a school.
 8. Put external and internal evidence next to each other. Do not add them into one number.
+
+In the table `checks`, look at `strangers_named` first: how often the method named somebody although the true author was missing. If `usable` is false, that feature set says nothing here. Under about 5,000 words expect "undecided". `evidence` lists the words that decided; open them with `gtrdh concordance WORD --corpus NAME` before you interpret them.
 
 Read: [stylometry](../references/stylometry.md), [scientific validation](../references/scientific-validation.md).
 

@@ -37,6 +37,7 @@ Everything not allowed is refused.
 | `diplomatic/default` | the text as the source has it |
 | `diplomatic/as_encoded` | the codes of an old font, if there was one |
 | `corrected/editor` | the editor's reading in TEI |
-| `normalized`, `analytical` | from Phase 6 |
+| `normalized/PROFILE@VERSION:SOURCE` | a normalized layer: which profile, made from which layer; spelling kept |
+| `analytical/PROFILE@VERSION:SOURCE` | the same for a search layer; spelling folded together |
 
 Positions count Unicode characters from 0; the end is not included.

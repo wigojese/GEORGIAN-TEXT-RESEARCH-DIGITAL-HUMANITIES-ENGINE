@@ -48,7 +48,9 @@ def test_whole_path(capsys, dsn, tmp_path, monkeypatch, record):
     assert str(doc) in run(capsys, "list")[1]
     assert run(capsys, "original", doc, "--out", tmp_path / "back.txt")[0] == 0
     assert (tmp_path / "back.txt").read_bytes() == (tmp_path / "a.txt").read_bytes()
-    assert run(capsys, "provenance", doc)[0] == 0 and run(capsys, "verify")[0] == 0
+    assert run(capsys, "provenance", doc)[0] == 0
+    sha = json.loads(run(capsys, "show", doc, "--json")[1])["layers"][0]["file_sha256"]
+    assert sha not in run(capsys, "verify")[1]                        # files of other tests lie in other stores and may be reported
 
 
 @pytest.mark.db

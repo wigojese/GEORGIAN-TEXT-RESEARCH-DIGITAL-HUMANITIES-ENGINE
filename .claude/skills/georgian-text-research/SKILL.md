@@ -59,21 +59,34 @@ Your own reading of a passage is E, however sure it feels. It becomes F when a p
 
 ## What the program can do today
 
-Version 0.1.0 imports and keeps texts. It does not analyse them yet.
+Version 0.2.0 imports texts, divides them into words and sentences, adds readings, counts and compares. Every analysis is stored as a run and can be repeated. Set the person's name once: `export GTRDH_BY="Name"`.
 
 | Command | Use |
 |---|---|
 | `gtrdh inspect FILE` | what a file contains and what is wrong with it; saves nothing |
-| `gtrdh metadata template` | empty record for metadata and rights |
-| `gtrdh import FILE --record YAML --by NAME` | store a text with its source and rights |
-| `gtrdh list`, `gtrdh show ID` | what is there |
+| `gtrdh import FILE --record YAML` | store a text; `gtrdh metadata template` prints the empty record |
+| `gtrdh list`, `gtrdh show ID` | what is there: layers, word divisions, readings, rights, problems |
 | `gtrdh text ID --start N --end M` | a passage, if the rights allow |
-| `gtrdh metadata set ID YAML --by NAME` | add statements; old ones stay |
+| `gtrdh normalize ID --profile historical-letters` | add a layer; `gtrdh profiles` explains each, `gtrdh compare ID` lists the changes |
+| `gtrdh tokenize ID --period old` | words and sentences; needed before any count |
+| `gtrdh annotate ID --forms FILE --convention NAME` | draft lemmas and grammar from treebanks of the period |
+| `gtrdh concordance WORD --documents ID --any-spelling` | passages with places in the original |
+| `gtrdh corpus create NAME --purpose P --frame F` | then `corpus add` with `--label author=...`, then `corpus freeze` |
+| `gtrdh analyse METHOD --corpus NAME` | see below; one or more texts: `--documents ID ID` |
+| `gtrdh run show RUN`, `gtrdh run repeat RUN` | all rows, settings and versions; the same numbers again |
 | `gtrdh provenance ID`, `gtrdh verify` | origin of a text, integrity of all texts |
 
-Exit code 2 means refused; the message says why. Do not work around a refusal of rights.
+| Method | Answers | Label |
+|---|---|---|
+| `words`, `word`, `lexis`, `phrases`, `collocates` | how often, where, how evenly, with what | tested |
+| `keywords` | what sets a labelled group of texts apart | tested |
+| `style` | which texts are alike; distances, tree, stable groups | tested on prose of 1880 to 1930 |
+| `authorship` | consistent with, inconsistent with all, undecided | experimental |
+| `rolling` | does the nearest author change inside a text | experimental |
 
-Not there yet: tokens, normalization, morphology, word statistics, concordance, stylometry, narrative, character, theme, reuse and collation modules. Do not name or imitate commands for them. For a small count you may write a short script; show it, state how words were cut, and label the result "ad hoc, not a validated module". A close reading with exact places is often the better offer.
+`gtrdh methods` prints the settings and limits of each. Add `--json` to read results yourself. Report the run number with every figure, and pass on the notes that a result prints. Exit code 2 means refused; the message says why. Do not work around a refusal, above all one of rights.
+
+Not there yet: narrative, character, theme, text reuse, collation and verse modules, charts, and correcting readings by hand. Do not name or imitate commands for them. For a small count outside the program you may write a short script; show it, and label the result "ad hoc, not a validated module". A close reading with exact places is often the better offer.
 
 ## References
 

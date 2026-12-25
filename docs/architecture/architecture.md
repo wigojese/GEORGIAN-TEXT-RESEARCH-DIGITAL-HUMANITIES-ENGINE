@@ -1,6 +1,6 @@
 # GTR-DH: scientific and technical architecture
 
-Designed 24 December 2026, approved 25 December 2026, revised the same day after reading nine texts on Georgian verse theory and after building the import. Only import, metadata, provenance and storage exist as code (Phase 5).
+Designed 24 December 2026, approved 25 December 2026, revised the same day after reading nine texts on Georgian verse theory and after building the import. Updated the same day after Phase 7. Code exists for import, metadata, provenance and storage (Phase 5), normalization, words, sentences and readings (Phase 6), and counting and comparison (Phase 7).
 The schema is in `migrations/`. Reasons are in `docs/decisions/decision-records.md`. "Checked" below names what was run.
 
 ## 1. What the system must guarantee
@@ -139,6 +139,7 @@ Points that differ from an ordinary text database:
 
 - Work, expression, witness and document are separate, so a translation, a redaction and a copy cannot be confused in authorship work. The idea follows FRBR/LRM; full CIDOC CRM is an export question.
 - Author, date and place are `assertion` rows with a source and a certainty. Two scholars may disagree and both stay visible.
+- `tokenization` is one division of one layer into words, with rules, version and period. A layer may have several; sentences, readings and frozen corpora point to one of them.
 - `token` is what stands in the text. `token_analysis` addresses (token, part), because one written word may hold two syntactic words: ამისთჳსცა is ამის + თჳსცა. The test texts contain 2,239 such words.
 - A lemma stores its convention. The two modern Georgian treebanks disagree (third person form against masdar), so lemmas are linked, never merged.
 - A segment belongs to a `segment_set`: one scheme, one guideline version, one annotator or run. Two annotators or two schools of metrics can mark the same text without overwriting each other.
@@ -177,6 +178,8 @@ Annotation by period, with accuracy measured in Phase 2 on gold tokens (lemma / 
 | Old, GLC treebank | UDPipe, GLC model | 67.6 / 72.4 / 27.9 | draft, human check |
 | Old, OGLauRo | UDPipe, GLC model | 64.2 / 74.8 / 37.3 | draft, human check |
 | Middle, MidGLauRo | UDPipe, GLC for lemma, GNC for the rest | 69.8 / 79.7 / 48.4 | draft, human check |
+
+Measured in Phase 6 with our own look-up of attested forms (lemma / part of speech): Old GLC 82.7 / 79.9, Old OGLauRo 79.3 / 78.3, Middle 71.3 / 73.2. For Old Georgian it replaces UDPipe as the first draft. Still a draft with human check. Conditions: `docs/methodology/preprocessing.md`.
 
 New finding for training: in the Old Georgian-GLC treebank 365 of 734 training sentences and 11 of 122 development sentences are marked `automatic-draft` by its authors. The 376 test sentences carry no such mark. Training must weigh or exclude the drafts, and the test set stays closed.
 
@@ -261,6 +264,8 @@ The structure in the specification is kept with two changes: Python code lives i
 
 ## 14. What was checked
 
+Phases 6 and 7: borders of words and sentences and readings against five treebanks, distances against stylo, attribution on 108 stories of 11 known authors. The first run on novels showed that the database read the whole text again for each word; the checks were rewritten. The first attribution rule failed when the true author was missing and was replaced. Numbers are in `docs/methodology/`, scripts and all results in `validation/`.
+
 Phase 5, on real files: 501 inscriptions and nine Word files in an old font were imported; the integrity check found no difference afterwards. The first run exposed a wrong alignment between the two TEI layers, refused by the database and then corrected. Details are in the two methodology files. The automatic tests are in `tests/`.
 
 Phase 3, on the schema:
@@ -271,13 +276,13 @@ Phase 3, on the schema:
 - The reading showed that the earlier segment table could not hold two analyses of one text by the same scheme; this is corrected.
 - Two mistakes in the first draft were found by running it: a hash column PostgreSQL does not allow, and no place for two syntactic words inside one written word. Both are corrected.
 
-Not checked: many users at once, any analysis method, any interface, the two TEI layers against the judgement of an epigraphist.
+Not checked: many users at once, any interface, stylometry on Old and Middle Georgian or verse, the two TEI layers against the judgement of an epigraphist.
 
 ## 15. Risks and open problems
 
 1. Full texts of the large corpora (Ilia State University and GNC) are not available without agreements. The open pilot is small.
 2. Old Georgian annotation needs human hours. Without them modules C, D and K stay at word-form level for old texts.
-3. No Georgian reference corpus for authorship was found. Module E can be built and tested on methods, not yet used for conclusions.
+3. No Georgian reference corpus for authorship was found. Module E was tested on Wikisource stories whose edition is unknown; conclusions need texts from known editions.
 4. The OGLauRo licence is stated differently in two places; the stricter one is followed.
 5. Reading is still partial. On Georgian verse one article, one encyclopedia entry and nine unpublished teaching texts were read; the books of Gatserelia, Tsereteli, Silagadze and Khintibidze were not, so their views are known second-hand. No published Georgian scheme for narrative annotation was found. The COMSt handbook calls its Georgian sections preliminary, and it describes the state of 2015.
 6. `hfst` is GPL-3.0. If used, it is an optional separate tool, so that it does not decide the licence of the whole project.

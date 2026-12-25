@@ -4,14 +4,16 @@ Use for one work, one chapter or one poem. If the question is about its place am
 
 ## Can be done now
 
-- `gtrdh inspect FILE`: characters, scripts, structure, encoding faults
-- `gtrdh import FILE --record YAML --by NAME`, then `gtrdh show ID`
+- `gtrdh inspect FILE`, `gtrdh import FILE --record YAML`, `gtrdh show ID`
+- `gtrdh tokenize ID --period new`, then `gtrdh analyse words --documents ID` for frequency and dispersion, `gtrdh analyse lexis --documents ID` for vocabulary, word and sentence length and punctuation
+- `gtrdh analyse phrases --documents ID` for repeated phrases, `gtrdh concordance WORD --documents ID` for passages
+- one chapter alone: `--set division=3`, if the file marks chapters
 - close reading with exact places through `gtrdh text ID --start N --end M`
 - for verse: syllables and word breaks counted by a short script that is shown
 
 ## Needs a module that does not exist yet
 
-Word lists with dispersion, lemmas and grammar, scenes, characters, themes.
+Scenes, characters, themes. Lemmas and grammar exist as drafts from `gtrdh annotate`; for Old and Middle Georgian they must be corrected before they are counted.
 
 ## Steps
 
