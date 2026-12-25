@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.0 (2026-12-25)
+
+For trial use. It is not 1.0, because no specialist has checked a sample and nobody but its makers has used it.
+
+Corrected after measuring:
+
+- **Key words of two groups** (`keywords`, method version 2). The correction for many words was so strict that no word could ever pass. Now the largest difference in every shuffle is the measure. Results of older runs that said "not significant" say nothing.
+- **One vote per author** in `keywords`. Before, one author with many texts made the whole group look different. `--set one_vote_per=no` gives the old way, with a warning.
+- **Shared passages** (`reuse`, method version 2) need different words. "ხა ხა ხა ხა" is no longer a shared passage.
+- Repeating a run compares measured numbers to nine digits. Rounding no longer counts as a difference.
+- `authorship` warns for verse and old texts under 5,000 words. `grammar` is marked experimental.
+- A treebank file with a damaged feature column is refused with its line number.
+
+Runs made with version 1 of these two methods stay readable and are refused for repeating.
+
+New: scientific validation with scripts and all results; a workbook for an independent reader; guides for installation, developers, methodology, models, data sets and reproducibility; known limitations; a short guide in Georgian.
+
 ## 0.4.0 (2026-12-25)
 
 - Lists of words for themes and motifs, counted by text, chapter, period or character, and together with each other.

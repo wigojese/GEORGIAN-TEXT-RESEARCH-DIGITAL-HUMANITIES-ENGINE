@@ -70,5 +70,5 @@ class Analysis:
     needs: tuple = ()                  # body, one (text), cast (a register of characters), list (of themes), lemmas
 
 
-def method(code, name, maturity, question, variables, assumptions, confounders, limits) -> Method:
-    return Method(code, "1", name, maturity, question, variables, assumptions, confounders, limits)
+def method(code, name, maturity, question, variables, assumptions, confounders, limits, version="1") -> Method:
+    return Method(code, version, name, maturity, question, variables, assumptions, confounders, limits)

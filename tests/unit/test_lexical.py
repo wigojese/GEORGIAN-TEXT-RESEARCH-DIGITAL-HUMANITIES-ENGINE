@@ -101,14 +101,50 @@ def test_small_groups_are_described_and_not_tested():
 
 def test_exact_permutation_when_there_are_few_arrangements():
     # 3 against 3 fully separated: 2 of 20 arrangements are as extreme
-    assert stats.permutation_p([[1.0], [1.0], [1.0]], [[0.0], [0.0], [0.0]], seed=1)[0] == pytest.approx(0.1)
+    assert stats.permutation_many([[1.0], [1.0], [1.0]], [[0.0], [0.0], [0.0]], seed=1) == ([pytest.approx(0.1)], [pytest.approx(0.1)])
 
 
-def test_holm():
-    assert stats.holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
+def test_many_words_do_not_hide_a_real_difference():
+    # Found in the validation of Phase 13: p was multiplied by the number of words, and its smallest value is one in the number of shuffles.
+    # With 2,000 words and 9,999 shuffles nothing could ever fall under 0.05.
+    import random
+    rng, noise = random.Random(3), [f"სიტყვა{i}" for i in range(400)]
+    a = [rng.choices(noise, k=2000) + ["ხმა"] * 60 for _ in range(10)]
+    b = [rng.choices(noise, k=2000) + ["ხმა"] * 15 for _ in range(10)]
+    r = lx.keywords(a, b, segment=500, permutations=999, seed=1)
+    found = [w["word"] for w in r["words"] if w["p_adjusted"] < 0.05]
+    assert r["tested"] == 401 and found == ["ხმა"]
+
+
+def test_adjusted_p_compares_with_the_largest_difference_of_every_shuffle():
+    # Two columns, 3 against 3, all 20 arrangements. The first separates the groups fully: 2 of 20 arrangements reach it.
+    # The second is the first in another order of texts. Its own p is larger, and a shuffle that separates the first column counts against it too.
+    a, b = [[1.0, 1.0], [1.0, 1.0], [1.0, 0.0]], [[0.0, 1.0], [0.0, 0.0], [0.0, 0.0]]
+    p, adjusted = stats.permutation_many(a, b, seed=1)
+    assert p[0] == pytest.approx(0.1)
+    assert adjusted[0] == pytest.approx(0.2)                   # 2 arrangements separate the first column, 2 others the second
+    assert all(x >= y for x, y in zip(adjusted, p))
 
 
 def test_bootstrap_interval_is_repeatable_and_contains_the_mean():
     x = [1.0, 2.0, 3.0, 4.0, 5.0]
     a = stats.bootstrap_difference(x, [0.0] * 5, seed=5)
     assert a == stats.bootstrap_difference(x, [0.0] * 5, seed=5) and a[0] < 3 < a[1]
+
+
+def test_interval_of_a_share():
+    # Wilson's score interval, worked out by hand: z = 1.96; for 5 of 10 the half width is z*sqrt(.25/10 + z*z/400)/(1+z*z/10)
+    assert stats.wilson(5, 10) == pytest.approx((0.2366, 0.7634), abs=1e-4)
+    low, high = stats.wilson(0, 20)
+    assert low == 0.0 and high == pytest.approx(0.1611, abs=1e-4)      # none in twenty trials does not mean never
+    assert stats.wilson(0, 0) == (None, None)
+
+
+def test_a_repeat_may_differ_by_rounding_but_not_by_more():
+    # Validation of Phase 13: with another number of computing threads topics moved by 1.6e-15, and the program called the run "different".
+    from gtrdh.study import alike
+    a = {"rows": [["სიტყვა", 0.25, 3, None]]}
+    assert alike(a, {"rows": [["სიტყვა", 0.25 + 2e-15, 3, None]]})
+    for other in (["სიტყვა", 0.25001, 3, None], ["სიტყვა", 0.25, 4, None], ["სხვა", 0.25, 3, None], ["სიტყვა", 0.25, 3, 0.0], ["სიტყვა", 0.25, 3]):
+        assert not alike(a, {"rows": [other]})
+    assert not alike({"p": 1.0}, {"q": 1.0}) and not alike(1, True)

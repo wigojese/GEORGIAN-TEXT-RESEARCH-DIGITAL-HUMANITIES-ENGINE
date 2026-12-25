@@ -2,7 +2,7 @@
 
 A research tool for Old, Middle, New and Modern Georgian texts. Every number and every statement in it leads back to a passage, a recorded run or a publication that was read.
 
-**State: 0.4.0, early.** Texts can be imported, described, searched, counted and compared. Direct speech, narrative units, characters and their networks can be studied together with a reader. Themes, motifs and shared passages can be followed through a corpus. Witnesses of a text can be compared word by word and written as TEI. All of this can be used from a Georgian interface in the browser, and reports come out as Word, PDF, HTML, Markdown, TEI or JSON.
+**State: 0.9.0, for trial use.** The software runs and its methods are measured, but no specialist has checked its judgements yet, so it is not called scientifically complete: [known limitations](docs/known-limitations.md). Texts can be imported, described, searched, counted and compared. Direct speech, narrative units, characters and their networks can be studied together with a reader. Themes, motifs and shared passages can be followed through a corpus. Witnesses of a text can be compared word by word and written as TEI. All of this can be used from a Georgian interface in the browser, and reports come out as Word, PDF, HTML, Markdown, TEI or JSON.
 
 | Phase | Part | State |
 |---|---|---|
@@ -16,15 +16,18 @@ A research tool for Old, Middle, New and Modern Georgian texts. Every number and
 | 10 | Themes and motifs by word lists, topics, shared passages between texts, links with review | done; [measured](docs/methodology/themes-and-shared-passages.md), search by meaning tested and left out |
 | 11 | Witnesses, variants, TEI import and export | done; [measured](docs/methodology/witnesses-and-tei.md) |
 | 12 | Interface with 26 sections, pictures, reports, backup and deletion | done; tried in one browser, not yet with other users |
-| 13-14 | Scientific validation, release | not started |
+| 13 | Scientific validation: unseen works, trials with nothing to find, three periods of the language, two copies of one work, repetition, speed | done, [results](docs/methodology/scientific-validation.md); an independent reader is still missing |
+| 14 | Installation, guides, methodology, models, data sets, limitations | done; licence and publication are open |
 
 ## Start
+
+Step by step: [installation](docs/user-guides/installation.md). ქართულად: [მოკლე სახელმძღვანელო](docs/user-guides/quick-guide-ka.md).
 
 You need Python 3.12 or 3.13 and PostgreSQL 16. Old `.doc` files and PDF reports also need LibreOffice.
 
 ```sh
-pip install -e ".[dev]"
-git config core.hooksPath .githooks        # refuses commits with private data or keys
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e .
 createdb gtrdh                             # another database: export GTRDH_DSN="..."
 gtrdh db migrate
 gtrdh inspect data/sample/sample.txt       # looks at a file, saves nothing
@@ -36,6 +39,8 @@ gtrdh app --by "Your name"                 # the interface: open the printed add
 ```
 
 Guides: [import](docs/user-guides/import.md), [analysis](docs/user-guides/analysis.md), [narrative and characters](docs/user-guides/narrative-and-characters.md), [themes and shared passages](docs/user-guides/themes-and-links.md), [witnesses and TEI](docs/user-guides/witnesses-and-tei.md), [interface, reports, backup, deletion](docs/user-guides/interface-and-reports.md).
+
+For judging a result: [research methodology](docs/methodology/research-methodology.md), [validation](docs/methodology/scientific-validation.md), [models](docs/methodology/models.md), [data sets](docs/data-dictionary/datasets.md), [reproducibility](docs/methodology/reproducibility.md). For changing the program: [developer guide](docs/developer-guide/README.md).
 
 ## What it will not do
 

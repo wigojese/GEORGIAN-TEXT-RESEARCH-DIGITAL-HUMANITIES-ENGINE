@@ -62,3 +62,9 @@ def test_serialized_words_can_be_read_again():
 def test_scores_for_borders():
     assert borders([(0, 2), (3, 5)], [(0, 2), (3, 4)]) == {"precision": 0.5, "recall": 0.5, "f1": 0.5, "gold": 2, "found": 2, "right": 1}
     assert borders([], [])["f1"] is None
+
+
+def test_a_feature_without_a_value_is_refused_with_its_line():
+    # Seen in the development files of UD_Georgian-GEOWIKI, where some columns are shifted.
+    with pytest.raises(ValueError, match="line 2.*VERB"):
+        parse("# sent_id = x\n1\tა\tა\tNOUN\t_\tVERB\t0\troot\t_\t_\n\n")

@@ -3,7 +3,7 @@
 ## Can be done now
 
 - a frozen corpus with labels `period`, `author`, `genre`, `edition`
-- `gtrdh analyse keywords --corpus NAME --set label=period --set target=old --set one_vote_per=author`: one vote per author, so that no author carries a period
+- `gtrdh analyse keywords --corpus NAME --set label=period --set target=old`: several texts of one author have one vote, so that no author carries a period
 - `gtrdh analyse style --corpus NAME --set label=period`: does the grouping by period appear without being told?
 - say whether the comparison is possible with accessible texts
 

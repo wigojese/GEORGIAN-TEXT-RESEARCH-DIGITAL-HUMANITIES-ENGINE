@@ -1,0 +1,26 @@
+test,measure,value,low,high,sentences,words,learned_from,test_sentences_also_in_training
+"Old, GLC","words, F1",0.9946,0.9913,0.9974,376,13217,oge_glc,0
+"Old, GLC","sentences, F1",0.9745,0.9508,0.9921,376,13217,oge_glc,0
+"Old, GLC","lemma, first reading",0.8268,0.8134,0.8421,376,13217,oge_glc,0
+"Old, GLC","part of speech, first reading",0.7992,0.7813,0.8197,376,13217,oge_glc,0
+"Old, GLC","lemma, without repeated sentences",0.8268,0.8134,0.8421,376,13217,oge_glc,0
+"Old, OGLauRo","words, F1",0.9998,0.9995,1.0,652,11817,oge_glc,0
+"Old, OGLauRo","sentences, F1",0.6188,0.5344,0.6931,652,11817,oge_glc,0
+"Old, OGLauRo","lemma, first reading",0.7928,0.775,0.8084,652,11817,oge_glc,0
+"Old, OGLauRo","part of speech, first reading",0.7832,0.7644,0.799,652,11817,oge_glc,0
+"Old, OGLauRo","lemma, without repeated sentences",0.7928,0.775,0.8084,652,11817,oge_glc,0
+"Middle, MidGLauRo","words, F1",1.0,1.0,1.0,422,6384,oge_glc+ka_gnc,0
+"Middle, MidGLauRo","sentences, F1",0.9141,0.8756,0.95,422,6384,oge_glc+ka_gnc,0
+"Middle, MidGLauRo","lemma, first reading",0.7127,0.6951,0.7288,422,6384,oge_glc+ka_gnc,0
+"Middle, MidGLauRo","part of speech, first reading",0.7323,0.717,0.7473,422,6384,oge_glc+ka_gnc,0
+"Middle, MidGLauRo","lemma, without repeated sentences",0.7127,0.6951,0.7288,422,6384,oge_glc+ka_gnc,0
+"Modern, GLC","words, F1",0.9983,0.9975,0.9991,481,10041,ka_glc,11
+"Modern, GLC","sentences, F1",0.9752,0.9508,0.9938,481,10041,ka_glc,11
+"Modern, GLC","lemma, first reading",0.9245,0.908,0.9376,481,10041,ka_glc,11
+"Modern, GLC","part of speech, first reading",0.9197,0.9024,0.9343,481,10041,ka_glc,11
+"Modern, GLC","lemma, without repeated sentences",0.9227,0.9064,0.9356,481,10041,ka_glc,11
+"Modern, GNC","words, F1",1.0,1.0,1.0,830,10426,ka_gnc,0
+"Modern, GNC","sentences, F1",0.9479,0.9255,0.9686,830,10426,ka_gnc,0
+"Modern, GNC","lemma, first reading",0.8272,0.8201,0.834,830,10426,ka_gnc,0
+"Modern, GNC","part of speech, first reading",0.8219,0.8071,0.8354,830,10426,ka_gnc,0
+"Modern, GNC","lemma, without repeated sentences",0.8272,0.8201,0.834,830,10426,ka_gnc,0

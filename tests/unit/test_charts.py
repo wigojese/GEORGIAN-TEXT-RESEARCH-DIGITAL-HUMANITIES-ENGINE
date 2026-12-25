@@ -87,3 +87,11 @@ def test_places_with_coordinates_make_a_map_and_geojson():
 
 def test_empty_tables_give_no_picture():
     assert charts.figures("words", {"facts": {}, "words": []}) == [] and charts.figures("collation", {"facts": {}, "entries": [], "classes": [], "witnesses": []}) == []
+
+
+def test_colour_of_a_key_word_follows_the_corrected_test_and_not_its_interval():
+    # Validation of Phase 13: among the highest ranked words 15 to 30 percent of the intervals miss zero although the groups were drawn by lot.
+    row = {"zeta": 0.5, "target_per_10k": 9.0, "comparison_per_10k": 2.0, "difference": 7.0, "low": 1.0, "high": 12.0, "target_texts": 6, "comparison_texts": 6, "p": 0.01, "log_likelihood": 9.0}
+    fig = one("keywords", {"keywords": [row | {"word": "ხმა", "p_adjusted": 0.02}, row | {"word": "ქარი", "p_adjusted": 0.4}], "facts": {"target": "ა"}}, "keywords")
+    svg = etree.fromstring(fig.svg.encode())
+    assert [e.get("fill") for e in svg.iter(f"{S}circle")] == [charts.FILL["s1"], charts.FILL["s0"]]

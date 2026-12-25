@@ -8,7 +8,17 @@
 
 A label holds for one period and one kind of text. Good results on modern Georgian say nothing about the tenth century.
 
-The program prints the label of each analysis with `gtrdh methods`. Counting is tested against values worked out by hand. `style` is tested on stories of 1880 to 1930 only. `authorship` and `rolling` are experimental. Nothing is validated in the sense of this table yet.
+The program prints the label of each analysis with `gtrdh methods`. Counting is tested against values worked out by hand. `style` is tested on stories of 1880 to 1930 only. `authorship` and `rolling` are experimental. Nothing is validated in the sense of this table yet: no specialist has reviewed a sample.
+
+## What was measured
+
+Quote these limits when they bear on an answer. Details: `docs/methodology/scientific-validation.md`.
+
+- `authorship`, 28 unseen works of prose from about 1860 to 1930: right author named in about half of the cases, a wrong one in none of 24, a name for a stranger in at most 1 of 28. Verse and old prose under 5,000 words, and prose against verse: do not rely on it.
+- `keywords`: 1 to 4 false alarms in 100 trials. With seven texts on a side a word twice as frequent is mostly missed, so "not significant" means "not known".
+- `reuse`: about one passage in fifty can come from vocabulary alone. Read it before you call it a quotation.
+- Lemmas, first reading: Old 79 to 83 percent, Middle 71, Modern 83 to 93. Nothing measured for the nineteenth century.
+- In texts converted from PDF about 5 percent of the sentence ends are line breaks without an end mark.
 
 ## Known-answer problems
 

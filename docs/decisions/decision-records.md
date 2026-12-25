@@ -182,3 +182,18 @@ Modern borders under an old text mislead, and no historical map with a clear lic
 
 ## 58. One way to delete
 Texts and results are immutable, but rights can be withdrawn. `gtrdh delete` follows the foreign keys from the text outwards and takes every analysis that read it, because results quote. Alternative: blanking the text only, rejected because quotations stay in results.
+
+## 59. Many words are tested by the largest difference in every shuffle
+Replaces the multiplication of p-values in `keywords`. With thousands of words and some thousand shuffles a multiplied p can never be small, so the test was blind. Both ways keep the rate of false alarms; only this one still finds something. Measured in `validation/results/false-alarms.csv`.
+
+## 60. One author has one vote unless the question is the author
+In `keywords` a warning was not enough: groups of authors drawn by lot "differed" in 100 of 100 trials. The setting `one_vote_per` is now `auto`. `no` gives the old way, with a warning. Texts of unknown authors are not joined.
+
+## 61. A repeated word is one shared word
+In `reuse` the least number of shared words counts different words. Set phrases with real repetition still pass if four different words agree.
+
+## 62. A repeated run may differ by rounding
+Topics moved by 1.6e-15 with another number of computing threads. A repeat is called the same if all words and whole numbers are equal and measured numbers agree to nine digits.
+
+## 63. The version is 0.9, not 1.0
+All planned phases are built, tested and measured. 1.0 waits for two things that the authors of a program cannot do themselves: an independent reader's check, and use by researchers on their own computers.

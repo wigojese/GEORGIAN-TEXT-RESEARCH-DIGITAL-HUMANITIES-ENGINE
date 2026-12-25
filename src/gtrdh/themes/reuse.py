@@ -98,7 +98,7 @@ def _passages(stems, starts, weight, rare, size, shortest):
                 where[int(stems[j])].append(j)
             points = [(i, j) for i in range(i0, i1) for j in where.get(int(stems[i]), ())]
             score, chain = _chain(points, weight)
-            if len(chain) >= shortest:
+            if len({int(stems[i]) for i, _ in chain}) >= shortest:      # different words: "ha, ha, ha" is one
                 span = (chain[0][0], chain[-1][0] + 1, min(j for _, j in chain), chain[-1][1] + 1)
                 if not any(p < span[1] and span[0] < q and r < span[3] and span[2] < s for p, q, r, s in done):
                     done.append(span)

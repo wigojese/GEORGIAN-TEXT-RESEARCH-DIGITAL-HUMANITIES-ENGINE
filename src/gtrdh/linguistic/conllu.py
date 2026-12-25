@@ -71,6 +71,8 @@ def parse(data: str, *, join_split_words: bool = False) -> list[Sentence]:
             c = line.split("\t")
             if len(c) != 10:
                 raise ValueError(f"line {n}: a CoNLL-U line has 10 columns, this one has {len(c)}")
+            if c[5] != "_" and any("=" not in x for x in c[5].split("|")):
+                raise ValueError(f"line {n}: the sixth column holds features such as Case=Nom, not '{c[5]}'")
             space = "SpaceAfter=No" not in c[9].split("|")
             if "." in c[0]:
                 continue                               # empty nodes of enhanced graphs stand for nothing written

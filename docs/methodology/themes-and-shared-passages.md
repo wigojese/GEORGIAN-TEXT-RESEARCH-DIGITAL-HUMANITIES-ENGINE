@@ -38,12 +38,14 @@ Two rare words that stand close together in both texts give a seed. Seeds in the
 
 | Words in the passage | Unchanged | 20% changed | 40% changed |
 |---|---|---|---|
-| 5 | 69 of 75 | 58 of 75 | 34 of 75 |
+| 5 | 69 of 75 | 57 of 75 | 34 of 75 |
 | 8 | 74 of 75 | 71 of 75 | 63 of 75 |
 | 12 | 75 of 75 | 75 of 75 | 70 of 75 |
 | 20 | 75 of 75 | 75 of 75 | 75 of 75 |
 
-The changes are artificial. A real retelling changes more, above all word order.
+Version 2 of the method counts only different words as shared, which cost one passage of these 300. The changes are artificial. A real retelling changes more, above all word order.
+
+**What comes out when there is nothing to find**: with half of the 175 texts written backwards, 55 passages between the two halves remained, against 2,322 in the true texts; 8 against 459 above `shared_expression`. Shuffled words alone gave 4 in 4,716, which is too favourable, because shuffling also breaks up stretches with one subject.
 
 **How many results are real**: Claude read about 70 pairs, 30 of them drawn at random from the weaker results outside `shared_expression`. In all of them the words are shared; most short ones are set phrases, not quotations, and two or three have only loosely the same content. This is not an independent check. A reader who knows the literature should repeat it.
 

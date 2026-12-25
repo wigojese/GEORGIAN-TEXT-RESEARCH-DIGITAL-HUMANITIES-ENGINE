@@ -1,0 +1,29 @@
+test,setup,measure,count,of,share,low,high
+unseen works,words:1:200,nearest author right,23,24,0.9583,0.7976,0.9926
+unseen works,words:1:200,right author named,12,24,0.5,0.3143,0.6857
+unseen works,words:1:200,wrong author named,0,24,0.0,0.0,0.138
+unseen works,words:1:200,stranger given a name,1,28,0.0357,0.0063,0.1771
+unseen works,words:1:500,nearest author right,22,24,0.9167,0.7415,0.9768
+unseen works,words:1:500,right author named,12,24,0.5,0.3143,0.6857
+unseen works,words:1:500,wrong author named,0,24,0.0,0.0,0.138
+unseen works,words:1:500,stranger given a name,0,28,0.0,0.0,0.1206
+unseen works,both sets agree,right author named,10,24,0.4167,0.2447,0.6117
+unseen works,both sets agree,stranger given a name,0,28,0.0,0.0,0.1206
+"two stretches of each book: verse, new","words:1:200, 1000 words",nearest text is by the same author,3,18,0.1667,0.0584,0.3922
+"two stretches of each book: verse, new","words:1:500, 1000 words",nearest text is by the same author,8,18,0.4444,0.2456,0.6628
+"two stretches of each book: verse, new","words:1:200, 2000 words",nearest text is by the same author,8,14,0.5714,0.3259,0.7862
+"two stretches of each book: verse, new","words:1:500, 2000 words",nearest text is by the same author,10,14,0.7143,0.4535,0.8828
+"two stretches of each book: verse, middle","words:1:200, 1000 words",nearest text is by the same author,19,26,0.7308,0.5392,0.863
+"two stretches of each book: verse, middle","words:1:500, 1000 words",nearest text is by the same author,18,26,0.6923,0.5001,0.835
+"two stretches of each book: verse, middle","words:1:200, 2000 words",nearest text is by the same author,13,16,0.8125,0.5699,0.9341
+"two stretches of each book: verse, middle","words:1:500, 2000 words",nearest text is by the same author,12,16,0.75,0.505,0.8982
+"two stretches of each book: verse, middle","words:1:200, 5000 words",nearest text is by the same author,10,10,1.0,0.7225,1.0
+"two stretches of each book: verse, middle","words:1:500, 5000 words",nearest text is by the same author,10,10,1.0,0.7225,1.0
+"two stretches of each book: hagiography, old","words:1:200, 1000 words",nearest text is by the same author,10,22,0.4545,0.2692,0.6534
+"two stretches of each book: hagiography, old","words:1:500, 1000 words",nearest text is by the same author,9,22,0.4091,0.2326,0.6127
+"two stretches of each book: hagiography, old","words:1:200, 2000 words",nearest text is by the same author,12,14,0.8571,0.6006,0.9599
+"two stretches of each book: hagiography, old","words:1:500, 2000 words",nearest text is by the same author,13,14,0.9286,0.6853,0.9873
+"two stretches of each book: hagiography, old","words:1:200, 5000 words",nearest text is by the same author,10,10,1.0,0.7225,1.0
+"two stretches of each book: hagiography, old","words:1:500, 5000 words",nearest text is by the same author,10,10,1.0,0.7225,1.0
+prose of a poet against verse of all poets,"words:1:200, 10 poets, 3 with prose",nearest author right,2,9,0.2222,0.0632,0.5474
+prose of a poet against verse of all poets,"words:1:500, 10 poets, 3 with prose",nearest author right,4,9,0.4444,0.1888,0.7333

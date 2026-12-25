@@ -7,16 +7,22 @@ import numpy as np
 EXACT_LIMIT = 20_000
 
 
-def permutation_p(a, b, *, permutations=9999, seed=0):
-    """Two-sided p for the difference of means, one per column. All arrangements when there are few, random ones otherwise."""
+def permutation_many(a, b, *, permutations=9999, seed=0) -> tuple[list, list]:
+    """Two-sided p for the difference of means, one per column, and the same corrected for the number of columns.
+
+    The corrected p asks how often the largest difference among all columns, in units of the spread of its column, is at least as large when the
+    group labels are shuffled. Unlike a multiplication by the number of columns it keeps its power when there are thousands of them.
+    All arrangements are tried when there are few, random ones otherwise.
+    """
     x = np.vstack([np.asarray(a, float), np.asarray(b, float)])
     n, k = len(x), len(a)
     centred = x - x.mean(0)
-    scale = 1 / k + 1 / (n - k)
-    seen = np.abs(centred[:k].sum(0) * scale)
+    spread = centred.std(0)
+    centred = np.divide(centred, spread, out=np.zeros_like(centred), where=spread > 1e-12) * (1 / k + 1 / (n - k))
+    seen = np.abs(centred[:k].sum(0))
     slack = 1e-12 + 1e-9 * seen
     exact = comb(n, k) <= EXACT_LIMIT
-    hits, total = np.zeros(x.shape[1]), 0
+    hits, hits_of_any, total = np.zeros(x.shape[1]), np.zeros(x.shape[1]), 0
     if exact:
         rows = np.array(list(combinations(range(n), k)))
     else:
@@ -26,18 +32,12 @@ def permutation_p(a, b, *, permutations=9999, seed=0):
         part = rows[start:start + 500]
         member = np.zeros((len(part), n))
         np.put_along_axis(member, part, 1.0, axis=1)
-        hits += (np.abs(member @ centred * scale) >= seen - slack).sum(0)
+        shuffled = np.abs(member @ centred)
+        hits += (shuffled >= seen - slack).sum(0)
+        hits_of_any += len(part) - np.searchsorted(np.sort(shuffled.max(1)), seen - slack, side="left")
         total += len(part)
-    return (hits / total if exact else (hits + 1) / (total + 1)).tolist()
-
-
-def holm(p):
-    """Holm's step-down correction."""
-    order, out, last = np.argsort(p, kind="stable"), [0.0] * len(p), 0.0
-    for i, j in enumerate(order):
-        last = max(last, min(1.0, (len(p) - i) * p[j]))
-        out[j] = float(last)
-    return out
+    share = (lambda h: (h / total).tolist()) if exact else (lambda h: ((h + 1) / (total + 1)).tolist())
+    return share(hits), share(hits_of_any)
 
 
 def bootstrap_difference(a, b, *, samples=2000, seed=0, level=0.95):
@@ -62,3 +62,12 @@ def adjusted_rand(a, b) -> float | None:
         return None
     expected, top = pairs(ra.values()) * pairs(rb.values()) / total, (pairs(ra.values()) + pairs(rb.values())) / 2
     return 1.0 if top == expected else (pairs(table.values()) - expected) / (top - expected)
+
+
+def wilson(k: int, n: int, z=1.959964):
+    """95 percent score interval of a share. It stays honest for few trials and for shares of 0 and 1."""
+    if not n:
+        return None, None
+    p, w = k / n, z * z / n
+    half = z * (p * (1 - p) / n + w / (4 * n)) ** 0.5
+    return max(0.0, (p + w / 2 - half) / (1 + w)), min(1.0, (p + w / 2 + half) / (1 + w))

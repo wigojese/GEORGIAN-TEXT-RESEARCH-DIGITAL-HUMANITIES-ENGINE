@@ -8,7 +8,7 @@ Dispersion, vocabulary measures, association measures, Zeta and the tests are co
 
 - Word lists give DP and its corrected form next to each frequency.
 - Compare vocabularies of texts with different length by `mattr`. The plain type-token ratio and the share of hapax words depend on length.
-- `keywords` tests whole texts, not words, by shuffling the group labels, and corrects for the number of words tested. With fewer than ten texts in all it warns, and with fewer than five in a group it only describes.
+- `keywords` tests whole texts, not words, by shuffling the group labels, and corrects for the number of words by the largest difference in every shuffle. Several texts of one author have one vote. With fewer than ten texts in a group it warns, and with fewer than five it only describes. How often it errs is in [scientific-validation.md](scientific-validation.md).
 
 ## Distances agree with stylo
 
@@ -42,7 +42,7 @@ The present version sets two limits, for the score and for the distance, on the 
 | 2,000 | 32-68 | 0-4 | 1-11 |
 | 1,000 | 19-39 | 0-3 | 3-9 |
 
-The rest is "undecided" or "inconsistent with all". So the price of few false names is that the method is often silent, above all under 5,000 words. The limits were added after the first version had failed on these same texts, so the rates should be confirmed on other material.
+The rest is "undecided" or "inconsistent with all". So the price of few false names is that the method is often silent, above all under 5,000 words. The limits were added after the first version had failed on these same texts, so they were tried again on 28 works that took no part: see [scientific-validation.md](scientific-validation.md). They held.
 
 If the method names strangers or wrong authors in more than 10 percent of the trials, or finds fewer than half of the known authors, `authorship` does not use that feature set for the corpus at hand. The default is the 200 and the 500 most frequent words, because character triples were often too weak here.
 
@@ -52,11 +52,10 @@ A small corpus makes the answer fragile. In a trial with three invented authors 
 
 - The pages name no edition. Editors and typists may have helped to separate the authors.
 - One genre, one half-century, eleven authors, unequal numbers of texts. Among the most frequent 500 and 1,000 words there are words of topic and names.
-- Nothing was tested on Old or Middle Georgian, on verse, or on translations. For them the label is "experimental", whatever these tables say.
+- These tables say nothing on Old or Middle Georgian, on verse, or on translations. First figures for verse and old prose, and they are weak ones, are in [scientific-validation.md](scientific-validation.md).
 - `rolling` was tested on invented texts only. It prints its error rate on the known texts of your corpus.
 
 ## Left out
 
 - Classifiers such as support vector machines: with a few texts per author they would be tuned on noise.
 - Distances over parts of speech and syntax: there are no reliable analyses to count.
-- Charts: planned with the interface in Phase 12. Trees come out in the Newick format and tables as CSV.

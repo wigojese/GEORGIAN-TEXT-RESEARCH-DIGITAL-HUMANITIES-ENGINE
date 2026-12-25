@@ -4,6 +4,7 @@ An analysis is a function of texts, parameters and a seed. It never reads the da
 """
 import csv
 import json
+import math
 import re
 from collections import Counter
 
@@ -30,6 +31,7 @@ from .texts import method as _m
 BRACKETS = str.maketrans("", "", "()[]{}<>⟨⟩")
 PACKAGES = ("numpy", "scipy", "networkx", "scikit-learn", "psycopg")
 SHORTEST_TEXT = 1000                   # words; shorter texts were dropped in a study of medieval hagiography (Camps, Clérice and Pinche 2020)
+SHORT_VERSE_OR_OLD = 5000              # words; below this two stretches of one book of verse or old prose were often not nearest to each other (validation/results/unseen-authors.csv)
 
 
 # ---------- corpora ----------
@@ -235,8 +237,19 @@ def _results(conn, run_id):
     return {k: p if k == "facts" else [dict(zip(p["columns"], r)) for r in p["rows"]] for k, p in conn.execute("SELECT kind, payload FROM run_result WHERE run_id=%s ORDER BY id", (run_id,))}
 
 
+def alike(a, b) -> bool:
+    """The same results, where measured numbers may differ by rounding: another processor or number of threads adds up in another order."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(alike(v, b[k]) for k, v in a.items())
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(alike, a, b))
+    if type(a) in (int, float) and type(b) in (int, float) and float in (type(a), type(b)):
+        return math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
+    return type(a) is type(b) and a == b
+
+
 def repeat(conn, run_id: int, *, by: str) -> Output:
-    """Run an analysis again on the same word divisions, settings and seed, and compare every number."""
+    """Run an analysis again on the same word divisions, settings and seed, and compare every number up to rounding."""
     row = conn.execute("SELECT m.code, m.version, r.parameters, r.random_seed, r.corpus_version_id, r.status FROM analysis_run r JOIN method m ON m.id=r.method_id WHERE r.id=%s", (run_id,)).fetchone()
     if row is None or row[0] not in ANALYSES or row[5] != "succeeded":
         raise Refused(f"Run {run_id} is not a finished analysis")
@@ -244,7 +257,7 @@ def repeat(conn, run_id: int, *, by: str) -> Output:
     if ver != ANALYSES[code].method.version:
         raise Refused(f"Run {run_id} used version {ver} of the method; this program has {ANALYSES[code].method.version}")
     out = analyse(conn, code, by=by, params=p["settings"], seed=seed, _repeat=([tuple(t) for t in p["targets"]], vid, run_id))
-    out.same = _results(conn, run_id) == _results(conn, out.run_id)
+    out.same = alike(_results(conn, run_id), _results(conn, out.run_id))
     return out
 
 
@@ -448,18 +461,26 @@ def _keywords(texts, p, seed) -> Output:
     if not p["target"] or p["target"] not in values or len(values) < 2:
         raise Refused(f"No text has {p['label']}={p['target']}, or all have. Values here: {', '.join(values)}")
     a, b = [t for t in texts if str(t.labels.get(p["label"])) == p["target"]], [t for t in texts if str(t.labels.get(p["label"])) != p["target"]]
-    warnings = []
-    if p["one_vote_per"]:                              # several texts of one author are one observation
-        merge = lambda g: list({k: [w for t in g if t.labels.get(p["one_vote_per"], t.document) == k for w in t.series(p["unit"])] for k in dict.fromkeys(t.labels.get(p["one_vote_per"], t.document) for t in g)}.values())
+    warnings, per = [], p["one_vote_per"]
+    who = lambda t: t.labels.get("author") if not str(t.labels.get("author") or "უცნობი").startswith("უცნობი") else None
+    known = [who(t) for t in texts if who(t)]
+    shared = p["label"] != "author" and len(set(known)) < len(known)
+    if per == "auto":
+        per = "author" if shared else "no"
+        if shared:
+            warnings.append("Some authors have several texts. Together they have one vote, because one author's habits would look like a habit of the group")
+    if per not in ("no", ""):                          # several texts of one author are one observation; an unknown author is not one person
+        voter = lambda t: (who(t) if per == "author" else t.labels.get(per)) or ("text", t.document)
+        merge = lambda g: list({k: [w for t in g if voter(t) == k for w in t.series(p["unit"])] for k in dict.fromkeys(map(voter, g))}.values())
         sa, sb = merge(a), merge(b)
     else:
         sa, sb = ([t.series(p["unit"]) for t in g] for g in (a, b))
-        if p["label"] != "author" and len({t.labels.get("author") for t in texts}) < len(texts):
-            warnings.append("Some texts share an author, so they are not independent. Consider --set one_vote_per=author")
+        if shared:
+            warnings.append("Some texts share an author, so they are not independent, and the test finds differences where there are none. Use --set one_vote_per=author")
         if p["label"] == "author":
             warnings.append("Texts of one author share themes: a key word may show a topic, not a habit")
     r = lx.keywords(sa, sb, segment=p["segment"], min_texts=p["min_texts"], permutations=p["permutations"], seed=seed)
-    return Output({"keywords": r["words"][:p["limit"]]}, {"target": p["target"], "target_texts": len(sa), "comparison_texts": len(sb), "words_tested": r["tested"], "correction": "Holm"}, warnings + r["warnings"])
+    return Output({"keywords": r["words"][:p["limit"]]}, {"target": p["target"], "target_texts": len(sa), "comparison_texts": len(sb), "words_tested": r["tested"], "correction": "largest difference in every shuffle"}, warnings + r["warnings"])
 
 
 def parse_features(s: str) -> list[tuple[str, int, int]]:
@@ -559,6 +580,9 @@ def _authorship(texts, p, seed) -> Output:
         warnings.append(f"With {len(known)} known texts an error rate of 5 percent cannot be shown")
     if len(set(labels)) < 5:
         warnings.append("Fewer than five authors: a stranger can easily look like one of them")
+    weak = [t for t in [*known, disputed] if len(t.words) < SHORT_VERSE_OR_OLD and (t.stage in ("old", "middle") or t.labels.get("genre") in ("verse", "hymn", "poetry"))]
+    if weak:
+        warnings.append(f"{len(weak)} verse or old texts under {SHORT_VERSE_OR_OLD} words. In tests up to half of such stretches stood nearer to another author")
     metric, sets, scores_rows, checks = _metric(p), parse_features(p["features"]), [], []
     for f in sets:
         kind, n, size = f
@@ -658,9 +682,9 @@ ANALYSES = {a.method.code: a for a in (
     Analysis(_m("collocates", "Words that go together", "tested", "Which words stand near this word more often than expected?", "joint count, expected count, logDice, mutual information, log-likelihood",
                 "words near each other within a sentence are related", "topic, repeated formulas", "log-likelihood treats words as independent and is shown for orientation only"), _collocates,
              {"word": "", "unit": "form", "any_spelling": False, "span": 5, "min_count": 3, "division": 0}),
-    Analysis(_m("keywords", "Words that set a group apart", "tested", "Which words are typical of one group of texts against the others?", "Zeta, difference of frequencies with interval, permutation test on texts, Holm correction",
-                "texts are independent observations", "topic, genre, several texts by one author", "with few texts it only describes"), _keywords,
-             {"label": "author", "target": "", "unit": "form", "one_vote_per": "", "segment": 1000, "min_texts": 3, "permutations": 9999, "limit": 500}),
+    Analysis(_m("keywords", "Words that set a group apart", "tested", "Which words are typical of one group of texts against the others?", "Zeta, difference of frequencies with interval, permutation test on texts, corrected by the largest difference in every shuffle",
+                "texts are independent observations", "topic, genre, several texts by one author", "with few texts it only describes; with fewer than about ten texts in a group only very large differences are found", version="2"), _keywords,
+             {"label": "author", "target": "", "unit": "form", "one_vote_per": "auto", "segment": 1000, "min_texts": 3, "permutations": 9999, "limit": 500}),
     Analysis(_m("style", "Distances and groups of texts", "tested", "Which texts are alike in the chosen features?", "distances, tree, groups that survive other feature lengths, two principal axes", "frequent features reflect habit more than topic",
                 "genre, period, edition, spelling, length", "shows likeness, not authorship; a tree always shows groups"), _style,
              {"features": FEATURES, "distance": "cosine-delta", "linkage": "average", "culling": 0.0, "sample": 0, "label": "author"}),

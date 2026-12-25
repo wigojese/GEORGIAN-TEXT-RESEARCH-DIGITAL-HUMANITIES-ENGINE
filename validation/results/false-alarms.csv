@@ -1,0 +1,24 @@
+test,setup,alarms,trials,share,low,high,note
+keywords,"texts of one author, 5 against 5",4,100,0.04,0.0157,0.0984,4 words in all trials
+interval of the difference holds zero,"texts of one author, 5 against 5",5406,30000,0.1802,,,"highest ranked 300 words; they are chosen because they differ, so more than 5 percent is expected"
+keywords,"texts of one author, 7 against 7",3,100,0.03,0.0103,0.0845,3 words in all trials
+interval of the difference holds zero,"texts of one author, 7 against 7",4627,30000,0.1542,,,"highest ranked 300 words; they are chosen because they differ, so more than 5 percent is expected"
+keywords,"texts of authors drawn into groups, 18 authors",100,100,1.0,0.963,1.0,651 words in all trials
+interval of the difference holds zero,"texts of authors drawn into groups, 18 authors",9283,30000,0.3094,,,"highest ranked 300 words; they are chosen because they differ, so more than 5 percent is expected"
+keywords,"authors, one vote each, 18 authors",1,100,0.01,0.0018,0.0545,1 words in all trials
+interval of the difference holds zero,"authors, one vote each, 18 authors",3965,30000,0.1322,,,"highest ranked 300 words; they are chosen because they differ, so more than 5 percent is expected"
+"keywords, a real difference is found","7 against 7 texts, 10 per 10,000 words against 2 times as many",3,100,0.03,0.0103,0.0845,
+"keywords, a real difference is found","7 against 7 texts, 40 per 10,000 words against 2 times as many",23,100,0.23,0.1584,0.3215,
+"keywords, a real difference is found","7 against 7 texts, 10 per 10,000 words against 4 times as many",53,100,0.53,0.4329,0.6249,
+"keywords, a real difference is found","7 against 7 texts, 40 per 10,000 words against 4 times as many",100,100,1.0,0.963,1.0,
+"keywords, a real difference is found","7 against 7 texts, 10 per 10,000 words against 8 times as many",98,100,0.98,0.93,0.9945,
+"keywords, a real difference is found","7 against 7 texts, 40 per 10,000 words against 8 times as many",100,100,1.0,0.963,1.0,
+"keywords, a real difference is found","20 against 20 texts, 10 per 10,000 words against 2 times as many",84,100,0.84,0.7558,0.899,
+"keywords, a real difference is found","20 against 20 texts, 40 per 10,000 words against 2 times as many",100,100,1.0,0.963,1.0,
+"keywords, a real difference is found","20 against 20 texts, 10 per 10,000 words against 4 times as many",100,100,1.0,0.963,1.0,
+"keywords, a real difference is found","20 against 20 texts, 40 per 10,000 words against 4 times as many",100,100,1.0,0.963,1.0,
+shared passages,words in reverse order,55,2322,0.0237,,,trials: passages between the same texts unbroken; above the class shared_expression: 8 against 459
+shared passages,words mixed inside each 20,74,2322,0.0319,,,trials: passages between the same texts unbroken; above the class shared_expression: 7 against 459
+topics that hold,words of all texts dealt out by lot,0,12,0.0,0.0,0.2425,
+"together, places slid along the text","clustered words of 21 novels, 195 pairs of novels",2391,102425,0.0233,0.0224,0.0243,"stretches of 100 words; pairs of words from the same novels are not independent, so the interval is too narrow"
+"together, places taken as independent (not used in the program)","clustered words of 21 novels, 195 pairs of novels",2842,102425,0.0277,0.0268,0.0288,"stretches of 100 words; pairs of words from the same novels are not independent, so the interval is too narrow"

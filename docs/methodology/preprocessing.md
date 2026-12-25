@@ -40,7 +40,7 @@ Own rules for Old and Middle Georgian and for New and Modern Georgian. They were
 | Modern, GLC | 0.998 | 0.975 | |
 | Modern, GNC | 1.000 | 0.946 | endings that the treebank splits off were joined first |
 
-There is no open gold file for the nineteenth century. In old texts the full stop is the editor's, so sentence length measures the edition.
+Intervals for all figures on this page are in [scientific-validation.md](scientific-validation.md). There is no open gold file for the nineteenth century. In old texts the full stop is the editor's, so sentence length measures the edition.
 
 ## Readings from attested forms
 
@@ -65,4 +65,3 @@ None of this is good enough to count lemmas in Old or Middle Georgian without co
 
 - Stanza: its Georgian models need PyTorch 2.8.0, a large dependency, and were trained on modern Georgian. UDPipe covers the same need.
 - A finite-state analyser for Old Georgian: the one we know of runs on the GNC website and was not offered for download.
-- Correcting readings in the program: planned with the annotation work of Phase 8. The table for corrections exists.

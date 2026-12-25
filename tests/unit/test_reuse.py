@@ -68,3 +68,13 @@ def test_the_result_can_be_kept_as_json():
     text = invented(rng, 1500)
     r = reuse.find([text()[:700] + QUOTE + text()[:700] for _ in range(3)])
     json.dumps({"limit": r["limit"], "by_chance": r["by_chance"]})
+
+
+def test_one_word_said_many_times_is_not_a_shared_passage():
+    # Found in the validation of Phase 13: "ha, ha, ha" with another rare word counted as a long shared passage.
+    rng = random.Random(4)
+    text = invented(rng, 4000)
+    a, b = text(), text()
+    laugh = ["ხახა"] * 2 + ["გადიხარხარა"] + ["ხახა"] * 2
+    r = reuse.find([a[:1000] + laugh + a[1000:], b[:3000] + laugh + b[3000:], text()], seed=1)
+    assert not r["pairs"]

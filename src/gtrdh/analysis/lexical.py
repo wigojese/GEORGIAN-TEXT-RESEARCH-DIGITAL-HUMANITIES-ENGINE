@@ -124,8 +124,7 @@ def keywords(target, comparison, *, segment=1000, min_texts=3, permutations=9999
     rel = [np.array([[per_10k(t[w], n) for w in words] for t, n in zip(g, s)]) for g, s in zip(texts, sizes)]
     tested = min(map(len, texts)) >= MIN_GROUP
     if tested:
-        p = stats.permutation_p(rel[0], rel[1], permutations=permutations, seed=seed)
-        adjusted = stats.holm(p)
+        p, adjusted = stats.permutation_many(rel[0], rel[1], permutations=permutations, seed=seed)
     else:
         warnings.append(f"Groups of {len(target)} and {len(comparison)} texts are described and not tested: at least {MIN_GROUP} texts on each side are needed")
         p = adjusted = [None] * len(words)

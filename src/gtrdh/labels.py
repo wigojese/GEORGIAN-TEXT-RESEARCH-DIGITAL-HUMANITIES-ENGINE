@@ -47,6 +47,7 @@ FIELDS = {
     "normalization_status": "უკვე გასწორებული მართლწერა", "source_url": "წყაროს მისამართი", "license": "ლიცენზია", "rights_holder": "უფლებების მფლობელი", "text_quality": "ციფრული ტექსტის ხარვეზები", "notes": "შენიშვნები",
 }
 VALUES = {
+    "largest difference in every shuffle": "ყოველი არევის უდიდეს სხვაობასთან შედარებით",
     "known": "ცნობილი", "uncertain": "სავარაუდო", "disputed": "სადავო", "unknown": "უცნობი", "not_applicable": "არ ეხება", "certain": "სანდო", "probable": "სავარაუდო", "possible": "შესაძლო",
     "old": "ძველი", "middle": "საშუალი", "new": "ახალი", "modern": "თანამედროვე", "experimental": "საცდელი", "tested": "შემოწმებული", "validated": "დადასტურებული",
     "exact_quotation": "ზუსტი დამთხვევა", "near_quotation": "თითქმის ზუსტი", "shared_expression": "საერთო გამოთქმა", "paraphrase": "შეცვლილი გადმოცემა", "shared_motif": "საერთო მოტივი", "common_source": "საერთო წყარო", "translation": "თარგმანი", "possible_borrowing": "შესაძლო სესხება", "demonstrable_borrowing": "დამტკიცებული სესხება",
@@ -115,7 +116,8 @@ _WARNINGS = [(re.compile(p + r"\Z", re.S), r) for p, r in (
     (r"The texts differ in length: compare.*", "ტექსტების სიგრძე განსხვავებულია. შეადარეთ ფანჯრებით გამოთვლილი საშუალო და არა უბრალო TTR ან ერთხელ ნახმარი სიტყვების წილი."),
     (r"(\S+) phrases are longer than the rights record allows to show", r"\1 ფრაზა უფრო გრძელია, ვიდრე უფლებების ჩანაწერი აჩვენებს."),
     (r"The word occurs fewer than 20 times.*", "სიტყვა 20-ზე ნაკლებჯერ გვხვდება. ქულების ნაცვლად თვითონ ადგილები წაიკითხეთ."),
-    (r"Some texts share an author.*", "ზოგი ტექსტი ერთი ავტორისაა და დამოუკიდებელი არ არის. სცადეთ თითო ავტორზე ერთი ხმა."),
+    (r"Some texts share an author.*", "ზოგი ტექსტი ერთი ავტორისაა და დამოუკიდებელი არ არის. ტესტი განსხვავებას იქაც პოულობს, სადაც ის არ არსებობს. აირჩიეთ ერთი ხმა თითო ავტორზე."),
+    (r"Some authors have several texts.*", "ზოგ ავტორს რამდენიმე ტექსტი აქვს. მათ ერთად ერთი ხმა აქვთ, რადგან ერთი ავტორის ჩვევა მთელი ჯგუფის ჩვევად მოგვეჩვენებოდა."),
     (r"Texts of one author share themes.*", "ერთი ავტორის ტექსტებს საერთო თემები აქვს. სიტყვა შეიძლება თემას აჩვენებდეს და არა ჩვევას."),
     (r"The shortest text has (\S+) words\. Below (\S+) the distances are mostly noise", r"უმოკლეს ტექსტში \1 სიტყვაა. \2-ზე ნაკლებით მანძილები უმეტესად შემთხვევითია."),
     (r"The texts differ much in length\. Repeat with equal samples.*", "ტექსტების სიგრძე ძალიან განსხვავებულია. გაიმეორეთ თანაბარი ნიმუშით."),
@@ -124,6 +126,7 @@ _WARNINGS = [(re.compile(p + r"\Z", re.S), r) for p, r in (
     (r"Document (\S+) has no author label and was left out", r"№\1 ტექსტს ავტორი არ აქვს მითითებული და გამოირიცხა."),
     (r"Document (\S+) has fewer than (\S+) words and was left out", r"№\1 ტექსტში \2-ზე ნაკლები სიტყვაა და გამოირიცხა."),
     (r"With (\S+) known texts an error rate.*", r"\1 ცნობილი ტექსტით 5-პროცენტიანი შეცდომის დონეს ვერ დავადგენთ."),
+    (r"(\d+) verse or old texts under (\d+) words.*", r"\1 ლექსი ან ძველი ტექსტი \2 სიტყვაზე მოკლეა. შემოწმებისას ასეთი მონაკვეთების ნახევარი ზოგჯერ სხვა ავტორთან უფრო ახლოს იდგა."),
     (r"Fewer than five authors.*", "ხუთ ავტორზე ნაკლებია. უცხო ავტორი ადვილად დაემსგავსება რომელიმეს."),
     (r"Genre, period and edition of the disputed text are not known.*", "საკამათო ტექსტის ჟანრი, პერიოდი და გამოცემა პროგრამამ არ იცის. თვითონ შეადარეთ."),
     (r"The error rate on known texts could not be measured", "ცნობილ ტექსტებზე შეცდომის დონე ვერ გაიზომა."),

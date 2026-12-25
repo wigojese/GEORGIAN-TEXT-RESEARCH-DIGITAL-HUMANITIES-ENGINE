@@ -389,8 +389,8 @@ def _collocates(r):
 def _keywords(r):
     rows, cut_ = _top(r["keywords"], 30)
     f = r["facts"]
-    yield "keywords", f"რით გამოირჩევა: {f.get('target', '')}", cut_ + "წერტილი აჩვენებს, რამდენით მეტია სიტყვა ყოველ 10 000-ზე ამ ჯგუფში, ხაზი კი 95-პროცენტიან შუალედს ტექსტების შემთხვევითი ამოღებით. ლურჯი: შუალედი ნულს არ შეიცავს.", "keywords", intervals(
-        [(x["word"], x["difference"], x["low"] if x["low"] is not None else x["difference"], x["high"] if x["high"] is not None else x["difference"], f"{x['word']}: {num(x['target_per_10k'])} და {num(x['comparison_per_10k'])}; p გასწორებული {num(x.get('p_adjusted'))}", "s1" if x["low"] is not None and x["low"] * x["high"] > 0 else "s0") for x in rows], unit="სხვაობა ყოველ 10 000 სიტყვაზე")
+    yield "keywords", f"რით გამოირჩევა: {f.get('target', '')}", cut_ + "წერტილი აჩვენებს, რამდენით მეტია სიტყვა ყოველ 10 000-ზე ამ ჯგუფში, ხაზი კი 95-პროცენტიან შუალედს ტექსტების შემთხვევითი ამოღებით. ლურჯი: სხვაობა მაშინაც რჩება, როცა ტესტი ყველა შემოწმებულ სიტყვას ითვალისწინებს (გასწორებული p 0,05-ზე ნაკლებია).", "keywords", intervals(
+        [(x["word"], x["difference"], x["low"] if x["low"] is not None else x["difference"], x["high"] if x["high"] is not None else x["difference"], f"{x['word']}: {num(x['target_per_10k'])} და {num(x['comparison_per_10k'])}; p გასწორებული {num(x.get('p_adjusted'))}", "s1" if x.get("p_adjusted") is not None and x["p_adjusted"] < 0.05 else "s0") for x in rows], unit="სხვაობა ყოველ 10 000 სიტყვაზე")
 
 
 def _style(r):

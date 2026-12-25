@@ -131,6 +131,15 @@ def test_style_and_authorship_on_known_authors(conn, authors):
     assert kinds["facts"] == "C_inference" and kinds["scores"] == "B_measurement"
 
 
+def test_authorship_warns_of_short_old_texts(conn, authors):
+    # The validation of Phase 13 showed how weak these are.
+    name, _, text, add = authors
+    study.corpus_freeze(conn, name)
+    p = {"features": "words:1:30", "iterations": 5, "permutations": 20}
+    short = lambda period: any("old texts under 5000 words" in w for w in study.analyse(conn, "authorship", corpus=name, disputed=add(text("Y"), period=period), by="T", params=p).warnings)
+    assert short("old") and not short("modern")
+
+
 def test_authorship_refuses_what_cannot_be_decided(conn, authors):
     name, docs, text, add = authors
     study.corpus_freeze(conn, name)
@@ -147,6 +156,22 @@ def test_keywords_between_groups(conn, authors):
     assert r.tables["keywords"] and any("not tested" in w for w in r.warnings)
     with pytest.raises(Refused, match="author"):
         study.analyse(conn, "keywords", corpus=name, by="T", params={"label": "author", "target": "nobody"})
+
+
+def test_texts_of_one_author_have_one_vote_when_groups_are_not_authors(conn, add):
+    # Validation of Phase 13: with one vote per text, groups of authors drawn by lot "differed" in 100 of 100 trials; with one vote per author in 1.
+    name = f"c-{uuid.uuid4().hex[:8]}"
+    study.corpus_create(conn, name, purpose="test", sampling_frame="invented")
+    for i, (author, period) in enumerate([("ა", "old"), ("ა", "old"), ("უცნობი ავტორი", "old"), ("უცნობი ავტორი", "old"), (None, "old"), ("ბ", "new"), ("ბ", "new"), ("გ", "new")]):
+        study.corpus_add(conn, name, add("ხმა კაცი ქარი " * 30 + nonce(), f"T{i}"), role="reference", labels={"period": period} | ({"author": author} if author else {}))
+    study.corpus_freeze(conn, name)
+    run = lambda **p: study.analyse(conn, "keywords", corpus=name, by="T", params={"segment": 20, **p})
+    r = run(label="period", target="old")
+    assert (r.facts["target_texts"], r.facts["comparison_texts"]) == (4, 2)       # unknown authors are not one person
+    assert any("one vote" in w for w in r.warnings)
+    every = run(label="period", target="old", one_vote_per="no")
+    assert (every.facts["target_texts"], every.facts["comparison_texts"]) == (5, 3) and any("not independent" in w for w in every.warnings)
+    assert run(label="author", target="ბ").facts["target_texts"] == 2             # the question is the author himself: his texts are the sample
 
 
 def test_unknown_parameters_are_refused(conn, add):

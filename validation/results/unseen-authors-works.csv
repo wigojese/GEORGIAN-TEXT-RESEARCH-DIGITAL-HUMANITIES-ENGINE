@@ -1,0 +1,105 @@
+test,features,trial,title,author,words,verdict,named,right,nearest
+unseen works,words:1:200,author present,ჯანყი გურიაში,ეგნატე ნინოშვილი,34392,consistent,ეგნატე ნინოშვილი,True,ეგნატე ნინოშვილი
+unseen works,words:1:200,author absent,ჯანყი გურიაში,ეგნატე ნინოშვილი,34392,inconsistent,,False,ილია ჭავჭავაძე
+unseen works,words:1:200,author present,მოგონება,ვაჟა-ფშაველა,2615,inconsistent,,False,ვაჟა-ფშაველა
+unseen works,words:1:200,author absent,მოგონება,ვაჟა-ფშაველა,2615,inconsistent,,False,სოფრომ მგალობლიშვილი
+unseen works,words:1:200,author present,მართა,ანტონ ფურცელაძე,34907,undecided,,False,ანტონ ფურცელაძე
+unseen works,words:1:200,author absent,მართა,ანტონ ფურცელაძე,34907,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:200,author present,ჩემი წუთისოფელი,ვაჟა-ფშაველა,1834,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:200,author absent,ჩემი წუთისოფელი,ვაჟა-ფშაველა,1834,undecided,,False,ჭოლა ლომთათიძე
+unseen works,words:1:200,author present,მოკვეთილი,ვაჟა-ფშაველა,11025,undecided,,False,დავით კლდიაშვილი
+unseen works,words:1:200,author absent,მოკვეთილი,ვაჟა-ფშაველა,11025,undecided,,False,დავით კლდიაშვილი
+unseen works,words:1:200,author present,ქიტესა,ანტონ ფურცელაძე,6773,undecided,,False,ანტონ ფურცელაძე
+unseen works,words:1:200,author absent,ქიტესა,ანტონ ფურცელაძე,6773,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:200,author present,ყაყიტას ქურდი,სოფრომ მგალობლიშვილი,1392,undecided,,False,სოფრომ მგალობლიშვილი
+unseen works,words:1:200,author absent,ყაყიტას ქურდი,სოფრომ მგალობლიშვილი,1392,undecided,,False,ეკატერინე გაბაშვილი
+unseen works,words:1:200,author present,ჯორ-ზაქარა,სოფრომ მგალობლიშვილი,19241,undecided,,False,სოფრომ მგალობლიშვილი
+unseen works,words:1:200,author absent,ჯორ-ზაქარა,სოფრომ მგალობლიშვილი,19241,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:200,author present,ღამის მეხრე ცეცო,სოფრომ მგალობლიშვილი,18571,undecided,,False,სოფრომ მგალობლიშვილი
+unseen works,words:1:200,author absent,ღამის მეხრე ცეცო,სოფრომ მგალობლიშვილი,18571,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:200,author present,უბედურება,დავით კლდიაშვილი,3659,consistent,დავით კლდიაშვილი,True,დავით კლდიაშვილი
+unseen works,words:1:200,author absent,უბედურება,დავით კლდიაშვილი,3659,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:200,author present,მგზავრის წერილები,ილია ჭავჭავაძე,4803,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:200,author absent,მგზავრის წერილები,ილია ჭავჭავაძე,4803,inconsistent,,False,ანტონ ფურცელაძე
+unseen works,words:1:200,author present,დემეტრეს სახლობა,სოფრომ მგალობლიშვილი,6504,undecided,,False,სოფრომ მგალობლიშვილი
+unseen works,words:1:200,author absent,დემეტრეს სახლობა,სოფრომ მგალობლიშვილი,6504,undecided,,False,აკაკი წერეთელი
+unseen works,words:1:200,author present,გლახის ნაამბობი,ილია ჭავჭავაძე,20010,consistent,ილია ჭავჭავაძე,True,ილია ჭავჭავაძე
+unseen works,words:1:200,author absent,გლახის ნაამბობი,ილია ჭავჭავაძე,20010,undecided,,False,დანიელ ჭონქაძე
+unseen works,words:1:200,author present,ოთარაანთ ქვრივი,ილია ჭავჭავაძე,15231,consistent,ილია ჭავჭავაძე,True,ილია ჭავჭავაძე
+unseen works,words:1:200,author absent,ოთარაანთ ქვრივი,ილია ჭავჭავაძე,15231,undecided,,False,ანტონ ფურცელაძე
+unseen works,words:1:200,author absent,მამელუკი,უიარაღო (კონდრატე თათარიშვილი),22661,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:200,author present,ქვათა ღაღადი,ილია ჭავჭავაძე,23089,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:200,author absent,ქვათა ღაღადი,ილია ჭავჭავაძე,23089,undecided,,False,ეკატერინე გაბაშვილი
+unseen works,words:1:200,author present,კაცია-ადამიანი?!,ილია ჭავჭავაძე,20830,consistent,ილია ჭავჭავაძე,True,ილია ჭავჭავაძე
+unseen works,words:1:200,author absent,კაცია-ადამიანი?!,ილია ჭავჭავაძე,20830,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:200,author present,სარჩობელაზედ,ილია ჭავჭავაძე,3811,consistent,ილია ჭავჭავაძე,True,ილია ჭავჭავაძე
+unseen works,words:1:200,author absent,სარჩობელაზედ,ილია ჭავჭავაძე,3811,undecided,,False,სოფრომ მგალობლიშვილი
+unseen works,words:1:200,author present,უბის წიგნიდან,ჭოლა ლომთათიძე,6573,consistent,ჭოლა ლომთათიძე,True,ჭოლა ლომთათიძე
+unseen works,words:1:200,author absent,უბის წიგნიდან,ჭოლა ლომთათიძე,6573,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:200,author present,თეთრი ღამე,ჭოლა ლომთათიძე,16273,consistent,ჭოლა ლომთათიძე,True,ჭოლა ლომთათიძე
+unseen works,words:1:200,author absent,თეთრი ღამე,ჭოლა ლომთათიძე,16273,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:200,author present,ირინეს ბედნიერება,დავით კლდიაშვილი,7471,consistent,დავით კლდიაშვილი,True,დავით კლდიაშვილი
+unseen works,words:1:200,author absent,ირინეს ბედნიერება,დავით კლდიაშვილი,7471,consistent,ვაჟა-ფშაველა,False,ვაჟა-ფშაველა
+unseen works,words:1:200,author present,სახრჩობელის წინაშე,ჭოლა ლომთათიძე,10762,consistent,ჭოლა ლომთათიძე,True,ჭოლა ლომთათიძე
+unseen works,words:1:200,author absent,სახრჩობელის წინაშე,ჭოლა ლომთათიძე,10762,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:200,author present,აღსარება,ჭოლა ლომთათიძე,1465,undecided,,False,ჭოლა ლომთათიძე
+unseen works,words:1:200,author absent,აღსარება,ჭოლა ლომთათიძე,1465,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:200,author present,უსათაურო,ჭოლა ლომთათიძე,9906,consistent,ჭოლა ლომთათიძე,True,ჭოლა ლომთათიძე
+unseen works,words:1:200,author absent,უსათაურო,ჭოლა ლომთათიძე,9906,undecided,,False,დანიელ ჭონქაძე
+unseen works,words:1:200,author present,ჰონორარი,ჭოლა ლომთათიძე,2303,consistent,ჭოლა ლომთათიძე,True,ჭოლა ლომთათიძე
+unseen works,words:1:200,author absent,ჰონორარი,ჭოლა ლომთათიძე,2303,undecided,,False,დავით კლდიაშვილი
+unseen works,words:1:200,author absent,სურამის ციხე,დანიელ ჭონქაძე,11574,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:200,author absent,მოთხრობები,იროდიონ ევდოშვილი,11022,undecided,,False,იაკობ გოგებაშვილი
+unseen works,words:1:200,author absent,მოთხრობა,დუტუ მეგრელი,1334,undecided,,False,შიო არაგვისპირელი
+unseen works,words:1:500,author present,ჯანყი გურიაში,ეგნატე ნინოშვილი,34392,consistent,ეგნატე ნინოშვილი,True,ეგნატე ნინოშვილი
+unseen works,words:1:500,author absent,ჯანყი გურიაში,ეგნატე ნინოშვილი,34392,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:500,author present,მოგონება,ვაჟა-ფშაველა,2615,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:500,author absent,მოგონება,ვაჟა-ფშაველა,2615,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:500,author present,მართა,ანტონ ფურცელაძე,34907,undecided,,False,ანტონ ფურცელაძე
+unseen works,words:1:500,author absent,მართა,ანტონ ფურცელაძე,34907,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:500,author present,ჩემი წუთისოფელი,ვაჟა-ფშაველა,1834,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:500,author absent,ჩემი წუთისოფელი,ვაჟა-ფშაველა,1834,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:500,author present,მოკვეთილი,ვაჟა-ფშაველა,11025,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:500,author absent,მოკვეთილი,ვაჟა-ფშაველა,11025,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:500,author present,ქიტესა,ანტონ ფურცელაძე,6773,undecided,,False,ანტონ ფურცელაძე
+unseen works,words:1:500,author absent,ქიტესა,ანტონ ფურცელაძე,6773,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:500,author present,ყაყიტას ქურდი,სოფრომ მგალობლიშვილი,1392,consistent,სოფრომ მგალობლიშვილი,True,სოფრომ მგალობლიშვილი
+unseen works,words:1:500,author absent,ყაყიტას ქურდი,სოფრომ მგალობლიშვილი,1392,inconsistent,,False,ეკატერინე გაბაშვილი
+unseen works,words:1:500,author present,ჯორ-ზაქარა,სოფრომ მგალობლიშვილი,19241,undecided,,False,სოფრომ მგალობლიშვილი
+unseen works,words:1:500,author absent,ჯორ-ზაქარა,სოფრომ მგალობლიშვილი,19241,inconsistent,,False,ეკატერინე გაბაშვილი
+unseen works,words:1:500,author present,ღამის მეხრე ცეცო,სოფრომ მგალობლიშვილი,18571,undecided,,False,ანტონ ფურცელაძე
+unseen works,words:1:500,author absent,ღამის მეხრე ცეცო,სოფრომ მგალობლიშვილი,18571,undecided,,False,ანტონ ფურცელაძე
+unseen works,words:1:500,author present,უბედურება,დავით კლდიაშვილი,3659,consistent,დავით კლდიაშვილი,True,დავით კლდიაშვილი
+unseen works,words:1:500,author absent,უბედურება,დავით კლდიაშვილი,3659,undecided,,False,დანიელ ჭონქაძე
+unseen works,words:1:500,author present,მგზავრის წერილები,ილია ჭავჭავაძე,4803,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:500,author absent,მგზავრის წერილები,ილია ჭავჭავაძე,4803,undecided,,False,აკაკი წერეთელი
+unseen works,words:1:500,author present,დემეტრეს სახლობა,სოფრომ მგალობლიშვილი,6504,undecided,,False,სოფრომ მგალობლიშვილი
+unseen works,words:1:500,author absent,დემეტრეს სახლობა,სოფრომ მგალობლიშვილი,6504,inconsistent,,False,ვაჟა-ფშაველა
+unseen works,words:1:500,author present,გლახის ნაამბობი,ილია ჭავჭავაძე,20010,consistent,ილია ჭავჭავაძე,True,ილია ჭავჭავაძე
+unseen works,words:1:500,author absent,გლახის ნაამბობი,ილია ჭავჭავაძე,20010,undecided,,False,დანიელ ჭონქაძე
+unseen works,words:1:500,author present,ოთარაანთ ქვრივი,ილია ჭავჭავაძე,15231,consistent,ილია ჭავჭავაძე,True,ილია ჭავჭავაძე
+unseen works,words:1:500,author absent,ოთარაანთ ქვრივი,ილია ჭავჭავაძე,15231,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:500,author absent,მამელუკი,უიარაღო (კონდრატე თათარიშვილი),22661,inconsistent,,False,ვაჟა-ფშაველა
+unseen works,words:1:500,author present,ქვათა ღაღადი,ილია ჭავჭავაძე,23089,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:500,author absent,ქვათა ღაღადი,ილია ჭავჭავაძე,23089,undecided,,False,ვასილ ბარნოვი
+unseen works,words:1:500,author present,კაცია-ადამიანი?!,ილია ჭავჭავაძე,20830,consistent,ილია ჭავჭავაძე,True,ილია ჭავჭავაძე
+unseen works,words:1:500,author absent,კაცია-ადამიანი?!,ილია ჭავჭავაძე,20830,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:500,author present,სარჩობელაზედ,ილია ჭავჭავაძე,3811,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:500,author absent,სარჩობელაზედ,ილია ჭავჭავაძე,3811,undecided,,False,სოფრომ მგალობლიშვილი
+unseen works,words:1:500,author present,უბის წიგნიდან,ჭოლა ლომთათიძე,6573,consistent,ჭოლა ლომთათიძე,True,ჭოლა ლომთათიძე
+unseen works,words:1:500,author absent,უბის წიგნიდან,ჭოლა ლომთათიძე,6573,inconsistent,,False,ილია ჭავჭავაძე
+unseen works,words:1:500,author present,თეთრი ღამე,ჭოლა ლომთათიძე,16273,consistent,ჭოლა ლომთათიძე,True,ჭოლა ლომთათიძე
+unseen works,words:1:500,author absent,თეთრი ღამე,ჭოლა ლომთათიძე,16273,undecided,,False,ეგნატე ნინოშვილი
+unseen works,words:1:500,author present,ირინეს ბედნიერება,დავით კლდიაშვილი,7471,undecided,,False,დავით კლდიაშვილი
+unseen works,words:1:500,author absent,ირინეს ბედნიერება,დავით კლდიაშვილი,7471,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:500,author present,სახრჩობელის წინაშე,ჭოლა ლომთათიძე,10762,consistent,ჭოლა ლომთათიძე,True,ჭოლა ლომთათიძე
+unseen works,words:1:500,author absent,სახრჩობელის წინაშე,ჭოლა ლომთათიძე,10762,undecided,,False,ვაჟა-ფშაველა
+unseen works,words:1:500,author present,აღსარება,ჭოლა ლომთათიძე,1465,consistent,ჭოლა ლომთათიძე,True,ჭოლა ლომთათიძე
+unseen works,words:1:500,author absent,აღსარება,ჭოლა ლომთათიძე,1465,inconsistent,,False,ეგნატე ნინოშვილი
+unseen works,words:1:500,author present,უსათაურო,ჭოლა ლომთათიძე,9906,consistent,ჭოლა ლომთათიძე,True,ჭოლა ლომთათიძე
+unseen works,words:1:500,author absent,უსათაურო,ჭოლა ლომთათიძე,9906,undecided,,False,ეგნატე ნინოშვილი
+unseen works,words:1:500,author present,ჰონორარი,ჭოლა ლომთათიძე,2303,consistent,ჭოლა ლომთათიძე,True,ჭოლა ლომთათიძე
+unseen works,words:1:500,author absent,ჰონორარი,ჭოლა ლომთათიძე,2303,undecided,,False,დავით კლდიაშვილი
+unseen works,words:1:500,author absent,სურამის ციხე,დანიელ ჭონქაძე,11574,undecided,,False,ილია ჭავჭავაძე
+unseen works,words:1:500,author absent,მოთხრობები,იროდიონ ევდოშვილი,11022,undecided,,False,შიო არაგვისპირელი
+unseen works,words:1:500,author absent,მოთხრობა,დუტუ მეგრელი,1334,undecided,,False,დავით კლდიაშვილი

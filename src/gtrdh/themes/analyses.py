@@ -165,5 +165,5 @@ ANALYSES = (
     Analysis(method("likeness", "Stretches with like vocabulary", "experimental", "Which parts of different texts use the most similar words?", "cosine of weighted word counts", "shared rare words point to a shared subject", "names, period, genre", "vocabulary only; not meaning, not borrowing"),
              _likeness, {"stretch": 300, "unit": "form", "letters": 5, "frequent": 150, "limit": 100}, "C_inference"),
     Analysis(method("reuse", "Passages shared by two texts", "tested", "Which passages have the same words in the same order?", "shared words, rarity score, spelling, number of texts with the passage", "shared rare words in the same order are no accident", "set phrases, the Bible, a common source",
-                    "no paraphrase in other words, no translation; short quotations of common words are missed"), _reuse, {"about": 0, "other_authors_only": False, "shortest": 4, "frequent": 150, "limit": 2000}),
+                    "no paraphrase in other words, no translation; short quotations of common words are missed", version="2"), _reuse, {"about": 0, "other_authors_only": False, "shortest": 4, "frequent": 150, "limit": 2000}),
 )

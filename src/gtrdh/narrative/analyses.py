@@ -155,6 +155,6 @@ ANALYSES = (
                     "dialogue, verse, one-paragraph texts", "tested almost only on new prose; two of three proposals miss the author's chapters"), _divisions, {"count": 0}, "C_inference", ("body", "one")),
     Analysis(method("narrative", "Map of the narration", "experimental", "How do speech, pace and signs of narration change through the text?", "per unit: length, share of speech, turns, sentence length, cues outside speech, marks made by people", "the cues are used in their usual sense",
                     "punctuation, choice of units", "no narrator, level, perspective or order in time is recognised; those come from a reader's marks"), _narrative, {"units": "auto", "marks": ""}, needs=("body", "one")),
-    Analysis(method("grammar", "Parts of speech and forms", "tested", "Which grammatical forms does the text use, as far as they are known?", "count by feature and value, basis of the readings, words with several readings", "the readings are right", "treebank conventions, unread words", "a draft for all periods until a person checks it; unread words are counted apart"),
+    Analysis(method("grammar", "Parts of speech and forms", "experimental", "Which grammatical forms does the text use, as far as they are known?", "count by feature and value, basis of the readings, words with several readings", "the readings are right", "treebank conventions, unread words", "a draft for all periods until a person checks it; unread words are counted apart", version="2"),
              _grammar, {}, needs=("lemmas",)),
 )
