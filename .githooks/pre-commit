@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a commit that would publish private data, keys or large files. Switch on with: git config core.hooksPath .githooks
+exec python3 src/gtrdh/guard.py --staged

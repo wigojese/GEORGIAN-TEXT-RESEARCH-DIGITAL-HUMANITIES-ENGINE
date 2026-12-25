@@ -1,0 +1,16 @@
+# Private data never belongs in this public repository. `gtrdh guard` checks it too.
+/data/*
+!/data/sample/
+!/data/pilot/
+/store/
+/uploads/
+.env*
+*.dump
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+dist/
+build/
+*.egg-info/

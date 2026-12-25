@@ -1,0 +1,14 @@
+# The text was written for this project, so everything about it is known. A real record looks the same.
+metadata:
+  title: {status: known, value: საცდელი ტექსტი, source: data/sample/sample.txt}
+  language: {status: known, value: Georgian, source: the text itself}
+  historical_period: {status: known, value: Modern Georgian, source: written in 2026}
+  composition_date: {status: known, value: "2026", from: 2026, to: 2026, source: written for this repository}
+  manuscript_witnesses: {status: not_applicable}
+rights:
+  basis: written for this repository
+  checked_on: 2026-12-25
+  may_store: true
+  may_show_full: true
+  may_export_text: true
+  may_export_derived: true
