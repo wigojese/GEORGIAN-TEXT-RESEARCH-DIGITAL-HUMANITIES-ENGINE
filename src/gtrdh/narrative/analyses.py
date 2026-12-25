@@ -21,7 +21,7 @@ def units_of(t: Text, spec: str) -> tuple[str, list[tuple[int, int, str]]]:
         found = divisions.chapters(t.body) if named else list(zip([0, *t.parts[1:]], [*t.parts[1:], len(t.body)])) if len(t.parts) > 1 else []
         if len(found) > 1:
             heads = dict(named)
-            return "chapters", [(s, e, next((t.body[a:b].strip(" .\n") for a, b in heads.items() if s <= a < s + 5), "") or str(i)) for i, (s, e) in enumerate(found, 1)]
+            return "chapters", [(s, e, next((t.body[a:b].strip(" .\n") for a, b in heads.items() if s <= a < e and between(t, s, a)[1] - between(t, s, a)[0] <= 30), "") or str(i)) for i, (s, e) in enumerate(found, 1)]
         if kind == "chapters":
             raise Refused("The text has no chapter headings. Use parts:10, paragraphs, words:200 or set:ID")
         kind, arg = "parts", "10"
@@ -61,7 +61,7 @@ def _speech(texts, p, seed) -> Output:
     out = Output({"speech": rows, "verbs": [{"verb": v, "turns": n} for v, n in verbs.most_common()]},
                  {"turns": facts["turns"], "words_in_speech": facts["words_in_speech"], "words": words, "share_of_words": facts["words_in_speech"] / words, "signs": dict(signs)}, ["Only speech with a written sign is found. Quotation marks and dashes were often added by an editor"])
     if open_:
-        out.warnings.append(f"{open_} passage(s) have an opening mark without a closing one and end with their paragraph")
+        out.warnings.append(f"{open_} of {len(rows)} passages have an opening mark without a closing one and end with their paragraph" + (". Speeches run over several paragraphs here, so the count is too low" if open_ > len(rows) / 10 else ""))
     if not rows:
         out.warnings.append("No signs of speech were found. That does not mean that nobody speaks")
     if signs["particle"]:
@@ -150,7 +150,7 @@ def _grammar(texts, p, seed) -> Output:
 
 ANALYSES = (
     Analysis(method("speech", "Direct speech by its signs", "tested", "Where do characters speak, and how much?", "passages, turns, words in speech, reporting verbs", "speech is marked by quotation marks, by a dash at the start of a paragraph or by -ო",
-                    "the editor's punctuation", "unmarked, indirect and free indirect speech and thoughts are not found; who speaks is a separate question"), _speech, {}, needs=("body",)),
+                    "the editor's punctuation", "unmarked, indirect and free indirect speech is not found; quoted letters, verses and thoughts count as speech; who speaks is a separate question"), _speech, {}, needs=("body",)),
     Analysis(method("divisions", "Headings and proposed borders", "experimental", "Where might the text be divided?", "headings; borders between paragraphs with score and reasons", "a new part changes vocabulary, begins with the narrator, a long paragraph or a time expression",
                     "dialogue, verse, one-paragraph texts", "tested almost only on new prose; two of three proposals miss the author's chapters"), _divisions, {"count": 0}, "C_inference", ("body", "one")),
     Analysis(method("narrative", "Map of the narration", "experimental", "How do speech, pace and signs of narration change through the text?", "per unit: length, share of speech, turns, sentence length, cues outside speech, marks made by people", "the cues are used in their usual sense",

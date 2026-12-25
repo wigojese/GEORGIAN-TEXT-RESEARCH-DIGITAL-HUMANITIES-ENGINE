@@ -6,12 +6,12 @@ import re
 from dataclasses import dataclass
 
 VERB = re.compile(r"(?<![ა-ჵ])[ა-ჵ-]*(?:"
-                  r"რქ[უჳვ]|თქ[ვუ](?!ენ)|თხრ|ტყოდ|ტყ[ჳვ]ი|ტყუის|მიუგ|კითხ|ბრძან|ა[ხჴ]სენ|კადრ|პასუხ|უბნებ|ევედრ|ღაღად|უბნობ|თვალა|"
-                  r"ამბობ|ამბო(?![ა-ჵ])|დაუმატ|განაგრძ|ძახ|ყვირ|კივლ|სთხოვ|ლაპარაკ|ჩურჩულ|ფიქრ|ცინა|ცინოდ|ხარხარ|ღიმ|ოხრ|ბუტბუტ|ბურდღუნ|საყვედურ|შეუტი|შენიშნ|თანხმ|აწყვეტინ)"
+                  r"რქ[უჳვ]|თქ[ვუ](?!ენ)|(?<!მო)თხა?რ|ტყოდ|ტყ[ჳვ]ი|ტყუის|მიუგ|კითხ|ბრძან|ა[ხჴ]სენ|კადრ|პასუხ|უბნებ|ევედრ|ღაღად|უბნობ|თვალა|"
+                  r"ამბობ|ამბო(?![ა-ჵ])|დაუმატ|განაგრძ|ძახ|ყვირ|კივლ|სთხოვ|ლაპარაკ|ჩურჩულ|ფიქრ|ცინა|ცინოდ|ხარხარ|ღიმ|ოხრ|ბუტბუტ|ბურდღუნ|საყვედურ|შეუტი|შენიშნ|თანხმ|აწყვეტინ|ხუმრ|მიმართ[ა-ჲ]|დასძინ|მოსთქ|წამოიწყ|ჩაერ|ჩაილაპარაკ)"
                   r"[ა-ჵ-]*")
 OPEN_ONLY, CLOSE_ONLY, EITHER = "„«", "»", "“”\"‟"
 PARAGRAPH = re.compile(r"(?:(?!\n[ \t]*\n)[\s\S])+")
-REMARK = re.compile(r"(?<=[,.!?…])\s*[-–—]\s+")
+REMARK = re.compile(r"(?<=[,.!?…:])\s*[-–—]\s+")
 TURN = re.compile(r"\s*[-–—]\s*(?=\S)")
 PARTICLE = re.compile(r"([^.:;!?]{0,200}):\s*((?:(?!:\s)[\s\S]){1,800}?[ა-ჵ]-ო)(?![ა-ჵ-])")
 
@@ -57,10 +57,13 @@ def _quotes(text, a, b) -> list[Speech]:
     stack, out, last = [], [], None
     for i in range(a, b):
         c = text[i]
+        if text.startswith(",,", i) and i + 2 < b and not text[i + 2].isspace():
+            stack.append(i + 1)
+            continue
         if c not in OPEN_ONLY + CLOSE_ONLY + EITHER:
             continue
         before, after = text[i - 1] if i > a else " ", text[i + 1] if i + 1 < b else " "
-        opens = c in OPEN_ONLY or (c in EITHER and (before.isspace() or before in "([-–—:") and not after.isspace())
+        opens = c in OPEN_ONLY or (c in EITHER and (before == ":" or ((before.isspace() or before in "([-–—") and not after.isspace())))
         if opens:
             stack.append(i)
         elif stack:
@@ -109,6 +112,18 @@ def _turn(text, a, b) -> list[Speech]:
     return result
 
 
+def _after_colon(text, a, b) -> list[Speech]:
+    """Speech that begins with a dash inside a paragraph, after a clause with a verb of speech."""
+    for m in re.compile(r":\s*[-–—]\s+").finditer(text, a, b):
+        s, e = _before(text, m.start(), a)
+        if verb := _verb(text, s, e):
+            found = _turn(text, m.end(), b)
+            for x in found:
+                x.clause, x.verb = (s, e), verb
+            return found
+    return []
+
+
 def _first_words(text, s, e, n=7):
     words = list(re.finditer(r"\S+", text[s:e]))
     return words[min(n, len(words)) - 1].end() if words else 0
@@ -121,7 +136,7 @@ def find(text: str) -> list[Speech]:
         if not text[a:b].strip():
             continue
         t = TURN.match(text, a, b)
-        found = _turn(text, t.end(), b) if t else _quotes(text, a, b)
+        found = _turn(text, t.end(), b) if t else _quotes(text, a, b) or _after_colon(text, a, b)
         if t and found and found[0].clause is None and before and text[before[0]:before[1]].rstrip().endswith(":"):
             s, e = _before(text, before[0] + len(text[before[0]:before[1]].rstrip()) - 1, before[0])
             if verb := _verb(text, s, e):

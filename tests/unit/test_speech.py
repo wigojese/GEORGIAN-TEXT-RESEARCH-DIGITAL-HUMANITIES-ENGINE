@@ -65,3 +65,25 @@ def test_the_particle_o_closes_reported_words():
 def test_you_is_not_the_verb_to_say():
     t = "და თქუენ: “არა მოხუალთ ამიერ ჩუენდა”."
     assert find(t)[0].verb is None
+
+
+def test_a_remark_that_ends_with_a_colon_opens_the_next_piece():
+    t = "- ბიძია! - უთხრა მან ონისეს: - რატომ მოხვედი? - მარინე ტიროდა და ამბობდა."
+    assert got(t) == [("ბიძია!", "dash"), ("რატომ მოხვედი?", "dash")]
+
+
+def test_a_mark_after_a_colon_opens_even_with_a_space():
+    assert got("და ესრეთ მიჰრქუა:” ესე კაცნი ჩუენისა რჩულისანი იყვნეს”.") == [(" ესე კაცნი ჩუენისა რჩულისანი იყვნეს", "quotes")]
+
+
+def test_a_story_is_not_a_verb_of_speech():
+    assert got('რა დაიჩემა ეს "პოეტი", მე მოთხრობა დავწერე.') == []
+
+
+def test_two_commas_open_a_quotation():
+    assert got('მან იყვირა: ,,მამგვარეთ და მამგვარეთ, ნინო!" და გავიდა.') == [("მამგვარეთ და მამგვარეთ, ნინო!", "quotes")]
+
+
+def test_a_dash_after_a_colon_inside_a_paragraph_opens_speech():
+    t = "ერთხელ მაგდამ უთხრა ქეთოს: — იცი, შვილო, რა მოხდა? — ჰკითხა კიდევ.\n\nსახლი ორი იყო: — დიდი და პატარა."
+    assert got(t) == [("იცი, შვილო, რა მოხდა?", "dash")] and clause(t)[1] == "უთხრა"

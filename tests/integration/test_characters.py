@@ -186,3 +186,13 @@ def test_drawings_need_the_right_to_export(conn, add, tmp_path):
             else:
                 with pytest.raises(Refused, match="export"):
                     drawing.write(conn, run, out)
+
+
+def test_in_old_georgian_a_name_speaks_without_an_ending(conn, store, tmp_path, record):
+    p = tmp_path / "o.txt"
+    p.write_text("მაშინ ჰრქუა შუშანიკ ვარსქენს: “არა მივიდე შენ თანა ამიერითგან”. და ჰრქუა მას ვარსქენ: “მოვედ სახიდ შენდა ადრე”. " + uuid.uuid4().hex, encoding="utf-8")
+    d = import_file(conn, store, p, ImportRecord.model_validate(record), by="T").document_id
+    preprocess.tokenize_document(conn, d, "old", by="T")
+    cast.add(conn, d, {"characters": [{"name": "შუშანიკ"}, {"name": "ვარსქენ"}]}, by="T")
+    r = go(conn, "characters", d)
+    assert [(x["from"], x["to"]) for x in r.tables["talk"]] == [("შუშანიკ", "ვარსქენ")] and {x["character"]: x["turns"] for x in r.tables["characters"]} == {"შუშანიკ": 1, "ვარსქენ": 1}

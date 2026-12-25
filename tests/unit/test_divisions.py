@@ -15,9 +15,14 @@ def test_a_short_sentence_is_not_a_heading():
 
 
 def test_chapters_cover_the_text_without_gaps():
-    t = "შესავალი.\n\nI\n\nერთი.\n\nII\n\nორი."
+    t = "შესავალი " + "სიტყვა " * 40 + "\n\nI\n\nერთი.\n\nII\n\nორი."
     c = dv.chapters(t)
-    assert [t[s:e].split()[0] for s, e in c] == ["შესავალი.", "I", "II"] and c[0][0] == 0 and c[-1][1] == len(t) and all(a[1] == b[0] for a, b in zip(c, c[1:]))
+    assert [t[s:e].split()[0] for s, e in c] == ["შესავალი", "I", "II"] and c[0][0] == 0 and c[-1][1] == len(t) and all(a[1] == b[0] for a, b in zip(c, c[1:]))
+
+
+def test_the_title_of_a_text_is_not_a_chapter():
+    t = "# სათაური\n\nI\n\nერთი.\n\nII\n\nორი."
+    assert [t[s:e].split()[0] for s, e in dv.chapters(t)] == ["#", "II"]
 
 
 def story(seed=1):

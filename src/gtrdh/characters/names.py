@@ -13,9 +13,9 @@ from ..narrative.speech import VERB
 
 TAIL = r"(?:ცაღა|ვეც|ცა|აც|ც|ვე|ღა|მე|ო|ა)?"
 # An ending, the case it shows. Postpositions stand after the dative or the genitive.
-AFTER_CONSONANT = [("erg", "მანც?|მა"), ("gen", "ისი?|ისა|ის(?:თვის|თჳს|გან|კენ|თანა|ებრ|ებური|ანი?)|ისა(?:თვის|თჳს|გან|დმი)|ითგან"), ("dat", "ს|სა|თან|ზე|ზედ|ში|შიგან|სავით|სთან|სა(?:თანა|ზედა)|ივით"), ("adv", "ად|ადა|ამდე|ამდის"),
+AFTER_CONSONANT = [("erg", "მანც?|მა"), ("gen", "ისი?|ისა|ის(?:თვის|თჳს|გან|კენ|თანა|ებრ|ებური|ანი?)|ისა(?:თვის|თჳს|გან|დმი)|ითგან"), ("dat", "ს|სა"), ("post", "თან|ზე|ზედ|ში|შიგან|სავით|სთან|სა(?:თანა|ზედა)|ივით"), ("adv", "ად|ადა|ამდე|ამდის"),
                    ("ins", "ით|ითა|ითურთ|იდან"), ("plural", "ნი|თა|თ|ებ[ა-ჵ]*|ნო")]
-AFTER_VOWEL = [("erg", "მ|მა|მან"), ("gen", "სი|ჲსი?|ჲსა|ს(?:თვის|თჳს|გან|კენ)|ჲს(?:თჳს|გან|ა)|სა(?:თვის|თჳს|გან)"), ("dat/gen", "ს|სა"), ("dat", "სთან|ზე|ზედ|ში|სავით"), ("nom", "ჲ"), ("adv", "დ|მდე|მდის"), ("ins", "თი|თ|თა|თურთ|დან"), ("voc", "ვ|ვო"),
+AFTER_VOWEL = [("erg", "მ|მა|მან"), ("gen", "სი|ჲსი?|ჲსა|ს(?:თვის|თჳს|გან|კენ)|ჲს(?:თჳს|გან|ა)|სა(?:თვის|თჳს|გან)"), ("dat/gen", "ს|სა"), ("post", "სთან|ზე|ზედ|ში|სავით"), ("nom", "ჲ"), ("adv", "დ|მდე|მდის"), ("ins", "თი|თ|თა|თურთ|დან"), ("voc", "ვ|ვო"),
                ("plural", "ნი|თა|ებ[ა-ჵ]*|ნო")]
 SHORTENED = [("gen", "ის|ისა|ისი|ის(?:თვის|თჳს|გან|კენ)"), ("ins", "ით|ითა")]
 KIN = frozenset("მამა დედა შვილი ვაჟი ქალი ასული ძე ძმა და დაი ძმაჲ დაჲ მამაჲ დედაჲ ცოლი ქმარი მეუღლე ბებია პაპა ბიძა დეიდა მამიდა სიძე რძალი დედამთილი მამამთილი სიდედრი სიმამრი დედინაცვალი მამინაცვალი გერი".split())
@@ -30,7 +30,7 @@ def pattern(name: str, fixed=False):
     if not fixed and name.endswith("ი") and len(name) > 2 and name[-2] not in "აეიოუ":
         base = name[:-1]
         exact = {name: "nom", base: "bare", base + "ო": "voc", base + "ც": "nom"}
-        rules, stems = [*AFTER_CONSONANT, ("erg", "იმ|იმა|იმან"), ("dat", "ისთან|იზე|იში")], [base]
+        rules, stems = [*AFTER_CONSONANT, ("erg", "იმ|იმა|იმან"), ("post", "ისთან|იზე|იში")], [base]
     elif name[-1] in "აეიოუ":
         exact, rules, stems = {name: "nom"}, AFTER_VOWEL, [name]
     else:
@@ -94,6 +94,8 @@ def mentions(words: list[str], register: dict[str, list[str]]) -> list[Mention]:
 def _bases(form: str) -> list[str]:
     """Dictionary forms this word would have if it stood in the ergative, the case of the acting person in the aorist."""
     out = []
+    if re.search(r"[იო]დამ?ა?$", form):                # სახლიდამ: from the house
+        return out
     if m := re.fullmatch(r"(.{2,}[^აეიოუჲ])(?:მან|მა)(?:ც|ცა|ვე|ო)?", form):
         out.append(m[1] + "ი")
     if m := re.fullmatch(r"(.+[აეიოუ])(?:მან|მა|მ)(?:ც|აც|ცა|ვე|ო)?", form):
@@ -110,6 +112,11 @@ def candidates(words: list[str], known: dict[str, int] | None, least=2, limit=80
         for b in _bases(w):
             acting[b] += 1
             near_verb[b] += any(VERB.fullmatch(x) for x in words[max(0, i - 3):i + 4])
+    if total:                                          # in Old Georgian a name acts without an ending: ჰრქუა ვარსქენ
+        for i, w in enumerate(words):
+            if len(w) > 3 and w[-1] not in "აეიოუჲ" and w[-1].isalpha() and not VERB.fullmatch(w):
+                acting[w] += 0
+                near_verb[w] += any(VERB.fullmatch(x) for x in words[max(0, i - 3):i + 4])
     groups: dict[str, list] = {}
     for w in counts:
         groups.setdefault(w[:2], []).append(w)
@@ -119,7 +126,7 @@ def candidates(words: list[str], known: dict[str, int] | None, least=2, limit=80
         forms = {w: p(w) for w in groups.get(b[:2], ()) if p(w)}
         forms = {w: c for w, c in forms.items() if c != "plural"}
         k = sum(counts[w] for w in forms)
-        if k < least or (len(forms) < 2 and a < 2):
+        if k < least or (len(forms) < 2 and a < 2) or (not a and len(set(forms.values())) < 2):
             continue
         ratio = math.log2((k + 0.5) / n / ((sum(known.get(w, 0) for w in forms) + 0.5) / total)) if total else None
         kind = "kinship word" if b in KIN else "title" if b in TITLES else "surname ending" if SURNAME.fullmatch(b) and " " not in b and len(b) > 6 else ""

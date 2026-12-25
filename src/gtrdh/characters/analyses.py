@@ -45,7 +45,8 @@ def speakers(t) -> list[dict]:
         d["words"] += b - a
         if x.clause and d["speaker"] is None:
             here = [m for m in t.mentions if x.clause[0] <= m["start"] < x.clause[1] and m["person"]]
-            acts = {m["person"] for m in here if m["case"] == "erg"} or {m["person"] for m in here if m["case"] in ("nom", "bare") and NOW.search(x.verb or "")}
+            old = t.stage in ("old", "middle")         # there a name may act in the aorist without an ending
+            acts = {m["person"] for m in here if m["case"] == "erg"} or {m["person"] for m in here if m["case"] == "bare" or (m["case"] == "nom" and (old or NOW.search(x.verb or "")))}
             told = {m["person"] for m in here if m["case"] in ("dat", "dat/gen")} - acts
             d["speaker"] = acts.pop() if len(acts) == 1 else None
             d["listener"] = told.pop() if len(told) == 1 else None

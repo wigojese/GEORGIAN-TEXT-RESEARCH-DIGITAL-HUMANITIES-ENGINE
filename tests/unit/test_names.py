@@ -6,7 +6,7 @@ def test_forms_of_a_name_with_their_case():
     for f, c in {"გიორგი": "nom", "გიორგიმ": "erg", "გიორგის": "dat/gen", "გიორგისთვის": "gen", "გიორგიც": "nom", "გიორგიმაც": "erg", "გიორგისა": "dat/gen", "გიორგიო": "voc"}.items():
         assert p(f) == c, f
     p = nm.pattern("არჩილი")
-    for f, c in {"არჩილი": "nom", "არჩილმა": "erg", "არჩილმან": "erg", "არჩილს": "dat", "არჩილის": "gen", "არჩილისა": "gen", "არჩილო": "voc", "არჩილ": "bare", "არჩილად": "adv", "არჩილთან": "dat", "არჩილისგან": "gen"}.items():
+    for f, c in {"არჩილი": "nom", "არჩილმა": "erg", "არჩილმან": "erg", "არჩილს": "dat", "არჩილის": "gen", "არჩილისა": "gen", "არჩილო": "voc", "არჩილ": "bare", "არჩილად": "adv", "არჩილთან": "post", "არჩილზე": "post", "არჩილისგან": "gen"}.items():
         assert p(f) == c, f
     assert nm.pattern("ელენე")("ელენეს") == "dat/gen" and nm.pattern("ელენე")("ელენემ") == "erg" and nm.pattern("ელენე")("ელენის") == "gen"
     assert nm.pattern("შუშანიკ")("შუშანიკ") == "bare" and nm.pattern("შუშანიკ")("შუშანიკისი") == "gen"
@@ -38,3 +38,13 @@ def test_candidates_without_other_texts_say_what_they_rest_on():
     text = ("გიორგიმ უთხრა ნინოს . ნინომ უპასუხა გიორგის . " * 3).split()
     r = nm.candidates(text, None)
     assert {"გიორგი", "ნინო"} <= {x["name"] for x in r} and all(x["log_ratio"] is None for x in r)
+
+
+def test_old_names_act_without_an_ending():
+    text = ("ჰრქუა ვარსქენ შუშანიკს სიტყუაჲ . მაშინ შუშანიკ თქუა და ვარსქენისი სახლი . შუშანიკისა დაჲ და ვარსქენს კაცმან . " * 3).split()
+    known = {"ჰრქუა": 500, "სიტყუაჲ": 400, "მაშინ": 900, "თქუა": 900, "და": 9000, "სახლი": 500, "კაცმან": 500, "დაჲ": 100}
+    assert {r["name"] for r in nm.candidates(text, known)} == {"ვარსქენ", "შუშანიკ"}
+
+
+def test_an_ablative_is_not_an_acting_person():
+    assert nm.candidates("სახლიდამ გავიდა . სახლიდამ მოვიდა .".split(), {"გავიდა": 9, "მოვიდა": 9}) == []

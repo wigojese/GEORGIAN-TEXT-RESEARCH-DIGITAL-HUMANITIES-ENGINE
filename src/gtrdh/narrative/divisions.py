@@ -46,7 +46,7 @@ def chapters(text: str) -> list[tuple[int, int]]:
     starts = [s for s, _ in headings(text)]
     if not starts:
         return [(0, len(text))]
-    if text[:starts[0]].strip():
+    if len(WORD.findall(text[:starts[0]])) > 30:       # less is a title or a motto
         starts.insert(0, 0)
     starts[0] = 0
     return list(zip(starts, [*starts[1:], len(text)]))
