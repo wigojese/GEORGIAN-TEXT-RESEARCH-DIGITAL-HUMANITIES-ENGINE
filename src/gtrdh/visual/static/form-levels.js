@@ -52,6 +52,9 @@ export const levels = {
       const [no, skip] = numbered(got?.text), marks = d.places.filter(p => p[3] === S.stanza).map(p => [p[1], p[2], col[p[0]]]);
       hold.append(el('small', {}, [headOf(d, x.a), no && `სტროფი ${no}`].filter(Boolean).join(', ')), el('p', {class: 'big-text'}, got?.text ? marked(got.text.slice(skip), got.from + skip, marks) : 'უფლებების ჩანაწერი ჩვენებას არ უშვებს'),
         el('div', {class: 'whose'}, x.who.map(k => el('button', {type: 'button', style: `--c:${col[k]}`, 'aria-pressed': String(S.who === k), onclick: () => ctx.set({who: S.who === k ? null : k})}, el('i'), d.names[k], el('span', {}, ` ${d.mentions[k]}`)))));
+      // a stanza that almost fits is set a little smaller, so that a finger moves the page and not a box inside it
+      const p = hold.querySelector('.big-text'); for (let f = parseFloat(getComputedStyle(p).fontSize); f > 16 && hold.scrollHeight > hold.clientHeight; f--) p.style.fontSize = f - 1 + 'px';
+      if (hold.scrollHeight > hold.clientHeight) { hold.tabIndex = 0; hold.setAttribute('role', 'group'); hold.setAttribute('aria-label', 'სტროფის ტექსტი'); }
     }
     function draw(S) {
       if (S.stanza != null) S = {...S, unit: chapterOf(d, d.paragraphs[S.stanza][0])};

@@ -79,7 +79,7 @@ export function control(c, got, state, change) {
   if (!options.length) return null;
   if (c.kind === 'many') { const on = new Set(v ?? []); return el('div', {class: 'lab', role: 'group', 'aria-label': c.label}, el('span', {}, c.label), el('span', {class: 'set'}, options.map(([k, t]) => el('button', {type: 'button', 'aria-pressed': String(on.has(k)), onclick: () => { on.has(k) ? on.delete(k) : on.add(k); change({[c.name]: on.size ? [...on] : null}); }}, t)))); }
   const long = c.source === 'texts' || c.source === 'words' || c.source === 'names' ? [...options].sort((a, b) => a[1].localeCompare(b[1], 'ka')) : options, std = c.source === 'labels' ? words.groupBy(d, state) : c.default ?? null, now = v ?? std, blank = std == null;
-  const s = el('select', {onchange: e => { const i = e.target.selectedIndex - blank; change({[c.name]: i < 0 ? null : long[i][0]}); }}, blank ? el('option', {}, 'ყველა') : '', long.map(([, t]) => el('option', {}, t))); s.selectedIndex = long.findIndex(([k]) => k === now) + blank;
+  const s = el('select', {onchange: e => { const i = e.target.selectedIndex - blank; change({[c.name]: i < 0 ? null : long[i][0], ...(c.name === 'unit' && state.stanza != null ? {stanza: null} : {})}); }}, blank       /* another chapter leaves the stanza */ ? el('option', {}, 'ყველა') : '', long.map(([, t]) => el('option', {}, t))); s.selectedIndex = long.findIndex(([k]) => k === now) + blank;
   return el('label', {}, c.label, s);
 }
 
