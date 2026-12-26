@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0 (2026-12-26)
+
+- Views: eight interactive forms of stored runs (`falls`, `matrix`, `bodies`, `distances`, `dial`, `strips`, `lines`, `bridges`). Each shows the passages behind it, its numbers as a table, and what it hides. The address keeps the choices.
+- Stories to scroll through, made of views: `text`, `steps`, `travel`, `across`, `explore`. The page scrolls natively; on a phone horizontal sections stand one under another.
+- Views and stories are saved in versions that never change. Deleting a text takes them along and names them first. Migration 0008.
+- `gtrdh visual list`, `save`, `export`. An export obeys the rights records; `--private` writes a copy for own use.
+- The interface has nine spaces and 29 sections, with the navigation on top, new letters and colours. The dark mode is gone.
+- Small labels in pictures are 12 units instead of 11, and on a phone wide pictures scroll in their own frame instead of shrinking.
+
 ## 0.12.0 (2026-12-26)
 
 - Visual stories are now findings, one after another, each with a figure and a note on trust, on a page that scrolls like any other. The forms of 0.11.0 are gone. Sheets of 0.10.0 and 0.11.0 must be written anew: `sections` with `figure` in place of `steps` with `scene`, and the kind `voices` is called `prose`.

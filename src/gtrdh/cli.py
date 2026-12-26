@@ -22,6 +22,7 @@ from .store import FileStore, StoreError
 from .editing import apparatus, export, witnesses
 from .reporting import build, write
 from .stories import build as story
+from .visual import publish, saved, spec
 from .themes import links, lists
 from .text import script_profile
 
@@ -431,10 +432,31 @@ def cmd_story(a):
     print(f"Wrote {a.out}. It opens in any browser and loads nothing from outside")
 
 
+def cmd_visual(a):
+    with db.connect() as c:
+        if a.action == "list":
+            x = saved.listing(c)
+            for v in x["views"]:
+                print(f"view {v['id']}: {v['title']}, {v['form']}, runs {', '.join(map(str, v['runs']))}")
+            for s in x["stories"]:
+                print(f"story {s['id']}: {s['title']}, {s['sections']} sections")
+        elif a.action == "save":
+            data = yaml.safe_load(a.file.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and "sections" in data:
+                print(f"Story {saved.save_story(c, spec.Story.model_validate(data), by=a.by, replaces=a.replaces)}")
+            else:
+                print(f"View {saved.save_view(c, spec.read(a.file, spec.View), by=a.by, replaces=a.replaces)}")
+        else:
+            if bool(a.story) == bool(a.view):
+                raise Refused("Name one story or one or more views: --story N, or --view N --view M")
+            made = publish.write(c, a.out, story=saved.story(c, a.story)["story"] if a.story else None, views=[saved.view(c, n)["view"] for n in a.view or []], private=a.private)
+            print(f"Wrote {len(made)} files to {a.out}. The page needs a server, for example: python3 -m http.server -d {a.out}")
+
+
 def cmd_delete(a):
     with db.connect() as c:
         p = deletion.plan(c, a.document)
-        print(f"№{p['document']} {p['title']}: {p['words']} words, {p['files']} file(s), {len(p['runs'])} analyses, claims {p['claims'] or 'none'}, links {p['links'] or 'none'}, relations {len(p['relations'])}, corpora {', '.join(p['corpora']) or 'none'}")
+        print(f"№{p['document']} {p['title']}: {p['words']} words, {p['files']} file(s), {len(p['runs'])} analyses, claims {p['claims'] or 'none'}, links {p['links'] or 'none'}, relations {len(p['relations'])}, saved views {p['views'] or 'none'}, stories {p['stories'] or 'none'}, corpora {', '.join(p['corpora']) or 'none'}")
         if p["shared_files"]:
             print("The source file stays in the store, words included, because other texts were taken from it. To remove it, delete those texts too")
         if not a.yes:
@@ -576,6 +598,19 @@ def parser():
     q.add_argument("--out", required=True, type=Path)
     q.add_argument("--private", action="store_true", help="for your own use, from a text whose rights record keeps its numbers here")
     q.set_defaults(fn=cmd_story)
+    m = s.add_parser("visual", help="views of results and stories made of them").add_subparsers(dest="action", required=True)
+    m.add_parser("list", help="saved views and stories").set_defaults(fn=cmd_visual)
+    q = m.add_parser("save", help="check a sheet against the stored results and keep it")
+    q.add_argument("file", type=Path)
+    q.add_argument("--replaces", type=int, help="number of the version this one changes")
+    q.add_argument(by[0][0], **by[1])
+    q.set_defaults(fn=cmd_visual)
+    q = m.add_parser("export", help="write a folder that opens without the program")
+    q.add_argument("--story", type=int)
+    q.add_argument("--view", type=int, action="append")
+    q.add_argument("--out", required=True, type=Path)
+    q.add_argument("--private", action="store_true", help="for your own use: whole passages, also from texts whose rights record keeps them here")
+    q.set_defaults(fn=cmd_visual)
     add("draw", cmd_draw, "picture (SVG) of a finished analysis", (("run",), {"type": int}), (("--picture",), {"help": "which one, if the run has several"}), (("--out",), {"required": True, "type": Path}))
     add("provenance", cmd_provenance, "W3C PROV-JSON of a document", doc)
     add("verify", cmd_verify, "compare all files and texts with their fingerprints")

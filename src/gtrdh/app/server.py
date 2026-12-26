@@ -29,12 +29,14 @@ from ..reporting import build, write
 from ..runs import Refused
 from ..store import StoreError
 from ..themes import links, lists
+from ..visual import adapters, publish, registry, saved, spec
 from . import reader, sections
 
 STATIC = Path(__file__).parent / "static"
 FONTS = Path(__file__).resolve().parents[1] / "fonts"
-TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".ttf": "font/ttf"}
-FILES = {"/": STATIC / "index.html", "/static/app.js": STATIC / "app.js", "/static/app.css": STATIC / "app.css", **{f"/static/{f.name}": f for f in FONTS.glob("*.ttf")}}
+KEPT = (".ttf", ".woff2")                          # letters do not change, so the browser may keep them for a day
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".ttf": "font/ttf", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8"}
+FILES = {"/": STATIC / "index.html", "/static/app.js": STATIC / "app.js", "/static/app.css": STATIC / "app.css", **{f"/static/{f.name}": f for f in [*FONTS.glob("*.ttf"), *publish.STATIC.iterdir()] if f.is_file()}}
 SUFFIXES = {".txt", ".md", ".html", ".htm", ".xml", ".tei", ".conllu", ".docx", ".doc", ".pdf", ".epub", ".csv", ".tsv", ".json", ".jsonl"}
 CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 LOCAL = {"127.0.0.1", "localhost", "[::1]"}
@@ -105,6 +107,20 @@ class ReportAsk(Strict):
     private: bool = False
 
 
+class Places(Strict):
+    places: list[tuple[int, int, int]]
+
+
+class SaveView(Strict):
+    view: spec.View
+    replaces: int | None = None
+
+
+class SaveStory(Strict):
+    text: str                          # the sheet, as the person wrote it
+    replaces: int | None = None
+
+
 class Limit:
     """Counts the bytes of a request while they come in, so that a file with a false length is stopped too."""
     def __init__(self, app, most):
@@ -158,7 +174,7 @@ def create(*, dsn=None, store, by: str, token: str, own_copies=False, max_upload
             if origin.netloc != request.headers.get("host") or origin.scheme not in ("http", "https"):
                 return _message("მოთხოვნა სხვა გვერდიდან მოვიდა", 403)
         r = await go(request)
-        r.headers.update({"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" if not request.url.path.endswith(".ttf") else "max-age=86400"})
+        r.headers.update({"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" if not request.url.path.endswith(KEPT) else "max-age=86400"})
         if entering:
             r.set_cookie("gtrdh", token, httponly=True, samesite="strict")
         return r
@@ -172,6 +188,8 @@ def create(*, dsn=None, store, by: str, token: str, own_copies=False, max_upload
 
     @app.exception_handler(ValidationError)
     def invalid(request, e):
+        if e.title in ("Story", "View"):
+            return _message(labels.sheet_errors(e.errors()))
         return _message("; ".join(f"{labels.FIELDS.get(str(x['loc'][1]), x['loc'][1]) if len(x['loc']) > 1 else '.'.join(map(str, x['loc']))}: {labels.refusal(x['msg'].removeprefix('Value error, '))}" for x in e.errors()))
 
     @app.exception_handler(psycopg.Error)
@@ -199,7 +217,7 @@ def create(*, dsn=None, store, by: str, token: str, own_copies=False, max_upload
     # ---------- start, home, documents ----------
     @app.get("/api/start")
     def start():
-        return {"version": __version__, "by": by, "own_copies": own_copies, "max_upload": max_upload, "areas": sections.AREAS, "sections": sections.SECTIONS, "fields": labels.FIELDS, "values": labels.VALUES, "problems": labels.PROBLEMS, "columns": labels.COLUMNS, "tables": labels.TABLES, "settings": labels.SETTINGS, "periods": list(tokenize.RULES),
+        return {"version": __version__, "by": by, "own_copies": own_copies, "max_upload": max_upload, "areas": sections.AREAS, "sections": sections.SECTIONS, "fields": labels.FIELDS, "values": labels.VALUES, "problems": labels.PROBLEMS, "columns": labels.COLUMNS, "tables": labels.TABLES, "settings": labels.SETTINGS, "visual": registry.catalogue(), "periods": list(tokenize.RULES),
                 "methods": {c: {"name": labels.METHODS[c].name, "question": labels.METHODS[c].question, "limits": labels.METHODS[c].limits, "maturity": a.method.maturity, "version": a.method.version, "variables": a.method.variables, "defaults": a.defaults, "one": "one" in a.needs, "disputed": c in ("authorship", "rolling", "names"), "needs": a.needs} for c, a in study.ANALYSES.items()}}
 
     @app.get("/api/home")
@@ -469,6 +487,49 @@ def create(*, dsn=None, store, by: str, token: str, own_copies=False, max_upload
             if kind == "units":
                 return {"number": units.add(c, x.document, data, by=by)}
             return {"number": {"themes": lists.add, "witnesses": witnesses.add, "claim": claims.add, "link": links.add}[kind](c, data, by=by)}
+
+    # ---------- views and stories ----------
+    @app.get("/api/visual/data")
+    def visual_data(run: Annotated[list[int], Query()]):
+        with open_db() as c:
+            return adapters.data(c, run)
+
+    @app.post("/api/visual/passages")
+    def visual_passages(x: Places):
+        with open_db() as c:
+            return adapters.passages(c, x.places, own_copies=own_copies)
+
+    @app.get("/api/visual/saved")
+    def visual_saved():
+        with open_db() as c:
+            return saved.listing(c)
+
+    @app.get("/api/visual/views/{n}")
+    def view_one(n: int):
+        with open_db() as c:
+            x = saved.view(c, n)
+            got = adapters.data(c, x["view"].runs)
+            return {**x, "view": x["view"].model_dump(), "data": got, "description": spec.describe(x["view"], got)}
+
+    @app.post("/api/visual/views")
+    def view_save(x: SaveView):
+        with open_db() as c:
+            return {"view": saved.save_view(c, x.view, by=by, replaces=x.replaces)}
+
+    @app.get("/api/visual/stories/{n}")
+    def story_one(n: int):
+        with open_db() as c:
+            x = saved.story(c, n)
+            body, got = publish.opened(c, x["story"])
+            return {**x, "story": body, "sheet": yaml.safe_dump(x["story"].model_dump(exclude_defaults=True), allow_unicode=True, sort_keys=False, width=1000), "data": got}
+
+    @app.post("/api/visual/stories")
+    def story_save(x: SaveStory):
+        sheet = yaml.safe_load(x.text)
+        if not isinstance(sheet, dict):
+            raise Refused("The sheet is empty")
+        with open_db() as c:
+            return {"story": saved.save_story(c, spec.Story.model_validate(sheet), by=by, replaces=x.replaces)}
 
     # ---------- reports and reference ----------
     @app.post("/api/report")

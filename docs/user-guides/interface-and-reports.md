@@ -29,6 +29,28 @@ Choose a section, a method, texts or a frozen corpus, and press "ანალი
 
 Some analyses need a form that a person fills in: list of theme words, register of characters, register of witnesses. The same page holds the form.
 
+## Views and stories
+
+"ხედის გახსნა" on the page of an analysis opens an interactive view. Under the picture stand the passages it rests on, the numbers as a table and how it was made. Give it a name and save it; a change makes a new version. The address of the page holds your choices.
+
+A story is written as a sheet under "ამბები". The new sheet comes with explanations; `view:` takes the number of a saved view.
+
+| Section | What the reader sees |
+|---|---|
+| `text` | plain text |
+| `steps` | the picture stays, each paragraph sets its state |
+| `travel` | the picture follows the scroll through the text (forms `falls` and `bridges`) |
+| `across` | at least three pictures side by side, one under another on a phone |
+| `explore` | the picture with all its controls |
+
+```sh
+gtrdh visual list
+gtrdh visual save story.yaml --by "Your name"          # a view or a story
+gtrdh visual export --story 3 --out folder             # refused if a text is closed; --private for your own use
+```
+
+The folder needs a web server to open, for example `python3 -m http.server` inside it.
+
 ## Pictures and files
 
 Each picture has an explanation and its numbers as a table. From the command line:

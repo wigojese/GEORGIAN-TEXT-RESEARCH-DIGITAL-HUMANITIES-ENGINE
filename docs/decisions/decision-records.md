@@ -209,3 +209,21 @@ The first two pages drew the works as something else (a tiger skin, a mountain r
 
 ## 67. A visual story states findings
 The second pages (record 66) were rejected too: Irakli could not tell what the page of a story showed, found too little information (no connections, stylometry or findings about the text) and disliked the scrolling. A story now says first what the work is, then lists what was found. Figures are plain forms drawn as HTML by the program: bars, ticks along the text, arcs between names, pairs of passages. They can be read without touching anything. Nothing is fixed to the screen while the page moves. Noto Sans Georgian is the letter of the page, Noto Serif Georgian only that of quotations. Colour marks persons and kinds of verse, black marks the work in question, and each work has one ground colour behind its title.
+
+## 68. A form is chosen by the question and belongs to a family
+A general chart component would make all pages alike. Each form is a module of its own with one interface (`setup`, `draw`, `progress`), and forms of one family share data and state. Alternative: a chart library with settings, rejected because the forms that were accepted (falling lines, bodies of polygons, a two-sided dial, the text itself) are not in any.
+
+## 69. No framework and no scroll library
+Position `sticky`, native scrolling and about sixty lines of our own cover the five kinds of section. GSAP, Lenis and Scrollama were compared: they add weight and a second notion of scrolling, and the program must work without network. Svelte or React would mean a build step for one local page.
+
+## 70. Saved views and stories are versions
+Like texts and results, they are not overwritten: a change is a new row that names the one it replaces, and only the newest can be changed. A reader who cites a view finds the same picture again.
+
+## 71. An exported view carries its passages, so it obeys the rights records
+Export is refused if any text forbids derived data. `--private` writes a marked copy. Nothing in the program uploads it.
+
+## 72. Three open typefaces
+Noto Sans Georgian for posters, Noto Serif Georgian for reading and old scripts, Google Sans for the interface and numbers (with `tnum`; its default figures differ in width). All are under OFL 1.1 and packed as WOFF2 with their licences. FiraGO has no Mtavruli capitals. Loos Georgian is commercial and was not bought.
+
+## 73. Light surfaces only
+Asked for by the project's owner. The dark mode was removed instead of being kept half finished.

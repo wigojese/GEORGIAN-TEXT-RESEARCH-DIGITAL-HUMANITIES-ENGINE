@@ -216,6 +216,36 @@ def facts(f: dict) -> list[tuple[str, object]]:
 
 
 _REFUSALS = [(re.compile(p + r"\Z", re.S), r) for p, r in (
+    (r"The form '(\w+)' cannot show run (\d+) of '.*'", r"ეს ხედი №\2 ანალიზს ვერ აჩვენებს."),
+    (r"Run (\d+) has no .*, which the form '.*' needs", r"№\1 ანალიზს ამ ხედისთვის საჭირო მონაცემები არ აქვს."),
+    (r"The form '.*' cannot be drawn from these settings of the analysis", "ამ პარამეტრებით გაშვებული ანალიზიდან ეს ხედი არ იხაზება. აირჩიეთ სხვა ხედი."),
+    (r"The form '.*' has no control (.*)\. Known: (.*)", r"ამ ხედს ასეთი არჩევანი არ აქვს: \1. აქვს: \2."),
+    (r"The form '.*' cannot follow the scroll\. Known: (.*)", r"ეს ხედი გადახვევას ვერ მიჰყვება. შეუძლია: \1."),
+    (r"There is no form '(.*)'\. Known: (.*)", r"ხედი „\1“ არ არსებობს. არის: \2."),
+    (r"The control '(\w+)' takes a number from (\S+) to (\S+)", r"\1: რიცხვი \2-დან \3-მდე."),
+    (r"The control '(\w+)' takes (?:a list|one value)", r"\1: მნიშვნელობის სახე არასწორია."),
+    (r"The data have no (.*)", r"მონაცემებში არ არის: \1."),
+    (r"Name each run once", "ყოველი ანალიზი ერთხელ დაასახელეთ."),
+    (r"The results of run (\d+) have no form to explore yet", r"№\1 ანალიზის შედეგს ხედი ჯერ არ აქვს."),
+    (r"These runs answer different questions and cannot stand in one picture", "ეს ანალიზები სხვადასხვა კითხვას პასუხობს და ერთ სურათში ვერ დადგება."),
+    (r"This picture takes at most (\d+) run\(s\)", r"ამ სურათში მეტი არ ეტევა: \1 ანალიზი."),
+    (r"These runs counted different texts\. Compare only runs over the same corpus", "ეს ანალიზები სხვადასხვა ტექსტებზეა დათვლილი. შეადარეთ მხოლოდ ერთი კორპუსის შედეგები."),
+    (r"Two of these runs count the same word", "ორი ანალიზი ერთსა და იმავე სიტყვას ითვლის."),
+    (r"Run (\d+) found no shared passages, so there is nothing to draw", r"№\1 ანალიზმა საერთო ადგილი ვერ იპოვა, ამიტომ დასახატი არაფერია."),
+    (r"There is no saved view (\d+)", r"შენახული ხედი №\1 არ არსებობს."),
+    (r"There is no saved story (\d+)", r"ამბავი №\1 არ არსებობს."),
+    (r"There is no saved version (\d+)", r"შენახული ვერსია №\1 არ არსებობს."),
+    (r"Version (\d+) was already changed: the newer one is (\d+)", r"№\1 უკვე შეცვლილია, ახალი ვერსიაა №\2."),
+    (r"Ask for at most 400 passages at a time", "ერთ ჯერზე 400 ადგილზე მეტი არ იხსნება."),
+    (r"These colours cannot be seen on a light page: (.*)", r"ეს ფერები ღია გვერდზე ცუდად ჩანს: \1."),
+    (r"One name stands in two groups", "ერთი სახელი ორ ჯგუფშია."),
+    (r"The ground of a story must be light", "ამბის ფონი ღია უნდა იყოს."),
+    (r"The ground of a story is not beige or cream", "ამბის ფონი კრემისფერი ან ჩალისფერი არ უნდა იყოს."),
+    (r"A section of text has no view, and every other section needs one", "ტექსტის მონაკვეთს ხედი არ სჭირდება, დანარჩენებს კი სჭირდება."),
+    (r"Sections 'steps' and 'across' need steps, and the others take none", "ნაბიჯები მხოლოდ steps და across მონაკვეთებს აქვს."),
+    (r"A sideways section needs at least three panels.*", "გვერდზე წასაკითხ მონაკვეთს სამი სურათი მაინც სჭირდება."),
+    (r"This section is empty", "მონაკვეთი ცარიელია."),
+    (r"There is nothing to show: name a view", "დაასახელეთ ხედი."),
     (r"No stanzas were found.*", "სტროფები ვერ მოიძებნა: ტექსტში ორი ან მეტი სტრიქონის ბლოკი არ არის."),
     (r"The rights record does not allow the export of derived data for document\(s\) (.*)", r"უფლებების ჩანაწერი ამ ტექსტების მონაცემთა გაცემას არ უშვებს: №\1."),
     (r"The rights record does not allow numbers from document\(s\) (.*) to leave the program.*", r"უფლებების ჩანაწერი ამ ტექსტების მონაცემთა გაცემას არ უშვებს: №\1. მხოლოდ თქვენთვის რომ შეინახოთ, მონიშნეთ „პირადი ეგზემპლარი“."),
@@ -355,6 +385,19 @@ _REFUSALS = [(re.compile(p + r"\Z", re.S), r) for p, r in (
     (r"A part needs a locus and a kind: (.*)", r"ნაწილს locus და kind სჭირდება: \1."),
     (r"Document (\S+) has a register of characters\. Name it first.*", r"№\1 ტექსტს პერსონაჟთა სია აქვს, ამიტომ სიაში პირველი დაწერეთ."),
 )]
+
+
+_SHEET = {"title": "სათაური", "question": "კითხვა", "introduction": "შესავალი", "sections": "მონაკვეთი", "steps": "ნაბიჯი", "limitations": "შეზღუდვა", "text": "ტექსტი", "trust": "სანდოობა", "view": "ხედი", "View": "", "int": "", "colour": "ფონი", "colours": "ფერი", "kind": "სახე", "groups": "ჯგუფი", "members": "წევრი", "name": "სახელი", "form": "ხედის სახე", "runs": "ანალიზი", "state": "არჩევანი"}
+
+
+def sheet_errors(errors) -> str:
+    """Where a sheet of a view or a story is not filled in rightly, counted from one."""
+    known = {"missing": "არ არის შევსებული", "too_short": "ცარიელია", "string_too_short": "ცარიელია", "extra_forbidden": "ასეთი ველი არ არის", "literal_error": "ასეთი სახე არ არის", "string_type": "ტექსტი უნდა იყოს"}
+    out = []
+    for x in errors:
+        place = " ".join(p for k in x["loc"] if (p := f"№{k + 1}" if isinstance(k, int) else _SHEET.get(k, str(k))))
+        out.append(f"{place}: {known.get(x['type']) or refusal(x['msg'].removeprefix('Value error, '))}".removeprefix(": "))
+    return "; ".join(dict.fromkeys(out))
 
 
 def refusal(text: str) -> str:

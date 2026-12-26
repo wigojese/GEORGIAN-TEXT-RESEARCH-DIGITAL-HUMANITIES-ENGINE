@@ -1,5 +1,8 @@
-"""The sections of the interface: five areas, 26 sections, what each can do and what it cannot."""
-AREAS = {"library": "ბიბლიოთეკა", "reading": "კითხვა", "analysis": "ანალიზი", "research": "კვლევა", "reference": "ცნობარი"}
+"""The sections of the interface: nine spaces, 29 sections, what each can do and what it cannot.
+
+The spaces follow the way of a study: the texts, reading them, analysing one, comparing several, looking at a result, telling it,
+finding saved work again, reporting it. Every picture leads back to its analysis and to the words."""
+AREAS = {"library": "ტექსტები", "reading": "კითხვა", "analysis": "ანალიზი", "compare": "შედარება", "views": "ხედები", "stories": "ამბები", "saved": "შენახული", "research": "ანგარიშები", "reference": "ცნობარი"}
 
 
 def _s(id, area, title, intro, *methods, page="", missing=""):
@@ -16,19 +19,22 @@ SECTIONS = (
     _s("lexical", "analysis", "ლექსიკა", "სიხშირე, განაწილება, მეზობელი სიტყვები და განმეორებული ფრაზები.", "words", "word", "lexis", "phrases", "collocates", page="analysis"),
     _s("morphology", "analysis", "მორფოლოგია", "მეტყველების ნაწილები და ფორმები, თუ ტექსტს წაკითხვები აქვს.", "grammar", page="analysis", missing="ძველი ქართული ლემების 79-83 პროცენტია სწორი, საშუალისა 68-71. ამიტომ წაკითხვები შავი ვარიანტია, სანამ ადამიანი არ შეამოწმებს."),
     _s("syntax", "analysis", "სინტაქსი", "წინადადებების სიგრძე. სრული სინტაქსური ანალიზი ჯერ არ არის.", "lexis", page="analysis", missing="წინადადების წევრების დადგენას ქართული სინტაქსური მოდელი სჭირდება. შემოწმებული სიზუსტით ის ვერ ვიპოვეთ, ხოლო შეცდომიანი ხე კვლევას დააზიანებს. ხის ბანკიდან შემოტანილი კავშირები ბაზაში ინახება."),
-    _s("stylometry", "analysis", "სტილომეტრია", "რომელი ტექსტებია ერთმანეთის მსგავსი ხშირი სიტყვების ხმარებით.", "style", "rolling", page="analysis"),
-    _s("authorship", "analysis", "ავტორობა", "საკამათო ტექსტის შედარება ცნობილ ავტორებთან. ტექსტი შეიძლება არავის მიეკუთვნოს.", "authorship", page="analysis"),
+    _s("stylometry", "compare", "სტილომეტრია", "რომელი ტექსტებია ერთმანეთის მსგავსი ხშირი სიტყვების ხმარებით.", "style", "rolling", page="analysis"),
+    _s("authorship", "compare", "ავტორობა", "საკამათო ტექსტის შედარება ცნობილ ავტორებთან. ტექსტი შეიძლება არავის მიეკუთვნოს.", "authorship", page="analysis"),
     _s("narratology", "analysis", "ნარატოლოგია", "მეტყველება, ტემპი და თხრობის ნიშნები ტექსტის გასწვრივ.", "narrative", "speech", "divisions", page="analysis", missing="მთხრობელს, თხრობის დონეს, ხედვის წერტილსა და დროის რიგს პროგრამა ვერ ცნობს. ისინი მკითხველის ნიშნებით შედის."),
     _s("characters", "analysis", "პერსონაჟები", "ჯერ სახელების კანდიდატები, მერე თქვენი დადასტურებული სია, ბოლოს ანალიზი.", "names", "characters", "kinship", page="analysis"),
     _s("network", "analysis", "პერსონაჟთა ქსელი", "ვინ ჩნდება ერთად და აჭარბებს თუ არა ეს შემთხვევითს.", "network", page="analysis"),
     _s("themes", "analysis", "თემები", "თემის სიტყვები თქვენი სიით, ან ერთად მდგარი სიტყვების ჯგუფები.", "themes", "topics", page="analysis"),
     _s("motifs", "analysis", "მოტივები", "მოტივის გამოთქმები თქვენი სიით. საერთო მოტივი გავლენას არ ამტკიცებს.", "themes", page="analysis"),
-    _s("intertextuality", "analysis", "ინტერტექსტუალობა", "საერთო ადგილები ტექსტებს შორის. ვინ ვისგან აიღო, თქვენ წყვეტთ.", "reuse", "likeness", page="analysis"),
+    _s("intertextuality", "compare", "ინტერტექსტუალობა", "საერთო ადგილები ტექსტებს შორის. ვინ ვისგან აიღო, თქვენ წყვეტთ.", "reuse", "likeness", page="analysis"),
     _s("semantics", "analysis", "ისტორიული სემანტიკა", "სიტყვის ხმარება პერიოდების მიხედვით და მისი მეზობლები.", "word", "collocates", page="analysis", missing="მნიშვნელობის ცვლილებას პროგრამა თვითონ არ ადგენს: სიტყვების ვექტორები ძველ ქართულზე შევამოწმეთ და უბრალო სიტყვების შედარებას ვერ აჯობა. გამოიყენეთ კონკორდანსი და ლექსიკონი."),
-    _s("manuscripts", "analysis", "ხელნაწერები", "ერთი ნაწარმოების მოწმეების შედარება და ვარიანტების განხილვა.", "collation", page="analysis", missing="სტემას და ხელნაწერის ფოტოს წაკითხვას პროგრამა არ აკეთებს."),
+    _s("manuscripts", "compare", "ხელნაწერები", "ერთი ნაწარმოების მოწმეების შედარება და ვარიანტების განხილვა.", "collation", page="analysis", missing="სტემას და ხელნაწერის ფოტოს წაკითხვას პროგრამა არ აკეთებს."),
     _s("poetry", "analysis", "პოეზია", "მარცვლები, შაირის სახე, რითმა და განმეორებული ფრაზები.", "verse", "phrases", page="analysis", missing="ტერფებსა და მახვილს პროგრამა არ ადგენს: მახვილი ტექსტში არ წერია და სკოლები ერთმანეთს არ ეთანხმებიან."),
     _s("history", "analysis", "ისტორია და გეოგრაფია", "ნახსენები ადგილები რუკაზე, თუ სიას კოორდინატებს მისცემთ.", "themes", page="analysis", missing="ისტორიული საზღვრები და ადგილთა მზა ცნობარი ბაზაში არ არის. ადგილის კოორდინატს წყარო და სიზუსტე სჭირდება."),
-    _s("comparative", "analysis", "შედარებითი კვლევა", "ტექსტების ჯგუფების შედარება: რომელი სიტყვები გამოარჩევს ერთს მეორისგან.", "keywords", "lexis", "style", page="analysis"),
+    _s("comparative", "compare", "შედარებითი კვლევა", "ტექსტების ჯგუფების შედარება: რომელი სიტყვები გამოარჩევს ერთს მეორისგან.", "keywords", "lexis", "style", page="analysis"),
+    _s("studio", "views", "ხედები", "ერთი შედეგის რამდენიმე სურათი. ხედის შეცვლა ანალიზს არ ცვლის, ყოველი ნიშანი კი ტექსტის ადგილამდე მიდის.", page="studio"),
+    _s("stories", "stories", "ამბები", "რამდენიმე ხედი ერთ თხრობად. მკითხველი გადაახვევს, სურათი კი მასთან ერთად იცვლება.", page="stories"),
+    _s("saved", "saved", "შენახული", "თქვენი ხედები, ამბები და ანალიზები, ბოლოს შენახულიდან.", page="saved"),
     _s("reports", "research", "ანგარიშები და ექსპორტი", "მტკიცებები, მათი საბუთები და ანგარიში 14 ნაწილით.", page="reports"),
     _s("bibliography", "reference", "ბიბლიოგრაფია", "რომელი წყარო რამდენად არის წაკითხული. წაუკითხავის ციტირებას პროგრამა არ უშვებს.", page="bibliography"),
     _s("methods", "reference", "მეთოდები და მოდელები", "რას ზომავს თითოეული მეთოდი, რა შემოწმდა და რისი თქმა არ შეუძლია.", page="methods"),

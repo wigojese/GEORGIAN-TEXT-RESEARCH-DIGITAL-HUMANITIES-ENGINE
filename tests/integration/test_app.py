@@ -43,14 +43,14 @@ def test_pages_forbid_foreign_scripts_and_the_files_are_only_those_of_the_progra
         assert c.get(bad).status_code == 404
 
 
-def test_all_26_sections_exist_and_name_only_real_methods(web):
+def test_all_29_sections_exist_and_name_only_real_methods(web):
     s = web().get("/api/start").json()
-    assert len(s["sections"]) == 26 and len({x["id"] for x in s["sections"]}) == 26
+    assert len(s["sections"]) == 29 and len({x["id"] for x in s["sections"]}) == 29
     for x in s["sections"]:
         assert set(x["methods"]) <= set(study.ANALYSES) and x["title"] and x["intro"]
         assert x["methods"] or x["page"] or x["missing"], x["id"]
     assert set(study.ANALYSES) == {m for x in s["sections"] for m in x["methods"]}
-    assert set(s["methods"]) == set(study.ANALYSES) and len(sections.AREAS) == 5
+    assert set(s["methods"]) == set(study.ANALYSES) and len(sections.AREAS) == 9 and {x["area"] for x in s["sections"]} == set(sections.AREAS)
 
 
 def test_reading_a_word_leads_to_its_places(web, conn, add):  # noqa: F811

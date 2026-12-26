@@ -254,13 +254,26 @@ Splits are by whole text, never by random chunk, to avoid leakage. Development a
 
 ## 12. User interface (Phase 12)
 
-Georgian first, English prepared. Reader in the centre: selecting a word opens lemma, analyses, frequency with dispersion, concordance and links. The 26 sections in the specification are grouped into five work areas: Library (texts, import, metadata, corpora), Reader, Analysis (language, style, narrative, characters, themes, reuse, semantics, poetry, geography), Research (claims, evidence, reports), Reference (bibliography, methods, models, settings).
+Georgian first, English prepared. Reader in the centre: selecting a word opens lemma, analyses, frequency with dispersion, concordance and links. The 26 sections in the specification and three new ones (views, stories, saved) are grouped into nine spaces: Library, Reader, Analysis, Compare, Views, Stories, Saved, Research, Reference.
 
 Every number shows its kind, method, corpus version and run. Every chart has a "how this was computed" panel and a table view. Colour is never the only signal. 
 
 Built: one page in plain JavaScript over a local HTTP API; pictures are drawn by the program as SVG and are the same in the interface and in reports (decisions 52 to 58). What was selected in the text is answered by `app/reader.py` from stored runs only. The page speaks Georgian; an English version would need the labels in `labels.py` and the sentences in `app.js` translated.
 
 Security: bound to 127.0.0.1, key per start, checks of host and origin, content policy without foreign sources, size limit for uploads, generated names for stored files, no access rights for several users.
+
+### Views and stories (`src/gtrdh/visual/`)
+
+```
+stored runs -> adapters.py -> data of a family -> form-*.js (setup, draw, progress)
+                                ^                     |
+registry.py: forms, controls ---+---- spec.py: View, Story, checked against the runs
+                                      saved.py: versions   publish.py: folder that works alone
+```
+
+A family is a kind of question (characters, style, words, echoes) and its forms read the same data. A form is described in `registry.py`: what it shows and hides, its encodings, the tables it needs, its controls, what a phone shows. `spec.check` refuses a view whose run, state or groups do not fit. The server sends places in the text, never quotations, with the data; passages are fetched by place and cut by the rights record. The page consists of plain ES modules and d3 7.9, served by the program itself. `scroll.js` turns the position of a section into a state (`steps`) or a number from 0 to 1 (`travel`); a form does not know that it is being scrolled.
+
+Look and research are kept apart: controls of role `look` change the drawing, `filter` leaves something out and says so, parameters of an analysis can only be changed by a new run.
 
 ## 13. Repository
 

@@ -1,6 +1,6 @@
 # Known limitations
 
-State of version 0.12.0. The figures behind these lines are in [scientific-validation.md](methodology/scientific-validation.md) and the pages named there.
+State of version 0.13.0. The figures behind these lines are in [scientific-validation.md](methodology/scientific-validation.md) and the pages named there.
 
 ## The weightiest
 
@@ -48,3 +48,11 @@ State of version 0.12.0. The figures behind these lines are in [scientific-valid
 | Several users, server | not needed for one researcher | accounts, rights, upkeep | one database for each person | until asked |
 
 What each of these would need in more detail stands in the "Not done, and why" tables of the methodology pages.
+
+## Views and stories
+
+- Tried in Chromium at six sizes, not on real phones, in Safari or Firefox, or with a screen reader.
+- Groups of characters and pairs of words in a view are the proposal of whoever made the view. The program does not know them.
+- The grounds of the groups in the view `falls` are places on the page, not on a map.
+- A story is written as a sheet of YAML. There is no visual editor.
+- Differences between periods can come from genre: the older texts at hand are almost all religious prose.

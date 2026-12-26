@@ -108,7 +108,7 @@ def bars(rows, label="", left=210, unit=""):
     h = 6 + len(rows) * step
     out.insert(0, _line(left, 4, left, h, "rule2"))
     if unit:
-        out.append(_t(left, h + 16, unit, "soft", size=11))
+        out.append(_t(left, h + 16, unit, "soft", size=12))
     return _svg(h + (24 if unit else 6), out, label=label)
 
 
@@ -121,12 +121,12 @@ def intervals(rows, label="", left=210, unit="", zero=True):
     x = lambda v: left + room * (v - low) / (high - low)
     h, out = 8 + 24 * len(rows), []
     for t in _ticks(low, high):
-        out += [_line(x(t), 4, x(t), h, "rule2" if t == 0 else "rule"), _t(x(t), h + 14, num(t), "soft", "middle", 11)]
+        out += [_line(x(t), 4, x(t), h, "rule2" if t == 0 else "rule"), _t(x(t), h + 14, num(t), "soft", "middle", 12)]
     for i, (name, v, a, b, tip, cls) in enumerate(rows):
         y = 20 + 24 * i
         out.append(_mark(tip, f'<rect x="0" y="{y - 12}" width="{WIDTH}" height="24" fill="transparent"/>' + _t(left - 8, y + 4, cut(name, left - 14), anchor="end") + _line(x(a), y, x(b), y, cls, 2)
                          + f'<circle cx="{x(v):.1f}" cy="{y}" r="5" class="{cls}" fill="{FILL[cls]}" stroke="{SURFACE}" stroke-width="2"/>'))
-    return _svg(h + (34 if unit else 20), [*out, *([_t(left, h + 30, unit, "soft", size=11)] if unit else [])], label=label)
+    return _svg(h + (34 if unit else 20), [*out, *([_t(left, h + 30, unit, "soft", size=12)] if unit else [])], label=label)
 
 
 def heat(names, columns, values, tips, label="", left=170, docs=None):
@@ -140,7 +140,7 @@ def heat(names, columns, values, tips, label="", left=170, docs=None):
         if len(columns) > 60 and j % 10:
             continue
         x = left + w * (j + 0.5)
-        out.append(_t(x, head - 8, cut(c, 130), "soft", "start", 11, f' transform="rotate(-45 {_n(x)} {_n(head - 8)})"') if slant else _t(x, head - 8, c, "soft", "middle", 11))
+        out.append(_t(x, head - 8, cut(c, 130), "soft", "start", 12, f' transform="rotate(-45 {_n(x)} {_n(head - 8)})"') if slant else _t(x, head - 8, c, "soft", "middle", 12))
     for i, name in enumerate(names):
         y = head + 24 * i
         out.append(_t(left - 8, y + 16, cut(name, left - 14), anchor="end"))
@@ -163,7 +163,7 @@ def strips(rows, label="", left=210):
             x = left + room * p / max(1, length)
             out.append(_mark(tip, f'<rect x="{x - 3:.1f}" y="{y + 2}" width="6" height="20" fill="transparent"/><rect x="{x - 0.75:.1f}" y="{y + 4}" width="1.5" height="18" class="{cls}" fill="{FILL[cls]}"/>', doc, at))
     h = 6 + 28 * len(rows)
-    return _svg(h + 20, [*out, _t(left, h + 13, "დასაწყისი", "soft", size=11), _t(left + room, h + 13, "დასასრული", "soft", "end", 11)], label=label)
+    return _svg(h + 20, [*out, _t(left, h + 13, "დასაწყისი", "soft", size=12), _t(left + room, h + 13, "დასასრული", "soft", "end", 12)], label=label)
 
 
 def _legend(names, y, x=0.0):
@@ -195,7 +195,7 @@ def scatter(rows, label=""):
         free = box[2] < WIDTH and not any(box[0] < b[2] and b[0] < box[2] and box[1] < b[3] and b[1] < box[3] for b in taken) and not any(o is not r and box[0] < at(o)[0] + 5 and at(o)[0] - 5 < box[2] and abs(at(o)[1] - y) < 9 for o in rows)
         if free:
             taken.append(box)
-        out.append(_mark(r[4], f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" class="{c}" fill="{FILL[c]}" stroke="{SURFACE}" stroke-width="2"/>' + (_t(x + 8, y + 4, name, "soft", size=11) if free else ""), r[5]))
+        out.append(_mark(r[4], f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" class="{c}" fill="{FILL[c]}" stroke="{SURFACE}" stroke-width="2"/>' + (_t(x + 8, y + 4, name, "soft", size=12) if free else ""), r[5]))
     return _svg(high + 60, out, label=label)
 
 
@@ -260,7 +260,7 @@ def tree(newick: str, info: dict, label=""):
             leaves.append(n[0])
             doc = int(re.match(r"\d+", n[0])[0])
             name, tip = info.get(doc, (n[0], n[0]))
-            out.append(_mark(tip, f'<rect x="0" y="{y - 9}" width="{left}" height="18" fill="transparent"/>' + _t(left - 8, y + 4, cut(name, left - 14), anchor="end", size=11), doc))
+            out.append(_mark(tip, f'<rect x="0" y="{y - 9}" width="{left}" height="18" fill="transparent"/>' + _t(left - 8, y + 4, cut(name, left - 14), anchor="end", size=12), doc))
             return y, 0.0
         spots = [draw(c) for c in n[2]]
         here = max(h + c[1] for (_, h), c in zip(spots, n[2]))
@@ -271,7 +271,7 @@ def tree(newick: str, info: dict, label=""):
     draw(root)
     h = 16 + 18 * len(leaves)
     for t in _ticks(0, total):
-        out += [_line(x(t), 4, x(t), h, "rule"), _t(x(t), h + 14, num(t), "soft", "middle", 11)]
+        out += [_line(x(t), 4, x(t), h, "rule"), _t(x(t), h + 14, num(t), "soft", "middle", 12)]
     return _svg(h + 22, out[-2 * len(_ticks(0, total)):] + out[:-2 * len(_ticks(0, total))], label=label)
 
 
@@ -284,12 +284,12 @@ def lines(series, low_x, high_x, label="", unit=""):
     X, Y = lambda v: left + (WIDTH - left - 20) * (v - low_x) / ((high_x - low_x) or 1), lambda v: 30 + (h - 30) * (high - v) / (high - low)
     out = _legend([(f"s{i + 1}" if i < 3 else "s0", k) for i, k in enumerate(series)], 14)
     for t in _ticks(low, high):
-        out += [_line(left, Y(t), WIDTH - 20, Y(t)), _t(left - 6, Y(t) + 4, num(t), "soft", "end", 11)]
+        out += [_line(left, Y(t), WIDTH - 20, Y(t)), _t(left - 6, Y(t) + 4, num(t), "soft", "end", 12)]
     for i, s in reversed(list(enumerate(series.values()))):
         cls = f"s{i + 1}" if i < 3 else "s0"
         out.append(f'<polyline fill="none" class="l {cls}" stroke="{FILL[cls]}" stroke-width="2" stroke-linejoin="round" points="{" ".join(f"{X(p[0]):.1f},{Y(p[1]):.1f}" for p in s)}"/>')
         out += [_mark(p[2], f'<circle cx="{X(p[0]):.1f}" cy="{Y(p[1]):.1f}" r="4" class="{cls}" fill="{FILL[cls]}" stroke="{SURFACE}" stroke-width="1.5"/>', p[3], p[4]) for p in s]
-    return _svg(h + 24, [*out, _t(left, h + 16, unit, "soft", size=11)], label=label)
+    return _svg(h + 24, [*out, _t(left, h + 16, unit, "soft", size=12)], label=label)
 
 
 def lanes(rows, spec, label=""):
@@ -299,12 +299,12 @@ def lanes(rows, spec, label=""):
     for k, (name, get) in enumerate(spec):
         y, v = 8 + k * (high + gap), [get(r) for r in rows]
         top = max(v) or 1
-        out += [_t(0, y + 16, cut(name, left - 10)), _t(0, y + 32, f"0-დან {num(top)}-მდე", "soft", size=11), _line(left, y + high, left + room, y + high, "rule2")]
+        out += [_t(0, y + 16, cut(name, left - 10)), _t(0, y + 32, f"0-დან {num(top)}-მდე", "soft", size=12), _line(left, y + high, left + room, y + high, "rule2")]
         for r, x in zip(rows, v):
             a, w = left + room * r["position"], room * r["share_of_text"]
             out.append(_mark(f"{r['title']}: {name}, {num(x)}", f'<rect x="{a:.1f}" y="{y}" width="{w:.1f}" height="{high}" fill="transparent"/><rect x="{a + 1:.1f}" y="{y + high * (1 - x / top):.1f}" width="{max(1.0, w - 2):.1f}" height="{high * x / top:.1f}" class="s1" fill="{FILL["s1"]}"/>', r.get("document"), r["start"]))
     y = 8 + len(spec) * (high + gap)
-    out += [_t(left + room * (r["position"] + r["share_of_text"] / 2), y + 4, cut(r["title"], room * r["share_of_text"] - 4), "soft", "middle", 11) for r in rows if room * r["share_of_text"] > 14]
+    out += [_t(left + room * (r["position"] + r["share_of_text"] / 2), y + 4, cut(r["title"], room * r["share_of_text"] - 4), "soft", "middle", 12) for r in rows if room * r["share_of_text"] > 14]
     return _svg(y + 14, out, label=label)
 
 
@@ -320,10 +320,10 @@ def chart_map(points, label=""):
     half, tall, out = (WIDTH / 2 - 30) / k / f, (high / 2 - 20) / k, []
     for t in _ticks(cx - half, cx + half, 5):
         x, _ = at(t, cy)
-        out += [_line(x, 6, x, high - 18), _t(x, high - 4, f"{num(float(t))}° აღმ.", "soft", "middle", 11)]
+        out += [_line(x, 6, x, high - 18), _t(x, high - 4, f"{num(float(t))}° აღმ.", "soft", "middle", 12)]
     for t in _ticks(cy - tall, cy + tall, 4):
         _, y = at(cx, t)
-        out += [_line(30, y, WIDTH - 10, y), _t(0, y + 4, f"{num(float(t))}°", "soft", size=11)]
+        out += [_line(30, y, WIDTH - 10, y), _t(0, y + 4, f"{num(float(t))}°", "soft", size=12)]
     most = max(p[2] for p in points) or 1
     for a, b, size, name, tip in sorted(points, key=lambda p: -p[2]):
         (x, y), q = at(a, b), 4 + 14 * sqrt(size / most)

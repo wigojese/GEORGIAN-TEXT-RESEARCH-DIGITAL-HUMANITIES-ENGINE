@@ -148,7 +148,13 @@ const head = s => [h("h1", null, s.title), h("p", { class: "intro" }, s.intro)];
 const runItem = r => h("li", null, link(`${r.name} №${r.run}`, `#/run/${r.run}`), r.status !== "succeeded" ? h("div", null, `${val(r.status)}. ${r.error ?? ""}`) : null,
   h("div", null, r.titles, r.texts > 3 ? ` და კიდევ ${r.texts - Math.min(3, r.texts)}` : ""), h("small", null, [day(r.at), r.by, Object.entries(r.settings).filter(([, v]) => v !== "").map(([k, v]) => `${(S.settings[k] ?? k).replace(/ \(.*\)$/, "")}: ${val(v)}`).join("; ")].filter(Boolean).join(", ")));
 
+/* Views and stories live in modules that load when they are first needed. */
+let visual;
+const visualPage = name => async (s, arg) => { visual ??= await import("/static/studio.js"); return visual[name]({ S, get, post, act, say, go, val, day, runItem }, s, arg, head(s)); };
+const viewsOf = r => { const f = Object.values(S.visual.families).find(x => x.methods.includes(r.method)); return r.status === "succeeded" && f ? h("p", { class: "bar" }, h("a", { class: "go", href: `#/studio/${r.run}` }, "ხედის გახსნა")) : null; };
+
 const pages = {
+  studio: visualPage("studio"), stories: visualPage("stories"), saved: visualPage("saved"),
   async home(s) {
     const x = await get("home"), w = x.waiting;
     const open = [[w.claims, "მტკიცება ელოდება დადასტურებას", "#/reports"], [w.links, "კავშირი ტექსტებს შორის ელოდება გადაწყვეტილებას", "#/intertextuality"], [w.relations, "ურთიერთობა პერსონაჟებს შორის ელოდება შემოწმებას", "#/characters"], [w.editions, "ტექსტის გამოცემა უცნობია", "#/metadata"]].filter(q => q[0]);
@@ -339,14 +345,14 @@ async function runPage(id) {
   const figs = r.figures.map(f => { const t = r.tables.find(q => q.name === f.table); if (t) used.add(t.name); return h("figure", null, h("h2", null, f.title), picture(f.svg), h("figcaption", null, f.note), t ? h("details", null, h("summary", null, "რიცხვები ცხრილად"), grid(t, only)) : null); });
   const files = [["csv", "CSV"], ["json", "JSON"], ...(["network", "reuse", "likeness"].includes(r.method) ? [["graphml", "GraphML"]] : []), ...(r.method === "themes" ? [["geojson", "GeoJSON"]] : []), ...r.figures.map(f => [`svg?picture=${f.id}`, `SVG: ${f.title}`])];
   document.title = `${r.name} №${id}`;
-  return [h("p", null, link(s.title, "#/" + s.id)), h("h1", null, r.name), h("p", { class: "intro" }, r.corpus ? `კორპუსი ${r.corpus.name}, ვერსია ${r.corpus.version}, ${r.texts.length} ტექსტი` : [r.texts.slice(0, 6).map((t, i) => [i ? ", " : "", link(t.title, toText(t.document))]), r.texts.length > 6 ? ` და კიდევ ${r.texts.length - 6}` : ""]),
-    r.status !== "succeeded" ? h("div", { class: "note" }, h("p", null, `${val(r.status)}. ${r.error ?? ""}`)) : null,
+  return Object.assign([h("p", null, link(s.title, "#/" + s.id)), h("h1", null, r.name), h("p", { class: "intro" }, r.corpus ? `კორპუსი ${r.corpus.name}, ვერსია ${r.corpus.version}, ${r.texts.length} ტექსტი` : [r.texts.slice(0, 6).map((t, i) => [i ? ", " : "", link(t.title, toText(t.document))]), r.texts.length > 6 ? ` და კიდევ ${r.texts.length - 6}` : ""]),
+    r.status !== "succeeded" ? h("div", { class: "note" }, h("p", null, `${val(r.status)}. ${r.error ?? ""}`)) : null, viewsOf(r),
     h("div", { class: "result" }, h("div", null, r.facts.length ? h("dl", { class: "facts" }, r.facts.map(([k, v]) => [h("dt", null, k), h("dd", null, typeof v === "number" ? num(v) : v)])) : null, figs,
       r.method === "reuse" ? await passagesOf(id) : r.method === "collation" ? await variantsOf(id) : null, r.tables.filter(t => !used.has(t.name)).map((t, i) => h("details", { open: !figs.length && i === 0 }, h("summary", null, t.title), grid(t, only)))),
       h("aside", { class: "how", "aria-label": "როგორ დაითვალა" }, h("h2", null, "როგორ დაითვალა"), h("p", null, r.question), h("p", null, r.limits), r.warnings.length ? [h("h3", null, "გაითვალისწინეთ"), h("ul", null, r.warnings.map(w => h("li", null, w)))] : null,
         h("dl", null, [["სახე", r.origin], ["მეთოდი", `${val(r.maturity)}, ვერსია ${r.version}`], ...Object.entries(r.settings).filter(([, v]) => v !== "").map(([k, v]) => [k, typeof v === "boolean" ? v ? "კი" : "არა" : typeof v === "number" ? num(v) : val(v)]), ["შემთხვევითობის რიცხვი", String(r.seed)], ["შეასრულა", `${r.by}, ${day(r.started)}`], ["პროგრამა", r.environment.gtrdh]].map(([k, v]) => [h("dt", null, k), h("dd", null, v)])),
         r.status === "succeeded" && h("div", { class: "bar" }, act("გამეორება", async () => { const x = await post(`runs/${id}/repeat`); say(x.same ? `გამეორდა (№${x.run}): რიცხვები ზუსტად ემთხვევა.` : `გამეორდა (№${x.run}): რიცხვები განსხვავდება.`, !x.same); }, null, "ითვლება")),
-        h("h3", null, "ფაილები"), r.may_export ? h("ul", null, files.map(([k, t]) => h("li", null, h("a", { href: `/api/runs/${id}/file/${k}` }, t)))) : h("p", null, "ამ ტექსტების უფლებების ჩანაწერი შედეგების გაცემას არ უშვებს.")))];
+        h("h3", null, "ფაილები"), r.may_export ? h("ul", null, files.map(([k, t]) => h("li", null, h("a", { href: `/api/runs/${id}/file/${k}` }, t)))) : h("p", null, "ამ ტექსტების უფლებების ჩანაწერი შედეგების გაცემას არ უშვებს.")))], { section: s.id });
 }
 function paged(load, first) {                      // a list that grows
   const box = h("div"), foot = h("div", { class: "bar" });
@@ -426,7 +432,7 @@ async function readerPage(s, arg) {
   const turnPage = n => n >= 1 && n <= t.pages ? act(n < t.page ? "წინა გვერდი" : "შემდეგი გვერდი", async () => { const x = await get(`documents/${id}/text?page=${n}`); go(toText(id, x.from)); scrollTo(0, 0); }) : null;
   const steps = () => h("div", { class: "bar" }, turnPage(t.page - 1), h("span", { class: "wait" }, `გვერდი ${t.page} / ${t.pages}`), turnPage(t.page + 1));
   if (at !== undefined) setTimeout(() => { const w = spans.find(q => q._at[1] > +at); if (w && +at !== t.from) { choose(...w._at); w.scrollIntoView({ block: "center" }); } }, 0);
-  return [h("h1", null, t.title), h("p", { class: "intro" }, `${val(t.period)} ქართული, ფენა: ${val(t.layer)}. `, link("აღწერა", `#/metadata/${id}`)),
+  return [h("h1", null, t.title), h("p", { class: "intro" }, `${val(t.period)} ქართული, ფენა: ${val(t.layer)}. `, link("აღწერა", `#/metadata/${id}`), ", ", link("ხედები", `#/studio/doc-${id}`)),
     h("div", { class: "bar" }, t.headings.length > 1 ? Object.assign(select([["", "თავები"], ...t.headings.map(q => [q.start, q.title])], "", v => v && go(toText(id, v))), { ariaLabel: "თავები" }) : null, kinds.map(([k, n]) => check(h("span", { class: "k-" + k }, n), show[k], v => { show[k] = v; draw(); paint(); }))),
     h("div", { class: "reader" }, h("div", null, text, steps()), spine, side)];
 }
@@ -449,14 +455,17 @@ function marginOf(x, id, t, choose) {
 // ---------- routes ----------
 let round = 0;
 async function route() {
-  const mine = ++round, [, name = "home", ...rest] = decodeURIComponent(location.hash || "#/home").split("/"), arg = rest.join("/") || undefined, s = S.sections.find(x => x.id === name);
+  const mine = ++round, hash = location.hash || "#/home", [, name = "home", ...rest] = (hash.startsWith("#/studio/") ? hash : decodeURIComponent(hash)).split("/"), arg = rest.join("/") || undefined, s = S.sections.find(x => x.id === name);
   tip.hidden = true;
   nav.classList.remove("open"); document.getElementById("menu").setAttribute("aria-expanded", "false");
   let out;
+  visual?.leave();
+  setTimeout(() => { if (!out && mine === round) main.replaceChildren(h("p", { class: "wait", role: "status" }, "იტვირთება")); }, 300);
   try { document.title = s?.title ?? "ქართული ტექსტების კვლევა"; out = name === "run" ? await runPage(arg) : s ? await pages[s.page](s, arg) : [h("h1", null, "ასეთი გვერდი არ არის"), link("დასაწყისი", "#/home")]; } catch (e) { out = [h("h1", null, "გვერდი ვერ ჩაიტვირთა"), h("div", { class: "note" }, h("p", null, e.message)), act("თავიდან ცდა", route)]; }
   if (mine !== round) return;
-  const here = name === "run" ? null : s?.id;
-  nav.replaceChildren(...Object.entries(S.areas).flatMap(([a, t]) => [h("h2", null, t), ...S.sections.filter(x => x.area === a).map(x => h("a", { href: "#/" + x.id, "aria-current": x.id === here ? "page" : null }, x.title))]));
+  const here = name === "run" ? out.section ?? null : s?.id, area = S.sections.find(x => x.id === here)?.area, inside = a => S.sections.filter(x => x.area === a);
+  nav.replaceChildren(h("ul", { class: "spaces" }, Object.entries(S.areas).map(([a, t]) => h("li", null, h("a", { href: "#/" + inside(a)[0].id, "aria-current": a === area ? "true" : null }, t)))),
+    area && inside(area).length > 1 ? h("ul", { class: "parts" }, inside(area).map(x => h("li", null, h("a", { href: "#/" + x.id, "aria-current": x.id === here ? "page" : null }, x.title)))) : null ?? "");
   main.replaceChildren(...out.flat(9).filter(Boolean));
   if (name !== "reader") scrollTo(0, 0);
 }

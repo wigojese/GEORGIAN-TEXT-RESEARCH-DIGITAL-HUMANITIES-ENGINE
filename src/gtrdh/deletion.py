@@ -11,7 +11,7 @@ from .runs import Method, Refused, recorded
 METHOD = Method("delete", "1", "Deletion of a text", "tested", "Which text was removed, by whom and why?", "number of the document", "the person has the right to decide this",
                 "copies made earlier (backups, exports) are not reached", "the title and the words are not kept in the record")
 # The run that found something may go while the finding of a person stays: only the reference is emptied.
-LOOSE = {("text_link", "run_id"), ("claim", "run_id")}
+LOOSE = {("text_link", "run_id"), ("claim", "run_id"), ("visualization", "replaces_id"), ("visual_story", "replaces_id")}
 CONTENT = ("representation", "source_file")
 
 
@@ -45,6 +45,9 @@ def _spread(conn, keys, start: dict[str, set]) -> dict[str, set]:
             todo.append(("entity_relation", {r[0] for r in conn.execute("SELECT relation_id FROM relation_evidence WHERE evidence_id = ANY(%s)", (list(new),))}))
         if table == "representation":              # every analysis that read the text may quote it
             todo.append(("analysis_run", {r[0] for r in conn.execute("SELECT run_id FROM run_input WHERE representation_id = ANY(%s)", (list(new),))}))
+        if table == "analysis_run":                # a picture without its numbers would show nothing
+            for shown in ("visualization", "visual_story"):
+                todo.append((shown, {r[0] for r in conn.execute(sql.SQL("SELECT {} FROM {} WHERE run_id = ANY(%s)").format(sql.Identifier(shown + "_id"), sql.Identifier(shown + "_run")), (list(new),))}))
     return found
 
 
@@ -87,7 +90,7 @@ def plan(conn, document: int) -> dict:
     ids = lambda t: sorted(s.get(t, ()))
     runs = conn.execute("""SELECT r.id FROM analysis_run r JOIN method m ON m.id=r.method_id WHERE r.id = ANY(%s) AND EXISTS (SELECT 1 FROM run_result x WHERE x.run_id=r.id) ORDER BY 1""", (ids("analysis_run"),)).fetchall()
     return {"document": document, "title": conn.execute("SELECT title FROM document WHERE id=%s", (document,)).fetchone()[0], "words": conn.execute("SELECT count(*) FROM token WHERE id = ANY(%s) AND kind='word'", (ids("token"),)).fetchone()[0], "runs": [r[0] for r in runs], "claims": ids("claim"), "links": ids("text_link"),
-            "relations": ids("entity_relation"), "files": len(s.get("source_file", ())), "shared_files": conn.execute("SELECT count(DISTINCT source_file_id) FROM document_version WHERE document_id=%s AND NOT source_file_id = ANY(%s)", (document, ids("source_file"))).fetchone()[0],
+            "relations": ids("entity_relation"), "views": ids("visualization"), "stories": ids("visual_story"), "files": len(s.get("source_file", ())), "shared_files": conn.execute("SELECT count(DISTINCT source_file_id) FROM document_version WHERE document_id=%s AND NOT source_file_id = ANY(%s)", (document, ids("source_file"))).fetchone()[0],
             "corpora": [r[0] for r in conn.execute("SELECT DISTINCT c.name FROM corpus c JOIN corpus_version v ON v.corpus_id=c.id JOIN corpus_member m ON m.corpus_version_id=v.id WHERE m.representation_id = ANY(%s) ORDER BY 1", (ids("representation"),))]}
 
 
@@ -101,7 +104,7 @@ def delete(conn, store, document: int, *, by: str, reason: str) -> dict:
     files = [r[0].strip() for r in conn.execute("SELECT sha256 FROM source_file WHERE id = ANY(%s)", (list(scope.get("source_file", ())),))]
     links = [(parent, child, column) for parent, kids in keys.items() for child, column in kids if parent in scope]
     tables = sorted({*scope, *(child for _, child, _ in links)})
-    note = {"document": document, "reason": reason.strip(), "words": p["words"], "runs": p["runs"], "claims": p["claims"], "links": p["links"], "files": len(files)}
+    note = {"document": document, "reason": reason.strip(), "words": p["words"], "runs": p["runs"], "claims": p["claims"], "links": p["links"], "views": p["views"], "stories": p["stories"], "files": len(files)}
     with recorded(conn, METHOD, "Delete a text", by=by, parameters=note) as run:
         # Only the triggers that protect content are off, only inside this transaction. The foreign keys keep watching.
         for t in tables:
