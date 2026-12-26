@@ -227,3 +227,21 @@ Noto Sans Georgian for posters, Noto Serif Georgian for reading and old scripts,
 
 ## 73. Light surfaces only
 Asked for by the project's owner. The dark mode was removed instead of being kept half finished.
+
+## 74. Zoom changes what is shown, not its size
+`levels` shows a text as columns of stanzas, then a chapter as cells with names, then the words of one stanza. A magnifying zoom was rejected: larger squares say nothing new. The place in the text stays marked on a strip, and Escape leads one level up.
+
+## 75. The map of styles always says how much it keeps
+Two dimensions hold only a part of the differences between texts. The form states that part and, when a text is chosen, leaves the map and sets the others at their true distance from it.
+
+## 76. A proposal is not a story
+A draft is stored apart, with the facts it was given and who wrote it, and can never be changed. `decide` makes a story only when every section was accepted or rejected, records what was edited, and refuses a faulty section that was left as it was. Alternative: saving drafts as stories with a mark, rejected because a mark is easily overlooked.
+
+## 77. The program does not call a language model
+Its brief holds derived numbers, names and titles, no passages, and a person carries it to a model. The rights records of texts do not allow sending them to an external service, and a brief is refused if a text is closed to derived data. The check finds numbers that no cited fact holds, quotations that stand in no text, and pictures that cannot be drawn. It cannot judge an interpretation, and numbers written as words escape it.
+
+## 78. The recommended direction follows the shape of the data
+The rules in `compose.recommend` look at chapters, distances, periods and parallel passages, and state their reason. The genre of the work is not an input.
+
+## 79. Dense pictures have lists beside them
+A column of 18 pixels is too narrow for a finger. The forms keep their proportions, and the choice can be made in a list with the same effect. Column widths that fit a finger would cut the poem into pieces.

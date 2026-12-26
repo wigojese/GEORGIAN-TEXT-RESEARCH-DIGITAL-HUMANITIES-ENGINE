@@ -273,6 +273,8 @@ registry.py: forms, controls ---+---- spec.py: View, Story, checked against the 
 
 A family is a kind of question (characters, style, words, echoes) and its forms read the same data. A form is described in `registry.py`: what it shows and hides, its encodings, the tables it needs, its controls, what a phone shows. `spec.check` refuses a view whose run, state or groups do not fit. The server sends places in the text, never quotations, with the data; passages are fetched by place and cut by the rights record. The page consists of plain ES modules and d3 7.9, served by the program itself. `scroll.js` turns the position of a section into a state (`steps`) or a number from 0 to 1 (`travel`); a form does not know that it is being scrolled.
 
+`compose.py` reads the stored results as facts with numbers, recommends a direction, drafts a story or writes a brief, checks a proposal against the facts and turns decisions into a story (`visual_proposal`, `visual_decision`). In the browser `editor.js` is both the desk for stories and the review of a proposal; `export.js` writes SVG, PNG and CSV. They and `studio.js` belong to the interface and are not copied into an exported story.
+
 Look and research are kept apart: controls of role `look` change the drawing, `filter` leaves something out and says so, parameters of an analysis can only be changed by a new run.
 
 ## 13. Repository

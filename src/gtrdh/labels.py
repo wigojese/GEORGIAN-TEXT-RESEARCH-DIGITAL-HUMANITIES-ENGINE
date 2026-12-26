@@ -183,7 +183,7 @@ def warning(text: str) -> str:
     """The Georgian wording, or the original where there is none."""
     for p, r in _WARNINGS:
         if m := p.match(text):
-            return m.expand(r)
+            return r(m) if callable(r) else m.expand(r)
     return text
 
 
@@ -216,6 +216,7 @@ def facts(f: dict) -> list[tuple[str, object]]:
 
 
 _REFUSALS = [(re.compile(p + r"\Z", re.S), r) for p, r in (
+    (r"Name one story or one or more views: .*", "დაასახელეთ ერთი ამბავი ან ერთი თუ მეტი ხედი."),
     (r"The form '(\w+)' cannot show run (\d+) of '.*'", r"ეს ხედი №\2 ანალიზს ვერ აჩვენებს."),
     (r"Run (\d+) has no .*, which the form '.*' needs", r"№\1 ანალიზს ამ ხედისთვის საჭირო მონაცემები არ აქვს."),
     (r"The form '.*' cannot be drawn from these settings of the analysis", "ამ პარამეტრებით გაშვებული ანალიზიდან ეს ხედი არ იხაზება. აირჩიეთ სხვა ხედი."),
@@ -242,7 +243,24 @@ _REFUSALS = [(re.compile(p + r"\Z", re.S), r) for p, r in (
     (r"The ground of a story must be light", "ამბის ფონი ღია უნდა იყოს."),
     (r"The ground of a story is not beige or cream", "ამბის ფონი კრემისფერი ან ჩალისფერი არ უნდა იყოს."),
     (r"A section of text has no view, and every other section needs one", "ტექსტის მონაკვეთს ხედი არ სჭირდება, დანარჩენებს კი სჭირდება."),
-    (r"Sections 'steps' and 'across' need steps, and the others take none", "ნაბიჯები მხოლოდ steps და across მონაკვეთებს აქვს."),
+    (r"Sections 'steps', 'across' and 'pair' need steps, and the others take none", "ნაბიჯები მხოლოდ steps, across და pair მონაკვეთებს აქვს."),
+    (r"A comparison takes two or three pictures", "შედარებას ორი ან სამი სურათი სჭირდება."),
+    (r"A comparison takes two pictures", "შედარებაში ორი სურათია."),
+    (r"An opening with a picture or a passage needs a view, and a poster takes none", "სურათით ან პასაჟით დაწყებას ხედი სჭირდება, სათაურით დაწყებას არა."),
+    (r"Every section is hidden", "ყველა მონაკვეთი დამალულია. ერთი მაინც უნდა ჩანდეს."),
+    (r"Results on style compare whole texts, so there is no passage to open with", "სტილის ანალიზი მთელ ტექსტებს ადარებს, ამიტომ დასაწყისად პასაჟი არ აქვს."),
+    (r"There is no fact (.*)", r"ფაქტი არ არსებობს: \1."),
+    (r"No cited fact holds the number (.*)", r"მითითებულ ფაქტებში ეს რიცხვი არ არის: \1."),
+    (r"No text of these analyses holds the quotation (.*)", r"ეს ციტატა ამ ანალიზების ტექსტებში ვერ მოიძებნა: \1."),
+    (r"The proposal names runs outside its brief", "მონახაზი სხვა ანალიზს ასახელებს, რომელიც მისთვის არ მიგიციათ."),
+    (r"The proposal is not JSON: line (\d+)", r"მონახაზი JSON არ არის, შეცდომა \1-ე სტრიქონშია."),
+    (r"Say who wrote the proposal.*", "ჩაწერეთ, რომელმა მოდელმა დაწერა მონახაზი."),
+    (r"There is no proposal (\d+)", r"მონახაზი №\1 არ არსებობს."),
+    (r"Decide about every section of the proposal first", "ჯერ ყოველ მონაკვეთზე გადაწყვიტეთ: მიღება თუ უარყოფა."),
+    (r"The sections of the story and the decisions do not agree", "ამბის მონაკვეთები და თქვენი გადაწყვეტილებები ერთმანეთს არ ემთხვევა."),
+    (r"Section (\d+) of the proposal has a fault and was not changed: (.*)", lambda m: f"{m[1]}-ე მონაკვეთს ხარვეზი აქვს და არ შეცვლილა: {refusal(m[2])}"),
+    (r"The beginning of the proposal has a fault and was not changed: (.*)", lambda m: f"შესავალს ან დასკვნას ხარვეზი აქვს და არ შეცვლილა: {refusal(m[1])}"),
+    (r"A story that grew out of a proposal is saved from the review.*", "მონახაზიდან მიღებული ამბავი მონახაზის შემოწმების გვერდიდან ინახება."),
     (r"A sideways section needs at least three panels.*", "გვერდზე წასაკითხ მონაკვეთს სამი სურათი მაინც სჭირდება."),
     (r"This section is empty", "მონაკვეთი ცარიელია."),
     (r"There is nothing to show: name a view", "დაასახელეთ ხედი."),
@@ -387,7 +405,7 @@ _REFUSALS = [(re.compile(p + r"\Z", re.S), r) for p, r in (
 )]
 
 
-_SHEET = {"title": "სათაური", "question": "კითხვა", "introduction": "შესავალი", "sections": "მონაკვეთი", "steps": "ნაბიჯი", "limitations": "შეზღუდვა", "text": "ტექსტი", "trust": "სანდოობა", "view": "ხედი", "View": "", "int": "", "colour": "ფონი", "colours": "ფერი", "kind": "სახე", "groups": "ჯგუფი", "members": "წევრი", "name": "სახელი", "form": "ხედის სახე", "runs": "ანალიზი", "state": "არჩევანი"}
+_SHEET = {"title": "სათაური", "question": "კითხვა", "introduction": "შესავალი", "sections": "მონაკვეთი", "steps": "ნაბიჯი", "limitations": "შეზღუდვა", "text": "ტექსტი", "trust": "სანდოობა", "view": "ხედი", "View": "", "int": "", "colour": "ფონი", "colours": "ფერი", "kind": "სახე", "groups": "ჯგუფი", "members": "წევრი", "name": "სახელი", "form": "ხედის სახე", "runs": "ანალიზი", "state": "არჩევანი", "opening": "დასაწყისი", "ground": "ფონი", "hidden": "დამალული", "direction": "მიმართულება", "beside": "მეორე სურათი", "side": "მხარე", "conclusion": "დასკვნა", "story": "", "proposal": "მონახაზი", "evidence": "ფაქტები", "needs": "რა უნდა იცოდეს მკითხველმა", "raises": "რა კითხვას აჩენს", "why_form": "რატომ ეს ხედი", "why_direction": "რატომ ეს მიმართულება", "uncertainty": "გაურკვევლობა"}
 
 
 def sheet_errors(errors) -> str:
@@ -406,5 +424,5 @@ def refusal(text: str) -> str:
         return f"{m[1]}-ე ნიშანი: {refusal(m[2])}"
     for p, r in _REFUSALS:
         if m := p.match(text):
-            return m.expand(r)
+            return r(m) if callable(r) else m.expand(r)
     return text

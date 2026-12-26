@@ -9,7 +9,7 @@ import yaml
 from gtrdh import deletion, study
 from gtrdh.characters import cast
 from gtrdh.runs import Refused
-from gtrdh.visual import adapters, publish, saved, spec
+from gtrdh.visual import adapters, compose, publish, saved, spec
 from tests.integration.test_app import web  # noqa: F401
 from tests.integration.test_themes import add  # noqa: F401
 from tests.unit.test_reuse import QUOTE, invented
@@ -37,7 +37,7 @@ def test_characters_come_with_the_places_of_the_run(conn, poem):
     d, run = poem
     got = adapters.data(conn, [run])
     x = got["data"]
-    assert got["family"] == "characters" and got["forms"] == ["falls", "matrix"] and x["names"][0] in ("ავთანდილ", "ტარიელ") and sorted(x["mentions"]) == [2, 3, 3]
+    assert got["family"] == "characters" and got["forms"] == ["levels", "falls", "matrix"] and x["names"][0] in ("ავთანდილ", "ტარიელ") and sorted(x["mentions"]) == [2, 3, 3]
     assert len(x["places"]) == sum(x["mentions"])
     words = adapters.passages(conn, adapters.places(got))
     for who, a, b, k in x["places"]:
@@ -162,3 +162,104 @@ def test_the_command_line_keeps_lists_and_exports(conn, poem, dsn, tmp_path, mon
     assert f"view {n}: ვინ როდის, falls" in capsys.readouterr().out
     cli.main(["visual", "export", "--view", n, "--out", str(tmp_path / "გარეთ")])
     assert (tmp_path / "გარეთ/index.html").exists()
+
+
+# ---------- openings, comparison, parts that are left out ----------
+def test_a_story_opens_with_material_compares_and_leaves_parts_out(conn, poem):
+    _, run = poem
+    two = view(run, form="matrix", beside={"title": "ხაზები", "form": "falls", "runs": [run]})
+    s = story(view(run), opening={"kind": "picture", "view": view(run, form="levels")})
+    s = s.model_copy(update={"sections": [*s.sections, spec.Section(kind="explore", title="ორი", view=two), spec.Section(kind="text", title="მონახაზი", text="არ არის მზად", hidden=True)]})
+    body, got = publish.opened(conn, s)
+    assert [x["title"] for x in body["sections"]] == ["გზა", "ნაბიჯი", "ორი"] and body["opening"]["view"]["form"] == "levels" and str(run) in got
+    assert spec.describe(two, spec.check(conn, two))["compared_with"]
+    with pytest.raises(Refused, match="no unit"):
+        spec.check(conn, view(run, beside={"title": "ხ", "form": "falls", "runs": [run], "state": {"unit": 99}}))
+    with pytest.raises(ValueError):
+        view(run, beside=two.model_dump())
+
+
+# ---------- proposals ----------
+def changed(p, i, **k):
+    return p.model_copy(update={"sections": [s.model_copy(update=k) if j == i else s for j, s in enumerate(p.sections)]})
+
+
+def test_a_draft_rests_on_facts_and_a_false_one_is_caught(conn, poem):
+    _, run = poem
+    p, known = compose.draft(conn, [run])
+    known, all_ = compose.facts(conn, [run])
+    clean = compose.review(conn, p, known, all_)
+    assert not clean["general"] and not any(clean["sections"]) and {f["kind"] for f in known} == {"result", "limit"}
+    bad = compose.review(conn, changed(p, 0, text="აქ 471 სახელია და წერია „ეს სიტყვები არსად არ წერია“."), known, all_)["sections"][0]
+    assert any("471" in x for x in bad) and any("quotation" in x for x in bad)
+    assert not compose.review(conn, changed(p, 0, text="„ავთანდილ წავიდა და ტარიელ ნახა“"), known, all_)["sections"][0]
+    assert "no fact f999" in compose.review(conn, changed(p, 0, evidence=["f999"]), known, all_)["sections"][0][0]
+    assert any(compose.review(conn, changed(p, 0, form="falls", runs=[run], state={"unit": 99}, kind="explore", steps=[]), known, all_)["sections"][0])
+    assert "outside its brief" in compose.review(conn, changed(p, 0, runs=[run + 999]), known, all_)["sections"][0][0]
+
+
+def test_a_brief_holds_numbers_and_names_but_no_passage(conn, poem):
+    _, run = poem
+    text, known, _ = compose.brief(conn, [run])
+    assert "ავთანდილ" in text and all(f["says"] in text for f in known) and not any(x in text for x in PARTS)
+    assert compose.read("აი:\n```json\n" + compose.draft(conn, [run])[0].model_dump_json() + "\n```").version == 1
+    with pytest.raises(Refused, match="not JSON"):
+        compose.read("{")
+
+
+def test_nothing_becomes_a_story_before_a_person_decides(conn, poem):
+    _, run = poem
+    p, _ = compose.draft(conn, [run])
+    n = compose.save(conn, changed(p, 0, text="აქ 471 სახელია."), [run], maker="მოდელი", by="T")
+    mine = compose.story_of(compose.get(conn, n)["proposal"], n)
+    yes = ["accepted"] * len(p.sections)
+    with pytest.raises(Refused, match="proposal"):
+        saved.save_story(conn, mine, by="T")
+    with pytest.raises(Refused, match="Decide about every"):
+        compose.decide(conn, n, mine, yes[1:], by="T")
+    with pytest.raises(Refused, match="do not agree"):
+        compose.decide(conn, n, mine, ["rejected", *yes[1:]], by="T")
+    with pytest.raises(Refused, match="471"):
+        compose.decide(conn, n, mine, yes, by="T")
+    fixed = mine.model_copy(update={"sections": [*mine.sections[1:-1], mine.sections[0].model_copy(update={"text": "ჩემი ტექსტი."})]})
+    k = compose.decide(conn, n, fixed, [*yes[:-1], "rejected"], by="T")
+    kept = conn.execute("SELECT decisions FROM visual_decision WHERE visual_story_id=%s", (k,)).fetchone()[0]
+    assert kept["sections"][0] == "edited" and kept["sections"][-1] == "rejected" and kept["order"][-1] == 0
+    assert saved.story(conn, k)["story"].proposal == n and compose.get(conn, n)["stories"] == [k]
+    again = saved.save_story(conn, fixed.model_copy(update={"title": "სხვა", "proposal": n}), by="T", replaces=k)
+    assert again > k
+    with pytest.raises(psycopg.Error):
+        conn.execute("UPDATE visual_proposal SET title='სხვა' WHERE id=%s", (n,))
+    conn.rollback()
+
+
+def test_a_deleted_text_takes_its_proposals_with_it(conn, store, poem):
+    d, run = poem
+    n = compose.save(conn, compose.draft(conn, [run])[0], [run], maker="გ", by="T")
+    compose.decide(conn, n, compose.story_of(compose.get(conn, n)["proposal"], n), ["accepted"] * len(compose.get(conn, n)["proposal"].sections), by="T")
+    deletion.delete(conn, store, d, by="T", reason="withdrawn")
+    assert conn.execute("SELECT count(*) FROM visual_proposal WHERE id=%s", (n,)).fetchone()[0] == 0
+
+
+def test_the_page_can_look_export_describe_and_decide(web, conn, poem):  # noqa: F811
+    import io
+    import zipfile
+    _, run = poem
+    c = web()
+    conn.commit()
+    s = story(view(run)).model_dump()
+    look = c.post("/api/visual/preview", json={"story": s})
+    assert look.status_code == 200 and look.json()["story"]["title"] == "ამბავი"
+    assert c.post("/api/visual/describe", json={"view": view(run).model_dump()}).json()["analysis_run_id"] == [run]
+    n = c.post("/api/visual/stories", json={"story": s}).json()["story"]
+    pack = c.get(f"/api/visual/export?story={n}")
+    names = set(zipfile.ZipFile(io.BytesIO(pack.content)).namelist())
+    assert {"index.html", "data.json"} <= names and not names & {"editor.js", "studio.js", "export.js"}
+    assert c.get("/api/visual/export").status_code == 400
+    assert c.post("/api/visual/directions", json={"runs": [run]}).json()[0]["direction"]
+    made = c.post("/api/visual/draft", json={"runs": [run]}).json()["proposal"]
+    x = c.get(f"/api/visual/proposals/{made}").json()
+    assert not x["faults"]["general"] and x["maker"].startswith("gtrdh")
+    done = c.post(f"/api/visual/proposals/{made}/story", json={"story": x["sheet"], "decisions": ["accepted"] * len(x["proposal"]["sections"])})
+    assert done.status_code == 200 and c.get(f"/api/visual/stories/{done.json()['story']}").json()["raw"]["proposal"] == made
+    assert c.post("/api/visual/proposals", json={"text": "{", "runs": [run], "maker": "მ"}).status_code == 400

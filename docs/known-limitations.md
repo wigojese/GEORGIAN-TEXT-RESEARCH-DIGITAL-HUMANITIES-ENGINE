@@ -1,6 +1,6 @@
 # Known limitations
 
-State of version 0.13.0. The figures behind these lines are in [scientific-validation.md](methodology/scientific-validation.md) and the pages named there.
+State of version 0.14.0. The figures behind these lines are in [scientific-validation.md](methodology/scientific-validation.md) and the pages named there.
 
 ## The weightiest
 
@@ -54,5 +54,8 @@ What each of these would need in more detail stands in the "Not done, and why" t
 - Tried in Chromium at six sizes, not on real phones, in Safari or Firefox, or with a screen reader.
 - Groups of characters and pairs of words in a view are the proposal of whoever made the view. The program does not know them.
 - The grounds of the groups in the view `falls` are places on the page, not on a map.
-- A story is written as a sheet of YAML. There is no visual editor.
+- Tried in Chromium only: six sizes, keys, touch emulation, 400% zoom, axe-core 4.14. Real phones, Safari, Firefox and screen readers were not tried.
+- The check of a proposal finds foreign numbers and quotations. It does not see numbers written as words and does not judge whether an interpretation is right.
+- A language model is used only through a brief that a person copies. The brief has no passages, so a model cannot write about wording.
+- `map` keeps only a part of the differences between texts; the form states which part.
 - Differences between periods can come from genre: the older texts at hand are almost all religious prose.

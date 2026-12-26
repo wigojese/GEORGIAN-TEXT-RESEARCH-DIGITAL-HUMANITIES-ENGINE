@@ -46,7 +46,7 @@ def _spread(conn, keys, start: dict[str, set]) -> dict[str, set]:
         if table == "representation":              # every analysis that read the text may quote it
             todo.append(("analysis_run", {r[0] for r in conn.execute("SELECT run_id FROM run_input WHERE representation_id = ANY(%s)", (list(new),))}))
         if table == "analysis_run":                # a picture without its numbers would show nothing
-            for shown in ("visualization", "visual_story"):
+            for shown in ("visualization", "visual_story", "visual_proposal"):
                 todo.append((shown, {r[0] for r in conn.execute(sql.SQL("SELECT {} FROM {} WHERE run_id = ANY(%s)").format(sql.Identifier(shown + "_id"), sql.Identifier(shown + "_run")), (list(new),))}))
     return found
 

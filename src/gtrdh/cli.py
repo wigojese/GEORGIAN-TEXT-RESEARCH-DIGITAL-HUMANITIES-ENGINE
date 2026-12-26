@@ -22,7 +22,7 @@ from .store import FileStore, StoreError
 from .editing import apparatus, export, witnesses
 from .reporting import build, write
 from .stories import build as story
-from .visual import publish, saved, spec
+from .visual import compose, publish, saved, spec
 from .themes import links, lists
 from .text import script_profile
 
@@ -440,6 +440,21 @@ def cmd_visual(a):
                 print(f"view {v['id']}: {v['title']}, {v['form']}, runs {', '.join(map(str, v['runs']))}")
             for s in x["stories"]:
                 print(f"story {s['id']}: {s['title']}, {s['sections']} sections")
+            for p in compose.listing(c):
+                print(f"proposal {p['id']}: {p['title']}, by {p['maker']}, {p['sections']} sections, stories {', '.join(map(str, p['stories'])) or 'none'}")
+        elif a.action == "brief":
+            text = compose.brief(c, a.run)[0]
+            with open(a.out, "x", encoding="utf-8") as f:
+                f.write(text)
+            print(f"Wrote {a.out}. It holds numbers, names and titles, and no passages")
+        elif a.action in ("draft", "propose"):
+            p, maker = (compose.draft(c, a.run)[0], f"gtrdh {__version__}") if a.action == "draft" else (compose.read(a.file.read_text(encoding="utf-8")), a.maker)
+            n = compose.save(c, p, a.run, maker=maker, by=a.by)
+            faults = compose.review(c, p, *compose.facts(c, a.run))
+            print(f"Proposal {n}. It is not a story until a person decides about every section: open #/stories/proposal/{n} in gtrdh app")
+            for where, list_ in [("beginning", faults["general"])] + [(f"section {i + 1}", x) for i, x in enumerate(faults["sections"])]:
+                for x in list_:
+                    print(f"  {where}: {x}")
         elif a.action == "save":
             data = yaml.safe_load(a.file.read_text(encoding="utf-8"))
             if isinstance(data, dict) and "sections" in data:
@@ -605,6 +620,17 @@ def parser():
     q.add_argument("--replaces", type=int, help="number of the version this one changes")
     q.add_argument(by[0][0], **by[1])
     q.set_defaults(fn=cmd_visual)
+    for name, what in (("brief", "what a language model needs to propose a storyboard: numbers and rules, no passages"), ("draft", "a plain storyboard by fixed rules"), ("propose", "keep the storyboard a model wrote, for a person to review")):
+        q = m.add_parser(name, help=what)
+        if name == "propose":
+            q.add_argument("file", type=Path)
+            q.add_argument("--maker", required=True, help="which model wrote it")
+        q.add_argument("--run", type=int, action="append", required=True)
+        if name == "brief":
+            q.add_argument("--out", required=True, type=Path)
+        else:
+            q.add_argument(by[0][0], **by[1])
+        q.set_defaults(fn=cmd_visual)
     q = m.add_parser("export", help="write a folder that opens without the program")
     q.add_argument("--story", type=int)
     q.add_argument("--view", type=int, action="append")

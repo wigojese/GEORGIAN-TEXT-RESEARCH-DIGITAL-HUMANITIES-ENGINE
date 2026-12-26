@@ -9,6 +9,7 @@ from ..runs import Refused
 from . import adapters, registry, spec
 
 STATIC = Path(__file__).parent / "static"
+DESK = {"studio.js", "editor.js", "export.js"}      # the workshop stays in the program
 PAGE = """<!DOCTYPE html>
 <html lang="ka"><head><meta charset="utf-8"><title>{title}</title>
 <meta name="claude:search" content="{about}">
@@ -21,8 +22,9 @@ PAGE = """<!DOCTYPE html>
 def opened(conn, story: spec.Story) -> tuple[dict, dict]:
     """The story with its saved views written out, and the data by the numbers of the runs."""
     got, body = spec.check_story(conn, story), story.model_dump()
-    for s, v in zip(body["sections"], spec.views_of(conn, story)):
+    for s, v in zip((body["opening"], *body["sections"]), spec.views_of(conn, story)):
         s["view"] = v and v.model_dump()
+    body["sections"] = [s for s in body["sections"] if not s["hidden"]]
     return body, got
 
 
@@ -32,6 +34,7 @@ def bundle(conn, *, story: spec.Story | None = None, views: list[spec.View] = ()
         body, got = opened(conn, story)
     else:
         got, body = {}, None
+        views = [x for v in views for x in (v.model_copy(update={"beside": None}), v.beside) if x]
         for v in views:
             key = "-".join(map(str, v.runs))
             got[key] = spec.check(conn, v, got.get(key))
@@ -59,6 +62,6 @@ def write(conn, out: Path, *, story=None, views=(), private=False) -> list[Path]
     (out / "index.html").write_text(PAGE.format(title=escape(title), about=escape(story.question if story else views[0].question or title, quote=True)), encoding="utf-8")
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str), encoding="utf-8")
     for f in STATIC.iterdir():
-        if f.is_file():
+        if f.is_file() and f.name not in DESK:
             shutil.copy(f, out / f.name)
     return sorted(out.iterdir())

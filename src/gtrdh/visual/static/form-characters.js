@@ -1,23 +1,26 @@
 /* Who appears when, and who with whom. */
 import {d3, sv, el, press, hint, still, num, width, cut, COLOURS, tint, narrow} from './core.js';
 
-const groupsOf = (d, view) => {
+/* What a paragraph is called: a stanza in a numbered poem. */
+export const PART = d => d.verse ? 'სტროფი' : 'აბზაცი', PARTS = d => d.verse ? 'სტროფ' : 'აბზაც';
+export const groupsOf = (d, view) => {
   const g = view.groups?.length ? view.groups.map((x, i) => ({name: x.name, colour: x.colour || view.colours?.[i] || COLOURS[i % COLOURS.length], who: x.members.map(m => d.names.indexOf(m)).filter(i => i >= 0)})) : [];
   const free = d.names.map((_, i) => i).filter(i => !g.some(x => x.who.includes(i)));
   if (free.length) g.push({name: g.length ? 'ჯგუფის გარეშე' : '', colour: view.colours?.[g.length] || COLOURS[g.length % COLOURS.length], who: free});
   return g;
 };
-const chapterOf = (d, at) => Math.max(0, d3.bisectRight(d.units.map(u => u[0]), at) - 1);
-const headOf = (d, at) => d.unit_kind === 'chapters' ? `თავი ${d.units[chapterOf(d, at)][2]}` : `${chapterOf(d, at) + 1}-ე ნაწილი`;
+export const chapterOf = (d, at) => Math.max(0, d3.bisectRight(d.units.map(u => u[0]), at) - 1);
+export const headOf = (d, at) => d.unit_kind === 'chapters' ? `თავი ${d.units[chapterOf(d, at)][2]}` : `${chapterOf(d, at) + 1}-ე ნაწილი`;
 
 export function evidence(d, view, S) {
   const g = groupsOf(d, view), colour = i => g.find(x => x.who.includes(i)).colour, by = d3.group(d.places, p => p[3]), out = [];
   const pair = S.who != null && S.with != null && S.with !== S.who;
   for (const [k, ps] of by) {
+    if (S.stanza != null && k !== S.stanza) continue;
     const who = new Set(ps.map(p => p[0])), at = ps[0][1];
     if (S.unit != null && chapterOf(d, at) !== S.unit) continue;
     if (S.who != null && !who.has(S.who) || pair && !who.has(S.with)) continue;
-    if (S.unit == null && S.who == null && who.size < 3) continue;
+    if (S.unit == null && S.who == null && S.stanza == null && who.size < 3) continue;
     out.push({place: [d.document, ...d.paragraphs[k]], head: headOf(d, at), colour: colour(S.who ?? ps[0][0]), marks: ps.map(p => [p[1], p[2], colour(p[0])])});
   }
   return out;
@@ -30,7 +33,7 @@ export const falls = {
     const n = d.places.filter(p => (S.unit == null || chapterOf(d, p[1]) === S.unit) && (S.who == null || p[0] === S.who)).length;
     return `${S.unit == null ? 'მთელი ტექსტი' : headOf(d, d.units[S.unit][0])}${S.who == null ? '' : ', ' + d.names[S.who]}: ${num(n)} ხსენება`;
   },
-  table: d => [['პერსონაჟი', 'ხსენება', 'აბზაცი'], d.names.map((n, i) => [n, d.mentions[i], new Set(d.places.filter(p => p[0] === i).map(p => p[3])).size])],
+  table: d => [['პერსონაჟი', 'ხსენება', PART(d)], d.names.map((n, i) => [n, d.mentions[i], new Set(d.places.filter(p => p[0] === i).map(p => p[3])).size])],
   mount(box, ctx) {
     const {d, view} = ctx, G = groupsOf(d, view), of = d.names.map((_, i) => G.findIndex(g => g.who.includes(i))), col = i => G[of[i]].colour, svg = box.appendChild(sv('svg', {role: 'group', 'aria-label': 'სახაზავი და პერსონაჟები'}));
     const seen = new Set(), lines = d.places.filter(p => { const k = p[0] + ':' + p[3]; return !seen.has(k) && seen.add(k); }).map(p => ({k: p[0], at: p[1], c: chapterOf(d, p[1])}));
@@ -43,6 +46,8 @@ export const falls = {
       // every group gets ground in proportion to its circles and names; the place itself has no meaning
       const need = i => (rad[i] + 15) ** 2 + 500, root = d3.hierarchy({kids: G}, q => q.kids).sum(g => g.who ? d3.sum(g.who, need) : 0).sort((a, b) => b.value - a.value);
       d3.treemap().tile(d3.treemapSquarify.ratio(small ? 1 : 1.35)).size([W, H - y0]).paddingInner(4)(root);
+      // the largest circle of the lowest land still leaves room for two names; all circles shrink together, so areas stay comparable
+      const fit = Math.min(1, ...root.leaves().map(({data: g, y0: a, y1: b}) => Math.max(.4, (b - a - (g.name && G.length > 1 ? 55 : 31)) / (2 * d3.max(g.who, i => rad[i]))))); rad = rad.map(r => r * fit);
       pos = [];
       root.leaves().forEach(({data: g, x0, x1, y0: a, y1: b}) => {
         const lab = g.name && G.length > 1 ? 24 : 0, nodes = g.who.map((i, j) => ({i, x: mixed(x0, x1, .5 + .33 * Math.cos(j * 2.4) * Math.min(1, j)), y: y0 + mixed(a, b, .42 + .3 * Math.sin(j * 2.4) * Math.min(1, j))}));
@@ -61,7 +66,9 @@ export const falls = {
       if (G.length > 1) G.forEach(g => {
         const [a, b, c, e] = g.box, cells = edge(g.box, G);
         ground.append(sv('path', {d: cells, fill: tint(g.colour)}));
-        names.push(sv('text', {x: (a + c) / 2, y: e - 9, 'text-anchor': 'middle', 'font-size': small ? 13 : 16, 'font-weight': 600, fill: g.colour, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke'}, cut(g.name, c - a - 8, small ? 13 : 16, 600)));
+        const f = small ? 13 : 16, t = cut(g.name, c - a - 8, f, 600), half = width(t, f, 600) / 2;       // the name of the land stands where no name of a person is
+        const free = x => d3.sum(d.names, (n, i) => { if (!pos[i]) return 0; const [p, q] = pos[i], h = Math.max(rad[i], width(n, small ? 13 : 15, 700) / 2); return Math.max(0, Math.min(x + half, p + h) - Math.max(x - half, p - h)) * Math.max(0, Math.min(e, q + rad[i] + 20) - Math.max(e - 9 - f, q - rad[i])); });
+        names.push(sv('text', {x: d3.least([(a + c) / 2, a + half + 6, c - half - 6], free), y: e - 9, 'text-anchor': 'middle', 'font-size': f, 'font-weight': 600, fill: g.colour, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke'}, t));
       });
     }
     const drop = l => { const a = x(l.at), [b, y] = pos[l.k], e = y - rad[l.k] * .4; return `M${a.toFixed(1)} ${top}C${a.toFixed(1)} ${(top + (y - top) * .42).toFixed(1)} ${(b + (a - b) * .16).toFixed(1)} ${(top + (y - top) * .6).toFixed(1)} ${b.toFixed(1)} ${e.toFixed(1)}`; };
@@ -105,10 +112,10 @@ function edge([a, b, c, e], all) {
 export const matrix = {
   legend: () => [['fill', 'შემთხვევითზე მეტია'], ['line', 'შემთხვევითისგან არ განსხვავდება']],
   say(d, S) {
-    if (S.who == null) return `${d.pairs.length} წყვილი დგას ერთ აბზაცში მაინც`;
+    if (S.who == null) return `${d.pairs.length} წყვილი დგას ერთ ${PARTS(d)}ში მაინც`;
     if (S.with == null) return `${d.names[S.who]} ${d.pairs.filter(p => p.slice(0, 2).includes(S.who)).length} პერსონაჟთან ერთად დგას`;
     const p = d.pairs.find(q => q.includes(S.who, 0) && [q[0], q[1]].includes(S.who) && [q[0], q[1]].includes(S.with));
-    return p ? `${d.names[S.who]} და ${d.names[S.with]}: ${p[2]} აბზაცი, შემთხვევით მოსალოდნელი ${num(p[3], 1)}` : `${d.names[S.who]} და ${d.names[S.with]} ერთ აბზაცში არ დგას`;
+    return p ? `${d.names[S.who]} და ${d.names[S.with]}: ${p[2]} ${PART(d)}, შემთხვევით მოსალოდნელი ${num(p[3], 1)}` : `${d.names[S.who]} და ${d.names[S.with]} ერთ ${PARTS(d)}ში არ დგას`;
   },
   table: d => [['ერთი', 'მეორე', 'ერთად', 'მოსალოდნელი', 'p'], d.pairs.map(p => [d.names[p[0]], d.names[p[1]], p[2], num(p[3], 1), num(p[4], 3)])],
   mount(box, ctx) {
@@ -119,8 +126,8 @@ export const matrix = {
       const kids = [], most = d3.max(d.pairs, p => p[2]), least = S.least || 1, pairs = d.pairs.filter(p => p[2] >= least), n = d.names.length;
       if (W < 700) {                                      // one character at a time
         const who = S.who ?? 0, mine = pairs.filter(p => p[0] === who || p[1] === who).sort((a, b) => b[2] - a[2]), h = Math.min(46, (H - 60) / Math.max(1, mine.length)), big = Math.min(h * .9, 40);
-        kids.push(sv('text', {x: 0, y: 24, 'font-size': 20, 'font-weight': 700, fill: 'var(--ink)'}, d.names[who]), sv('text', {x: 0, y: 44, 'font-size': 14, fill: 'var(--mid)'}, 'ერთ აბზაცში დგას მათთან:'));
-        mine.forEach((p, j) => { const o = p[0] === who ? p[1] : p[0], y = 60 + h * (j + .5), g = press({}, `${d.names[o]}: ${p[2]} აბზაცი`, () => ctx.set({who, with: S.with === o ? null : o})); g.append(sv('rect', {class: 'hit', x: 0, y: y - h / 2, width: W, height: h}), mark(24, y, Math.max(3, big * Math.sqrt(p[2] / most)), p[4] < .05, S.with === o), sv('text', {x: 56, y: y + 5, 'font-size': 15, 'font-weight': S.with === o ? 700 : 400, fill: 'var(--ink)'}, d.names[o]), sv('text', {x: W - 2, y: y + 5, 'text-anchor': 'end', 'font-size': 15, fill: 'var(--ink)'}, p[2])); kids.push(g); });
+        kids.push(sv('text', {x: 0, y: 24, 'font-size': 20, 'font-weight': 700, fill: 'var(--ink)'}, d.names[who]), sv('text', {x: 0, y: 44, 'font-size': 14, fill: 'var(--mid)'}, `ერთ ${PARTS(d)}ში დგას მათთან:`));
+        mine.forEach((p, j) => { const o = p[0] === who ? p[1] : p[0], y = 60 + h * (j + .5), g = press({}, `${d.names[o]}: ${p[2]} ${PART(d)}`, () => ctx.set({who, with: S.with === o ? null : o})); g.append(sv('rect', {class: 'hit', x: 0, y: y - h / 2, width: W, height: h}), mark(24, y, Math.max(3, big * Math.sqrt(p[2] / most)), p[4] < .05, S.with === o), sv('text', {x: 56, y: y + 5, 'font-size': 15, 'font-weight': S.with === o ? 700 : 400, fill: 'var(--ink)'}, d.names[o]), sv('text', {x: W - 2, y: y + 5, 'text-anchor': 'end', 'font-size': 15, fill: 'var(--ink)'}, p[2])); kids.push(g); });
       } else {
         const left = d3.max(d.names, q => width(q, 15, 600)) + 14, s = Math.min((W - left - 60) / n, (H - 14) / n), x0 = Math.max(left, (W - s * n) / 2), f = Math.min(15, Math.max(13, s * .5));
         d.names.forEach((q, i) => {
@@ -130,7 +137,7 @@ export const matrix = {
         });
         d.names.forEach((_, i) => { for (let j = 0; j < i; j++) kids.push(sv('rect', {x: x0 + s * j + 1, y: 8 + s * i + 1, width: s - 2, height: s - 2, fill: S.who === i || S.who === j ? '#fdeaee' : '#f0f3fa'})); });
         pairs.forEach(p => {
-          const i = Math.max(p[0], p[1]), j = Math.min(p[0], p[1]), x = x0 + s * (j + .5), y = 8 + s * (i + .5), on = S.who != null && S.with != null && [i, j].includes(S.who) && [i, j].includes(S.with), t = `${d.names[j]} და ${d.names[i]}: ${p[2]} აბზაცი, მოსალოდნელი ${num(p[3], 1)}`;
+          const i = Math.max(p[0], p[1]), j = Math.min(p[0], p[1]), x = x0 + s * (j + .5), y = 8 + s * (i + .5), on = S.who != null && S.with != null && [i, j].includes(S.who) && [i, j].includes(S.with), t = `${d.names[j]} და ${d.names[i]}: ${p[2]} ${PART(d)}, მოსალოდნელი ${num(p[3], 1)}`;
           const g = press({}, t, () => ctx.set(on ? {who: null, with: null} : {who: j, with: i})), size = Math.max(3, (s - 4) * Math.sqrt(p[2] / most));
           g.append(sv('rect', {class: 'hit', x: x - s / 2, y: y - s / 2, width: s, height: s}), mark(x, y, size, p[4] < .05, on), size > 24 ? sv('text', {x, y: y + 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: p[4] < .05 ? '#fff' : 'var(--ink)'}, p[2]) : ''); kids.push(hint(g, t));
         });

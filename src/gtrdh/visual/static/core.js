@@ -2,7 +2,10 @@
 import './d3.min.js';
 export const d3 = globalThis.d3;
 const NS = 'http://www.w3.org/2000/svg';
-export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let calm = false; try { calm = localStorage.getItem('calm') === '1'; } catch { /* no memory in this window */ }
+/* Movement is off if the system asks for it or the reader chose so on the page. */
+export const still = () => calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const setCalm = on => { calm = on; try { localStorage.setItem('calm', on ? '1' : '0'); } catch { /* lasts until the page is closed */ } };
 export const narrow = () => innerWidth <= 860;
 function put(e, attrs, kids) {
   for (const k in attrs || {}) {
@@ -62,12 +65,14 @@ export const table = (head, rows) => {
 export const width = (() => { let c; return (s, size, weight = 400) => { c ||= document.createElement('canvas').getContext('2d'); c.font = `${weight} ${size}px "Google Sans", sans-serif`; return c.measureText(s).width; }; })();
 export const cut = (s, room, size, weight) => { if (width(s, size, weight) <= room) return s; let t = s; while (t.length > 2 && width(t + '…', size, weight) > room) t = t.slice(0, -1); return t.trimEnd() + '…'; };
 /* A text with coloured places. from: where the text begins in the whole work; marks: [start, end, colour, class, press] */
+/* The same colour, dark enough to be read as a letter on white and on the tinted grounds. */
+export const inked = c => { let x = d3.lab(c); const l = v => { const {r, g, b} = d3.rgb(v), f = z => (z /= 255) <= .04045 ? z / 12.92 : ((z + .055) / 1.055) ** 2.4; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); }; while (1.05 / (l(x) + .05) < 5.4 && x.l > 5) x = d3.lab(x.l - 1, x.a, x.b); return x.formatHex(); };
 export function marked(text, from, marks) {
   const out = []; let p = 0;
   for (const [a, b, colour, cls, go] of [...marks].sort((x, y) => x[0] - y[0])) {
     const i = a - from, j = b - from;
     if (i < p || j > text.length) continue;
-    out.push(text.slice(p, i), el(go ? 'button' : 'mark', {type: go ? 'button' : null, class: 'w ' + (cls || ''), style: `--c:${colour}`, onclick: go}, text.slice(i, j)));
+    out.push(text.slice(p, i), el(go ? 'button' : 'mark', {type: go ? 'button' : null, class: 'w ' + (cls || ''), style: `--c:${inked(colour)}`, onclick: go}, text.slice(i, j)));
     p = j;
   }
   return [...out, text.slice(p)];

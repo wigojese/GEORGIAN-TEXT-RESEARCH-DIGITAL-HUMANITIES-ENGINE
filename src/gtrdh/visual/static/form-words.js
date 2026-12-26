@@ -1,12 +1,12 @@
 /* How often words are used, part by part. The parts are the labels the run was given: periods, genres, authors. */
 import {d3, sv, el, press, hint, num, mix, mover, width, cut, COLOURS, TIME} from './core.js';
-const AGE = ['ძველი', 'კლასიკური', 'საშუალი', 'აღორძინება', 'XIX-XX', 'თანამედროვე'], INK = '#1b1d28', RINGS = 5, FILL = ['#4b63cf', '#79b58a', '#d8394f', '#f3b63c', '#8f6bd1', '#f08a4b'];
+const AGE = ['ძველი', 'კლასიკური', 'საშუალი', 'აღორძინება', 'XIX-XX', 'თანამედროვე'], INK = '#1b1d28', NAMES = {verse: 'ლექსი', prose: 'პროზა', hymn: 'საგალობელი', drama: 'დრამა', yes: 'კი', no: 'არა'}, RINGS = 5, FILL = ['#4b63cf', '#79b58a', '#d8394f', '#f3b63c', '#8f6bd1', '#f08a4b'];
 export const groupBy = (d, S) => S.by || (d.texts.some(t => t.labels.period) ? 'period' : Object.keys(d.texts[0].labels)[0]);
 /* [{name, texts, words}], old ones first */
 export function parts(d, S) {
   const k = groupBy(d, S), all = d3.rollups(d.texts.map((t, i) => i), v => v, i => d.texts[i].labels[k] ?? 'მითითებული არ არის');
   const at = n => { const i = AGE.indexOf(n); return i < 0 ? 99 : i; };
-  return all.map(([name, texts]) => ({name, texts, words: d3.sum(texts, i => d.texts[i].words)})).sort((a, b) => at(a.name) - at(b.name) || b.words - a.words);
+  return all.map(([name, texts]) => ({name: NAMES[name] ?? name, texts, words: d3.sum(texts, i => d.texts[i].words)})).sort((a, b) => at(a.name) - at(b.name) || b.words - a.words);
 }
 const rate = (d, ws, p) => 1e4 * d3.sum(ws, w => d3.sum(p.texts, i => d.counts[w][i])) / p.words;
 const sides = (d, S) => [S.left?.length ? S.left : [0], S.right?.length ? S.right : d.words.length > 1 ? [1] : []];

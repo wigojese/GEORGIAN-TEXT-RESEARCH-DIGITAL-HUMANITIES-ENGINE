@@ -59,7 +59,7 @@ Your own reading of a passage is E, however sure it feels. It becomes F when a p
 
 ## What the program can do today
 
-Version 0.13.0 imports texts, divides them into words and sentences, adds readings, counts, compares, and helps a reader to mark structure and characters. Every analysis is stored as a run and can be repeated. Set the person's name once: `export GTRDH_BY="Name"`.
+Version 0.14.0 imports texts, divides them into words and sentences, adds readings, counts, compares, and helps a reader to mark structure and characters. Every analysis is stored as a run and can be repeated. Set the person's name once: `export GTRDH_BY="Name"`.
 
 | Command | Use |
 |---|---|
@@ -83,6 +83,7 @@ Version 0.13.0 imports texts, divides them into words and sentences, adds readin
 | `gtrdh claim add FILE`, `gtrdh claim show N` | an interpretation with evidence, limits, other explanations |
 | `gtrdh draw RUN --out FILE.svg` | picture of a run; `--picture NAME` for another one |
 | `gtrdh visual list`, `gtrdh visual save FILE --by NAME`, `gtrdh visual export --story N --out DIR` | interactive views and scrolled stories of stored runs; closed texts are refused without `--private` |
+| `gtrdh visual brief --run N`, `gtrdh visual draft --run N --by NAME`, `gtrdh visual propose FILE --run N --maker MODEL --by NAME` | a story proposed from stored results; read the brief, cite its facts, and leave accepting to the person, who decides on the page |
 | `gtrdh report template`, `gtrdh report write FILE --out X.docx` | report with 14 sections from runs and claims; also pdf, html, md, tei.xml, json |
 | `gtrdh app` | interface in the browser on the person's own computer; they start it themselves |
 | `gtrdh delete ID` | shows what would go. Add `--yes` only when the person asked for this deletion in words |

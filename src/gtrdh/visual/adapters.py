@@ -57,12 +57,15 @@ def _characters(conn, runs, inputs) -> dict:
         if name in at and i >= 0 and a < paragraphs[i][1]:
             places.append([at[name], a, b, used.setdefault(i, len(used))])
     units = _units(conn, body)
+    titles = {s for s, _ in divisions.headings(body)}
+    everything = [[s, e] for s, e in paragraphs if s not in titles]      # also those without a name, so that silence is seen
     kind = "chapters"
+    verse = sum(body[s:e].split("\n", 1)[0].strip().isdigit() for s, e in everything) > len(everything) / 2       # numbered stanzas
     if len(units) != len(facts["slices"]["titles"]):       # the run cut the text otherwise: then ten equal parts by letters, and the page says so
         units, kind = [[len(body) * i // 10, len(body) * (i + 1) // 10, str(i + 1)] for i in range(10)], "parts"
     first = _first_unit(res["pairs"])
     return {"document": text["document"], "title": text["title"], "length": text["length"], "names": names, "mentions": [next(x["mentions"] for x in res["characters"] if x["character"] == n) for n in names],
-            "units": units, "unit_kind": kind, "together": first[0]["unit"] if first else "paragraphs", "places": places, "paragraphs": [list(paragraphs[i]) for i in used],
+            "units": units, "unit_kind": kind, "together": first[0]["unit"] if first else "paragraphs", "places": places, "paragraphs": [list(paragraphs[i]) for i in used], "everything": everything, "verse": verse,
             "pairs": [[at[x["pair"][0]], at[x["pair"][1]], x["together"], x["expected"], x["p"]] for x in first if x["pair"][0] in at and x["pair"][1] in at],
             "derived": ["ხსენებათა ადგილები აღებულია პერსონაჟების იმავე სიიდან, რომელიც ანალიზმა წაიკითხა"]}
 
@@ -76,8 +79,10 @@ def _style(conn, runs, inputs) -> dict:
     r = runs[0]
     res, settings = r["results"], r["parameters"]["settings"]
     order = [x["document"] for x in res["texts"]]
-    d = {"texts": [{"document": x["document"], "title": x["title"], "words": x["words"], "labels": x["labels"] or {}} for x in res["texts"]],
+    d = {"texts": [{"document": x["document"], "title": x["title"], "words": x["words"], "labels": x["labels"] or {}, "x": x.get("x"), "y": x.get("y")} for x in res["texts"]],
          "distances": [[order.index(x["a"]), order.index(x["b"]), x["distance"]] for x in res["distances"]], "measure": res["facts"]["distance"], "derived": []}
+    if (share := res["facts"].get("explained_by_two_axes")) and all(t["x"] is not None for t in d["texts"]):
+        d["share"] = share
     kind, n, _ = f"{settings['features']}::".split(":", 2)
     if kind == "words" and n == "1" and not settings.get("sample"):   # other features are not whole words, and a sample drawn by lot is not stored
         words = [x["feature"] for x in res["features"]]
@@ -115,6 +120,26 @@ def _alike(a: str, b: str) -> bool:
     return a == b or min(len(a), len(b)) > 3 and SequenceMatcher(None, a, b).ratio() >= .75
 
 
+def _links(a: list, b: list) -> list:
+    """Which word stands for which: pairs in the order of both texts, with 1 if the spelling is the same and 0 if it only resembles."""
+    n, m = len(a), len(b)
+    like = [[2 if a[i][0] == b[j][0] else 1 if _alike(a[i][0], b[j][0]) else 0 for j in range(m)] for i in range(n)]
+    best = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            best[i][j] = max(best[i + 1][j], best[i][j + 1], best[i + 1][j + 1] + like[i][j] if like[i][j] else 0)
+    out, i, j = [], 0, 0
+    while i < n and j < m:
+        if like[i][j] and best[i][j] == best[i + 1][j + 1] + like[i][j]:
+            out.append([a[i][1], a[i][2], b[j][1], b[j][2], like[i][j] - 1])
+            i, j = i + 1, j + 1
+        elif best[i][j] == best[i + 1][j]:
+            i += 1
+        else:
+            j += 1
+    return out
+
+
 def _echoes(conn, runs, inputs) -> dict:
     r = runs[0]
     rows = r["results"]["passages"]
@@ -150,7 +175,7 @@ def _echoes(conn, runs, inputs) -> dict:
         there = {i for i, w in enumerate(b) if any(_alike(w[0], v[0]) for v in a)}
         p, q = bisect.bisect_right(starts, x["start"]) - 1, bisect.bisect_right(starts, x["end"] - 1) - 1
         out.append({"start": x["start"], "end": x["end"], "text": others.index(x["other_document"]), "from": x["other_start"], "to": x["other_end"], "class": x["class"], "shared": x["shared_words"], "score": round(x["score"], 1),
-                    "marks": [[a[i][1], a[i][2]] for i in sorted(here)], "other_marks": [[b[i][1], b[i][2]] for i in sorted(there)], "paragraphs": [list(paragraphs[i]) for i in range(max(0, p), q + 1)]})
+                    "marks": [[a[i][1], a[i][2]] for i in sorted(here)], "other_marks": [[b[i][1], b[i][2]] for i in sorted(there)], "links": _links(a, b), "paragraphs": [list(paragraphs[i]) for i in range(max(0, p), q + 1)]})
     facts = r["results"]["facts"]
     return {"document": base, "title": inputs[base]["title"], "length": inputs[base]["length"], "units": _units(conn, body), "texts": [{k: inputs[d][k] for k in ("document", "title", "length", "labels")} for d in others], "passages": out,
             "chance": facts.get("as_good_in_shuffled_texts"), "derived": ["საერთო სიტყვები მონიშნულია დაწერილობის მსგავსებით (0,75-დან) ანალიზის ნაპოვნ ადგილებში"]}
@@ -180,7 +205,7 @@ def data(conn, numbers: list[int]) -> dict:
     return {"family": family, "runs": numbers, "data": d, "forms": [f.code for f in registry.of_family(family) if all(d.get(k) for k in f.extra)],
             "about": {"name": about.name, "limits": about.limits, "texts": len(inputs), "words": sum(t.get("words", 0) for t in d.get("texts", []) if isinstance(t, dict)) or None,
                       "warnings": list(dict.fromkeys(labels.warning(w) for r in runs for w in r["parameters"].get("warnings") or [])), "derived": d.pop("derived"),
-                      "editions_unknown": sum(editions.get(i) != "known" for i in inputs), "maturity": runs[0]["maturity"], "method": f"{runs[0]['method']} {runs[0]['method_version']}",
+                      "editions_unknown": sum(editions.get(i) != "known" for i in inputs), "maturity": runs[0]["maturity"], "closed": sorted({x for n in numbers for x in study.closed_documents(conn, n)}), "method": f"{runs[0]['method']} {runs[0]['method_version']}",
                       "settings": {labels.SETTINGS.get(k, k): v for k, v in (runs[0]["parameters"].get("settings") or {}).items() if v not in ("", None)}}}
 
 

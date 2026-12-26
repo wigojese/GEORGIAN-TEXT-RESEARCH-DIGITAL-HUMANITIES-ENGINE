@@ -455,6 +455,7 @@ function marginOf(x, id, t, choose) {
 // ---------- routes ----------
 let round = 0;
 async function route() {
+  if (!S) return;                       // the page is still asking the program what it can do
   const mine = ++round, hash = location.hash || "#/home", [, name = "home", ...rest] = (hash.startsWith("#/studio/") ? hash : decodeURIComponent(hash)).split("/"), arg = rest.join("/") || undefined, s = S.sections.find(x => x.id === name);
   tip.hidden = true;
   nav.classList.remove("open"); document.getElementById("menu").setAttribute("aria-expanded", "false");

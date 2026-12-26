@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.14.0 (2026-12-26)
+
+- Three new forms: `levels` (the whole text, a chapter, a stanza), `map` (texts by nearness of style, and the true distances from one of them), `parallel` (the same passage in two texts, word by word).
+- Stories: a section kind `pair` for pictures side by side, four kinds of opening, a ground colour for one section, sections kept hidden while they are not ready.
+- An editor for stories on the page, with preview. The YAML sheet stays as another way.
+- Two pictures can be compared side by side, from one analysis or two, with units and parameters in a table.
+- Export of a picture as SVG or PNG, of its numbers as CSV, of its description as JSON, and of a view or story as a folder that works alone.
+- Proposals: `gtrdh visual brief | draft | propose`. The program drafts a story by rules or writes a brief for a language model, checks the answer against stored results, and a person accepts, changes or rejects every section. Migration 0009.
+- Accessibility: letters of coloured words are dark enough, lists do what a press in a dense picture does, pages work at 400% zoom, with wider text spacing, with the reader's own colours, and without motion.
+- A picture on the first screen is drawn at once, the others one after another.
+- The default form for characters is now `levels`.
+
 ## 0.13.0 (2026-12-26)
 
 - Views: eight interactive forms of stored runs (`falls`, `matrix`, `bodies`, `distances`, `dial`, `strips`, `lines`, `bridges`). Each shows the passages behind it, its numbers as a table, and what it hides. The address keeps the choices.

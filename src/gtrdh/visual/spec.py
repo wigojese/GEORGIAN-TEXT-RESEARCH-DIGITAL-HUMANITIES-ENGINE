@@ -43,6 +43,7 @@ class View(Strict):
     colours: list[Colour] = Field([], max_length=12)
     groups: list[Group] = Field([], max_length=12)
     note: str = ""
+    beside: "View | None" = None       # a second picture to compare with
 
     @field_validator("colours")
     @classmethod
@@ -61,6 +62,8 @@ class View(Strict):
             raise ValueError(f"The form '{self.form}' has no control {', '.join(sorted(strange))}. Known: {', '.join(sorted(known))}")
         if not registry.FORMS[self.form].outlined and (pale := [g.colour for g in self.groups if g.colour and contrast(g.colour) < 3]):
             raise ValueError(f"These colours cannot be seen on a light page: {', '.join(pale)}")
+        if self.beside and self.beside.beside:
+            raise ValueError("A comparison takes two pictures")
         members = [m for g in self.groups for m in g.members]
         if len(set(members)) < len(members):
             raise ValueError("One name stands in two groups")
@@ -74,24 +77,46 @@ class Step(Strict):
 
 
 class Section(Strict):
-    kind: Literal["text", "steps", "travel", "across", "explore"]
+    kind: Literal["text", "steps", "travel", "across", "pair", "explore"]
     title: Short
     text: str = ""
     view: View | int | None = None     # a number is a saved view
     steps: list[Step] = Field([], max_length=20)
     side: Literal["left", "right"] = "left"
     trust: str = ""                    # how far the reader may rely on this
+    ground: Colour | None = None       # another light ground for this section
+    origin: int | None = None          # which section of a proposal it came from
+    hidden: bool = False               # kept in the sheet, left out of the page
+
+    @field_validator("ground")
+    @classmethod
+    def _light(cls, v):
+        return light(v)
 
     @model_validator(mode="after")
     def _whole(self):
         if (self.kind == "text") != (self.view is None):
             raise ValueError("A section of text has no view, and every other section needs one")
-        if (self.kind in ("steps", "across")) != bool(self.steps):
-            raise ValueError("Sections 'steps' and 'across' need steps, and the others take none")
+        if (self.kind in ("steps", "across", "pair")) != bool(self.steps):
+            raise ValueError("Sections 'steps', 'across' and 'pair' need steps, and the others take none")
+        if self.kind == "pair" and len(self.steps) not in (2, 3):
+            raise ValueError("A comparison takes two or three pictures")
         if self.kind == "across" and len(self.steps) < 3:
             raise ValueError("A sideways section needs at least three panels: fewer fit under each other")
         if self.kind == "text" and not self.text.strip():
             raise ValueError("This section is empty")
+        return self
+
+
+class Opening(Strict):
+    """The first screen. `poster` is words alone; the others begin with the material itself."""
+    kind: Literal["poster", "picture", "beside", "passage"] = "poster"
+    view: View | int | None = None
+
+    @model_validator(mode="after")
+    def _whole(self):
+        if (self.kind == "poster") != (self.view is None):
+            raise ValueError("An opening with a picture or a passage needs a view, and a poster takes none")
         return self
 
 
@@ -105,16 +130,32 @@ class Story(Strict):
     conclusion: str = ""
     colour: Colour = "#ffffff"
     display: Literal["black", "thin"] = "black"
+    direction: Literal["", "text", "space", "time", "levels", "parallel", "experiment"] = ""
+    opening: Opening = Opening()
+    proposal: int | None = None        # the storyboard it grew out of, if a program or a model proposed one
 
     @field_validator("colour")
     @classmethod
     def _light(cls, v):
-        r, g, b = (int(v[i:i + 2], 16) for i in (1, 3, 5))
-        if contrast(v) > 1.5:
-            raise ValueError("The ground of a story must be light")
-        if r - b > 8 and g - b > 4 and r >= g:
-            raise ValueError("The ground of a story is not beige or cream")
+        return light(v)
+
+    @model_validator(mode="after")
+    def _seen(self):
+        if all(s.hidden for s in self.sections):
+            raise ValueError("Every section is hidden")
+        return self
+
+
+def light(v: str | None) -> str | None:
+    """A ground may be white, cool or coloured, but light and never beige."""
+    if v is None:
         return v
+    r, g, b = (int(v[i:i + 2], 16) for i in (1, 3, 5))
+    if contrast(v) > 1.5:
+        raise ValueError("The ground of a story must be light")
+    if r - b > 8 and g - b > 4 and r >= g:
+        raise ValueError("The ground of a story is not beige or cream")
+    return v
 
 
 def contrast(colour: str, ground="#ffffff") -> float:
@@ -130,7 +171,7 @@ def _choices(control, d) -> list | None:
     """The values a control may take with this data. None: anything of the right kind."""
     if control.values:
         return [v for v, _ in control.values]
-    if control.source in ("names", "words", "units", "texts"):
+    if control.source in ("names", "words", "units", "texts", "paragraphs", "passages"):
         return list(range(len(d.get(control.source) or [])))
     if control.source == "labels":
         return sorted({k for t in d["texts"] for k in t["labels"]})
@@ -168,6 +209,8 @@ def check(conn, view: View, got: dict | None = None) -> dict:
     known = set(got["data"].get("names") or [])
     if strange := [m for g in view.groups for m in g.members if m not in known]:
         raise Refused(f"The data have no {', '.join(strange)}")
+    if view.beside:
+        check(conn, view.beside)
     return got
 
 
@@ -177,7 +220,8 @@ def describe(view: View, got: dict) -> dict:
     texts = [d["document"]] if "document" in d else []
     texts += [t["document"] for t in d.get("texts", []) if isinstance(t, dict)]
     looks, filters = ({c.name: view.state.get(c.name, c.default) for c in f.controls if c.role == role} for role in ("look", "filter"))
-    return {"visualization_version": view.version, "analysis_run_id": view.runs, "document_ids": texts, "title": view.title, "research_question": view.question or registry.FAMILIES[f.family]["question"],
+    more = {"compared_with": {"analysis_run_id": view.beside.runs, "visualization_type": view.beside.form, "state": view.beside.state}} if view.beside else {}
+    return {**more, "visualization_version": view.version, "analysis_run_id": view.runs, "document_ids": texts, "title": view.title, "research_question": view.question or registry.FAMILIES[f.family]["question"],
             "visualization_family": f.family, "visualization_type": f.code, "source_dataset": {"method": a["method"], "tables": list(f.needs)}, "data_fields": {k: list(v) for k, v in f.needs.items()}, "visual_encodings": f.encodings,
             "scale_definitions": f.scale, "color_mapping": view.colours, "grouping": [g.model_dump() for g in view.groups], "filters": filters, "layout": looks, "interactions": f.actions, "breakpoints": {"860px": f.phone},
             "motion_preferences": "prefers-reduced-motion", "accessibility_description": f.shows, "evidence_references": len(adapters.places(got)), "uncertainty_information": {"hides": f.hides, "warnings": a["warnings"], "editions_unknown": a["editions_unknown"]},
@@ -185,19 +229,24 @@ def describe(view: View, got: dict) -> dict:
 
 
 def views_of(conn, story: Story) -> list[View | None]:
+    """The view of the opening, then one for each section."""
     from . import saved
-    return [saved.view(conn, s.view)["view"] if isinstance(s.view, int) else s.view for s in story.sections]
+    return [saved.view(conn, v)["view"] if isinstance(v, int) else v for v in (story.opening.view, *(s.view for s in story.sections))]
 
 
-def check_story(conn, story: Story) -> dict[str, dict]:
-    """Every view and every step must fit its data. Returns the data by the numbers of the runs."""
-    out = {}
-    for section, view in zip(story.sections, views_of(conn, story)):
+def check_story(conn, story: Story, known: dict | None = None) -> dict[str, dict]:
+    """Every view and every step must fit its data. Returns the data by the numbers of the runs. `known`: data already read."""
+    out, known = {}, known or {}
+    for section, view in zip((None, *story.sections), views_of(conn, story)):
         if view is None:
             continue
         key = "-".join(map(str, view.runs))
-        out[key] = check(conn, view, out.get(key))
+        out[key] = check(conn, view, out.get(key) or known.get(key))
         form = registry.FORMS[view.form]
+        if section is None:
+            if story.opening.kind == "passage" and registry.FORMS[view.form].family == "style":
+                raise Refused("Results on style compare whole texts, so there is no passage to open with")
+            continue
         if section.kind == "travel" and not form.travels:
             raise Refused(f"The form '{view.form}' cannot follow the scroll. Known: {', '.join(f.code for f in registry.FORMS.values() if f.travels)}")
         for step in section.steps:

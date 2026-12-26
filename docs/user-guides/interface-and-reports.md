@@ -33,7 +33,11 @@ Some analyses need a form that a person fills in: list of theme words, register 
 
 "ხედის გახსნა" on the page of an analysis opens an interactive view. Under the picture stand the passages it rests on, the numbers as a table and how it was made. Give it a name and save it; a change makes a new version. The address of the page holds your choices.
 
-A story is written as a sheet under "ამბები". The new sheet comes with explanations; `view:` takes the number of a saved view.
+Under a view you can export it as SVG, PNG, CSV or JSON and open a second picture beside it. When both pictures use one analysis, they can change together.
+
+A story is made under "ამბები" with "ახალი ამბავი". On the left stands the plan, in the middle the words, on the right the picture; choices made in the picture belong to the section or step you are in. "ნახვა" shows the story without saving. "ფურცლად" opens the same story as a YAML sheet.
+
+"მონახაზით დაწყება" makes a draft from the analyses you tick. The program can draft by rules, or prepare a brief that you copy to a language model; paste its answer back. Each section then shows the facts it rests on and any fault found. Accept or reject every one, and change what you like, before the story can be saved.
 
 | Section | What the reader sees |
 |---|---|
@@ -46,6 +50,9 @@ A story is written as a sheet under "ამბები". The new sheet comes wi
 ```sh
 gtrdh visual list
 gtrdh visual save story.yaml --by "Your name"          # a view or a story
+gtrdh visual brief --run 158 --run 193 --out brief.txt        # facts and rules for a language model, no passages
+gtrdh visual draft --run 158 --by "Your name"                 # a draft made by rules
+gtrdh visual propose answer.json --run 158 --run 193 --maker "model" --by "Your name"
 gtrdh visual export --story 3 --out folder             # refused if a text is closed; --private for your own use
 ```
 

@@ -5,7 +5,7 @@ from ..runs import Refused, agent
 from . import spec
 
 
-def _save(conn, table: str, column: str, title: str, body: dict, runs, *, by: str, replaces: int | None) -> int:
+def _save(conn, table: str, column: str, title: str, body: dict, runs, *, by: str, replaces: int | None, also=None) -> int:
     if not (by or "").strip():
         raise Refused("Say who does this: --by NAME, or set GTRDH_BY")
     if replaces is not None:
@@ -17,19 +17,23 @@ def _save(conn, table: str, column: str, title: str, body: dict, runs, *, by: st
         n = conn.execute(f"INSERT INTO {table} (title, {column}, replaces_id, created_by) VALUES (%s,%s,%s,%s) RETURNING id", (title, Jsonb(body), replaces, agent(conn, by))).fetchone()[0]
         for r in sorted(set(runs)):
             conn.execute(f"INSERT INTO {table}_run VALUES (%s,%s)", (n, r))
+        if also:
+            also(n)                                # kept together or not at all
     conn.commit()
     return n
 
 
 def save_view(conn, view: spec.View, *, by: str, replaces=None) -> int:
     spec.check(conn, view)
-    return _save(conn, "visualization", "spec", view.title, view.model_dump(), view.runs, by=by, replaces=replaces)
+    return _save(conn, "visualization", "spec", view.title, view.model_dump(), view.runs + (view.beside.runs if view.beside else []), by=by, replaces=replaces)
 
 
-def save_story(conn, story: spec.Story, *, by: str, replaces=None) -> int:
+def save_story(conn, story: spec.Story, *, by: str, replaces=None, also=None) -> int:
+    if story.proposal is not None and also is None and (replaces is None or _get(conn, "visual_story", "body", replaces)["body"].get("proposal") != story.proposal):
+        raise Refused("A story that grew out of a proposal is saved from the review of that proposal")
     spec.check_story(conn, story)
     runs = [r for v in spec.views_of(conn, story) if v for r in v.runs]
-    return _save(conn, "visual_story", "body", story.title, story.model_dump(), runs, by=by, replaces=replaces)
+    return _save(conn, "visual_story", "body", story.title, story.model_dump(), runs, by=by, replaces=replaces, also=also)
 
 
 def _get(conn, table, column, n):

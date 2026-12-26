@@ -4,9 +4,11 @@ One person, one computer: the server listens on 127.0.0.1, asks for the key prin
 and refuses writes that come from another web page.
 """
 import hmac
+import io
 import json
 import re
 import tempfile
+import zipfile
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
@@ -17,7 +19,7 @@ import psycopg
 import yaml
 from fastapi import FastAPI, File, Form, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
-from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from .. import __version__, charts, claims, db, drawing, importer, labels, metadata, preprocess, study
 from ..characters import cast
@@ -29,7 +31,7 @@ from ..reporting import build, write
 from ..runs import Refused
 from ..store import StoreError
 from ..themes import links, lists
-from ..visual import adapters, publish, registry, saved, spec
+from ..visual import adapters, compose, publish, registry, saved, spec
 from . import reader, sections
 
 STATIC = Path(__file__).parent / "static"
@@ -117,8 +119,27 @@ class SaveView(Strict):
 
 
 class SaveStory(Strict):
-    text: str                          # the sheet, as the person wrote it
+    text: str = ""                     # the sheet, as the person wrote it
+    story: spec.Story | None = None    # or the same from the editor
     replaces: int | None = None
+
+
+class Look(Strict):
+    story: spec.Story
+
+
+class Runs(Strict):
+    runs: list[int] = Field(min_length=1, max_length=20)
+
+
+class NewProposal(Runs):
+    text: str
+    maker: str
+
+
+class Decided(Strict):
+    story: spec.Story
+    decisions: list[str]
 
 
 class Limit:
@@ -502,7 +523,7 @@ def create(*, dsn=None, store, by: str, token: str, own_copies=False, max_upload
     @app.get("/api/visual/saved")
     def visual_saved():
         with open_db() as c:
-            return saved.listing(c)
+            return {**saved.listing(c), "proposals": compose.listing(c)}
 
     @app.get("/api/visual/views/{n}")
     def view_one(n: int):
@@ -521,15 +542,73 @@ def create(*, dsn=None, store, by: str, token: str, own_copies=False, max_upload
         with open_db() as c:
             x = saved.story(c, n)
             body, got = publish.opened(c, x["story"])
-            return {**x, "story": body, "sheet": yaml.safe_dump(x["story"].model_dump(exclude_defaults=True), allow_unicode=True, sort_keys=False, width=1000), "data": got}
+            return {**x, "story": body, "raw": x["story"].model_dump(), "sheet": yaml.safe_dump(x["story"].model_dump(exclude_defaults=True), allow_unicode=True, sort_keys=False, width=1000), "data": got}
 
     @app.post("/api/visual/stories")
     def story_save(x: SaveStory):
-        sheet = yaml.safe_load(x.text)
-        if not isinstance(sheet, dict):
+        sheet = None if x.story else yaml.safe_load(x.text)
+        if not x.story and not isinstance(sheet, dict):
             raise Refused("The sheet is empty")
         with open_db() as c:
-            return {"story": saved.save_story(c, spec.Story.model_validate(sheet), by=by, replaces=x.replaces)}
+            return {"story": saved.save_story(c, x.story or spec.Story.model_validate(sheet), by=by, replaces=x.replaces)}
+
+    @app.post("/api/visual/preview")
+    def story_look(x: Look):
+        """The story as a reader would see it. Nothing is saved."""
+        with open_db() as c:
+            body, got = publish.opened(c, x.story)
+            return {"story": body, "data": got}
+
+    @app.get("/api/visual/export")
+    def visual_export(story: int | None = None, view: int | None = None, private: bool = False):
+        if (story is None) == (view is None):
+            raise Refused("Name one story or one or more views: --story N, or --view N --view M")
+        with open_db() as c, tempfile.TemporaryDirectory() as d:
+            x = saved.story(c, story) if story is not None else saved.view(c, view)
+            files = publish.write(c, Path(d, "page"), private=private, **({"story": x["story"]} if story is not None else {"views": [x["view"]]}))
+            pack = io.BytesIO()
+            with zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as z:
+                for f in files:
+                    z.write(f, f.name)
+            return attachment(pack.getvalue(), f"{re.sub(r'[^\w -]+', '', x['title'])[:60].strip() or 'page'}.zip", "application/zip")
+
+    @app.post("/api/visual/describe")
+    def visual_describe(x: SaveView):
+        with open_db() as c:
+            return spec.describe(x.view, spec.check(c, x.view))
+
+    @app.post("/api/visual/brief")
+    def visual_brief(x: Runs):
+        with open_db() as c:
+            text, known, all_ = compose.brief(c, x.runs)
+            return {"brief": text, "facts": known, "directions": compose.recommend(all_)}
+
+    @app.post("/api/visual/directions")
+    def visual_directions(x: Runs):
+        with open_db() as c:
+            return compose.recommend(compose.facts(c, x.runs)[1])
+
+    @app.post("/api/visual/draft")
+    def visual_draft(x: Runs):
+        with open_db() as c:
+            return {"proposal": compose.save(c, compose.draft(c, x.runs)[0], x.runs, maker=f"gtrdh {__version__}", by=by)}
+
+    @app.post("/api/visual/proposals")
+    def proposal_save(x: NewProposal):
+        with open_db() as c:
+            return {"proposal": compose.save(c, compose.read(x.text), x.runs, maker=x.maker, by=by)}
+
+    @app.get("/api/visual/proposals/{n}")
+    def proposal_one(n: int):
+        with open_db() as c:
+            x = compose.get(c, n)
+            faults = compose.review(c, x["proposal"], x["facts"], compose.facts(c, x["runs"])[1])
+            return {**x, "proposal": x["proposal"].model_dump(), "sheet": compose.sheet_of(x["proposal"], n), "faults": {"general": [labels.refusal(t) for t in faults["general"]], "sections": [[labels.refusal(t) for t in s] for s in faults["sections"]]}}
+
+    @app.post("/api/visual/proposals/{n}/story")
+    def proposal_decide(n: int, x: Decided):
+        with open_db() as c:
+            return {"story": compose.decide(c, n, x.story, x.decisions, by=by)}
 
     # ---------- reports and reference ----------
     @app.post("/api/report")
